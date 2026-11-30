@@ -591,6 +591,22 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); border: 1px solid var(--line);
       font-weight: 700; cursor: pointer; }
     .form-nome button:hover { transform: none; box-shadow: none; border-color: var(--amber); color: var(--amber); }
+    /* perdidos: uma linha (nome cortado + data/origem); o clique abre o card inteiro */
+    .card-compacto { padding: 9px 12px; opacity: .75; }
+    .card-compacto[open] { padding: 12px; opacity: 1; }
+    .card-compacto summary { list-style: none; cursor: pointer; display: grid;
+      grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+    .card-compacto summary::-webkit-details-marker { display: none; }
+    .card-compacto summary::after { content: "▸"; grid-column: 2; grid-row: 1 / span 2;
+      font-size: 11px; color: rgba(255,255,255,.5); transition: transform .15s; }
+    .card-compacto[open] summary::after { transform: rotate(90deg); }
+    .card-compacto summary .card-nome { font-size: 12.5px; grid-column: 1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-compacto[open] summary .card-nome { font-size: 13.5px; white-space: normal; }
+    .card-resumo { grid-column: 1; font-size: 10.5px; color: rgba(255,255,255,.5); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-compacto[open] .card-resumo { display: none; }
+    .card-compacto summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 6px; }
     .col-vazia { font-size: 12px; color: rgba(255,255,255,.3); text-align: center; padding: 14px 6px; font-style: italic; }
 
     /* tabela de metricas de midia (mesmas colunas do Google Ads) */
@@ -1264,9 +1280,22 @@ if ($gaSite && !empty($gaSite['eventos'])) {
               $semNome = in_array(trim((string) $lead['nome']), ['', '(clique WhatsApp)'], true);
               $ref = '';
               if (preg_match('/ref zap:\s*(\S+)/i', (string) $lead['mensagem'], $m)) { $ref = $m[1]; }
+              $org = origemLegivel($lead);
+              $nomeHtml = $semNome ? '<span class="muted">sem nome</span>' : e($lead['nome']);
+              // Perdido nao tem proximo passo: fica numa linha so e abre no clique
+              // (30/11 — o lead do Yampi, com a reclamacao no nome, ocupava meia tela).
+              $compacto = $chave === 'perdido';
               ?>
+              <?php if ($compacto): ?>
+              <details class="card-lead card-compacto">
+                <summary>
+                  <span class="card-nome"><?= $nomeHtml ?></span>
+                  <span class="card-resumo"><?= e(brDateTime($lead['created_at'])) ?> · <?= e($org['rotulo']) ?></span>
+                </summary>
+              <?php else: ?>
               <article class="card-lead">
-                <p class="card-nome"><?= $semNome ? '<span class="muted">sem nome</span>' : e($lead['nome']) ?></p>
+                <p class="card-nome"><?= $nomeHtml ?></p>
+              <?php endif; ?>
 
                 <p class="card-meta">
                   <?= e(brDateTime($lead['created_at'])) ?>
@@ -1276,7 +1305,6 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <?php if ($lead['close_value'] !== null): ?><br />fechado por <b>R$ <?= num((float) $lead['close_value']) ?></b><?php endif; ?>
                 </p>
 
-                <?php $org = origemLegivel($lead); ?>
                 <p class="card-origem">
                   <span class="mini-tag <?= e($org['classe']) ?>"><?= e($org['rotulo']) ?></span>
                   <span class="card-onde">na <?= e($org['onde']) ?></span>
@@ -1315,7 +1343,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                     <button type="submit" name="marcar_lead" value="novo" class="btn-etapa" title="Reabrir a oportunidade">↺ reabrir</button>
                   <?php endif; ?>
                 </form>
-              </article>
+              <?php if ($compacto): ?></details><?php else: ?></article><?php endif; ?>
             <?php endforeach; ?>
           </div>
         <?php endforeach; ?>
