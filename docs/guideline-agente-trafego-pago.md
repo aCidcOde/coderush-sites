@@ -222,6 +222,29 @@ rede, não por quem quer **comprar** software. Daí o cluster:
 Pergunta que separa os dois públicos: *quem digita isso quer comprar meu produto
 ou quer ser meu cliente do meu cliente?*
 
+### "Plataforma" pesca consumidor: pausar a palavra, não só negativar (30/11/2026)
+
+De 27 a 30/11, `plataforma venda direta` e `plataforma de venda direta` (frase)
+deram 6 cliques e R$ 34 — 29% do gasto — e **nenhum** era comprador:
+`dealers venda direta` (3), `trazpraca club` (2), `yampi é confiavel` (1). Em
+português, "plataforma X" é o nome que o consumidor dá à loja onde comprou; quem
+digita está procurando a empresa dele, não um sistema. O clique do Yampi ainda
+virou lead (a pessoa escreveu a reclamação do pedido no campo do nome) e contou
+conversão no Ads. As duas palavras foram **pausadas** (não removidas: o histórico
+fica). Os nomes de empresa entraram como negativa de frase.
+
+**Nome de outra empresa vai em frase, nunca em exata.** `[yampi]` já era negativa
+exata e não barrou `yampi é confiavel`; `dealers club` em frase não barrou
+`dealers venda direta`. A exata é para termo genérico com versão qualificada irmã;
+marca alheia não tem versão que venda.
+
+Conta de 30/11: +20 negativas de frase (yampi, dealers, dealersclub, trazpraca,
+traz pra ca/cá, b2drop, nomes de líder e escola de MMN: don failla, odorizzi,
+marcio/márcio angelo, academia do multinivel/multinível, dinastia; news, maiores
+empresas, portal mmn, e as formas acentuadas de empresas multinível) e +5 exatas
+(`multinivel`, `multinível`, `multinivel marketing`, `multinível marketing`,
+`mmn 2026`). `como montar um mmn` — que deu o lead bom de 29/11 — continua livre.
+
 ## 4. Escolher palavra com dado, não com intuição
 
 O GA4 **não** entrega termo de busca orgânica desde 2011 ("not provided"). Quem
@@ -271,6 +294,14 @@ SEARCH_PARTNERS** — 108 cliques e R$ 99,60 ali (~R$ 33 por lead) contra R$ 1.5
 no Google para 8 leads (~R$ 195). Os três eram "sistema de venda direta".
 Volume pequeno, mas a direção é clara o bastante para não cortar o canal mais
 barato da conta por preconceito. A Fim de Ano nasceu com parceiros ligados.
+
+Revisto em 30/11/2026, num pedido de "evitar origem que não faz sentido":
+novembro inteiro deu 2 cliques e R$ 1,95 nos parceiros. Desligar economiza nada e
+corta o canal que mais barato trouxe lead — continua ligado. O que mudou nesse dia
+foi a **localização**: de "presença ou interesse" para **presença** (só quem está
+na região), porque "interesse" mostra o anúncio pra quem só pesquisa sobre o
+lugar. As sessões pagas de Tirana (Albânia) no GA4 não aparecem no Ads — o Ads só
+viu Brasil —, então são robô com gclid copiado, não clique pago.
 
 ## 5. Quando mexer no quê
 
@@ -516,6 +547,17 @@ Em `automation/ads/`, todas idempotentes:
   `primary_for_goal=False` e `biddable=False` eram silenciosamente descartados do
   update — a API respondia sucesso e nada mudava. Use máscara explícita.
 - **`REMOVED` não pode ser gravado via update**; exige a operação `remove`.
+- **Conversão importada do GA4 não se retira (30/11/2026).** Lead fora do público
+  (o do Yampi) contou `generate_lead` e `whatsapp_click`. O
+  `ConversionAdjustmentUploadService` com `RETRACTION` responde que retração só
+  vale para ação `SALESFORCE`, `UPLOAD_CLICKS` ou `WEBPAGE` — as importadas do GA4
+  ficam como estão, e o GA4 não apaga evento. Com lance **Maximizar cliques**
+  (TARGET_SPEND) isso não ensina nada errado ao lance, que não olha conversão; o
+  que ensina é a negativa. Se um dia o lance passar a otimizar conversão, a
+  qualidade tem que entrar pela ação de upload (lead qualificado marcado no
+  painel), não pelo `generate_lead` cru. No painel o lead vira **perdido**.
+  Testar adjustment com `validate_only` e `adjustment_date_time` no passado
+  (data futura dá "Date is after allowed maximum").
 - **`match_type` não é editável**: remove e recria, o que zera o histórico da
   palavra. Aceitável quando o histórico é de tráfego errado.
 - **Caixa alta reprova o anúncio inteiro** (`policy topic CAPITALIZATION`).
@@ -619,7 +661,8 @@ correta é `https://site.com/?utm_source=...#contato`.
 
 ---
 
-*Última atualização: 27/11/2026 — demonstração passa pelo cadastro de nome e WhatsApp; anúncio, destaque e sitelink sem "sem cadastro" (sitelink agora na /sistema-mmn/?abrir=demo); verba R$ 30/dia; relatório conta a seca desde o último lead real.
+*Última atualização: 30/11/2026 — "plataforma (de) venda direta" pausadas (6 de 6 cliques eram consumidor procurando outra empresa); +25 negativas; localização só por presença; parceiros seguem ligados; lead do Yampi marcado perdido (conversão do GA4 não se retira); cópia do SVD em coderush.com.br/sistemavendadireta/ vira 301 pro domínio.
+Anterior: 27/11/2026 — demonstração passa pelo cadastro de nome e WhatsApp; anúncio, destaque e sitelink sem "sem cadastro" (sitelink agora na /sistema-mmn/?abrir=demo); verba R$ 30/dia; relatório conta a seca desde o último lead real.
 Anterior: 23/11/2026 — Fim de Ano RELIGADA em 23/11 (o usuário antecipou
 para ajustar até 01/12; verba R$ 10 em 24/12 e fim do relatório seguem agendados): títulos
 "Comece 2027 com Sistema Novo", "Comissão sem Planilha em 2027", "Assistente de IA no

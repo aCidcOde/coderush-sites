@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function () {
             mmn: {
               t:
                 'Para plataformas de vendas diretas e MMN, o **Sistema Venda Direta** oferece comissionamento, lojas e backoffice em escala. O próximo passo ideal é conversar com o time pelo formulário.',
-              link: { href: '/sistemavendadireta/', label: 'Visitar sistemavendadireta.com.br', external: false },
+              link: { href: 'https://sistemavendadireta.com.br/', label: 'Visitar sistemavendadireta.com.br', external: false },
             },
             dev: {
               t:

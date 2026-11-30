@@ -20,6 +20,22 @@ Campos:
 
 return [
     [
+        'data' => '2026-11-30',
+        'area' => 'ads',
+        'titulo' => 'Pausa de "plataforma (de) venda direta", +25 negativas, localização só por presença',
+        'porque' => 'De 27 a 30/11 a campanha gastou R$ 115 em 19 cliques e trouxe 2 leads. Um era comprador '
+            . '("como montar um mmn", no cadastro da demonstração). O outro era consumidor procurando o Yampi, '
+            . 'e 6 dos 19 cliques (R$ 34, 29%) foram buscas de quem procurava outra empresa ("dealers venda '
+            . 'direta", "trazpraca club", "yampi é confiavel"), todas pelas duas palavras com "plataforma". '
+            . '[yampi] já era negativa exata e não barrou a busca com "é confiavel".',
+        'efeito' => 'As duas palavras pausadas. 20 negativas de frase (nomes de empresa, líderes e escolas de MMN) '
+            . 'e 5 exatas (multinivel, multinível…). Localização de "presença ou interesse" para "presença". '
+            . 'Parceiros de pesquisa seguem ligados (R$ 1,95 no mês; foram o canal mais barato em outubro). '
+            . 'Lead 61 marcado perdido; o Google não aceita retirar conversão importada do GA4, e o lance '
+            . '(maximizar cliques) não aprende com conversão. coderush.com.br/sistemavendadireta/ passou a '
+            . 'redirecionar (301) pro domínio do SVD.',
+    ],
+    [
         'data' => '2026-11-27',
         'area' => 'medicao',
         'titulo' => 'Demonstração passa pelo cadastro (nome + WhatsApp); anúncio troca "sem cadastro" por "agora"',
