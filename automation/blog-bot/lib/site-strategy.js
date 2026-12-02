@@ -430,6 +430,11 @@ const SITE_PROFILES = {
     voice: "executivo, focado em resultado comercial e previsibilidade",
     casualVoice: "diretor comercial que ja escalou MMN — fala em numero, em processo, sem promessa de ganho facil",
     bannedWords: mergeBanned(["esquema de piramide", "ganhe dinheiro facil", "renda passiva garantida"]),
+    // nomes que NUNCA aparecem em post automatico (02/12/2026, lib/conteudo.js
+    // barra): MedPlant e Accenti escondidas das vitrines, Liquitudo e BBom sem
+    // confirmacao do usuario, Monittora ainda piloto. Regra geral: post nao cita
+    // cliente nem numero de cliente como prova — case mora em /cases/.
+    nomesProibidos: ["MedPlant", "Accenti", "Liquitudo", "BBom", "Monittora"],
     angleBias: ["MMN", "vendas diretas", "internacionalizacao", "comissionamento", "fiscal", "integracao ERP"],
     cta: { label: "Solicite um orcamento", path: "#contato" },
     keywords: {

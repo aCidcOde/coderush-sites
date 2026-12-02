@@ -1303,21 +1303,6 @@ function updateCardsInFile(filePath, markers, cards, context, maxItems, siteRoot
 }
 
 /**
- * Capa tipografica local, usada SO quando a capa de IA falha.
- *
- * O publisher.js (sites file-based) sempre teve essa rede: se o agente de capa
- * estoura, ele copia a fallbackCover do proprio site e o post sai. O destino de
- * API nao tinha equivalente — chamava generateCover sem try/catch, entao qualquer
- * tropeco na imagem derrubava o post inteiro.
- *
- * Nao e hipotese: em 01/10/2026 o saldo do OpenRouter zerou e a geracao de imagem
- * passou a responder 402. O emergency parou de publicar, o run saiu com codigo 1,
- * e levou junto os posts do SVD e da BFR que ja estavam gravados em disco.
- *
- * Copiar a capa de um post anterior seria mais simples e e pior: duas materias
- * diferentes com a mesma arte no indice do blog. A capa local muda com o titulo.
- */
-/**
  * A capa NAO passa por IA — nem como opcao (02/12/2026).
  *
  * Desligada em 05/10/2026: custava dinheiro e o saldo do OpenRouter acabou no
@@ -1330,8 +1315,13 @@ function updateCardsInFile(filePath, markers, cards, context, maxItems, siteRoot
  * Quem faz a pessoa clicar num resultado de busca ou num card e o titulo. A capa
  * tipografica entrega o titulo duas vezes (texto do card e imagem), custa zero, e
  * o .jpg dela segue sendo o og:image (rede social nao le o fundo do topo).
+ *
+ * Ainda em 02/12 o usuario pediu que o proprio Claude Code fizesse a imagem
+ * ("pq vc mesmo nao gera a imagem?"): `fundo` e o PNG da arte SVG que ele
+ * desenhou pro post (lib/arte.js). Com ela, a capa e titulo sobre a arte; sem
+ * ela, titulo sobre a malha gerada por codigo, como antes.
  */
-function coverLocalFallback({ site, contract, targetPath }) {
+function coverLocalFallback({ site, contract, targetPath, fundo = null }) {
   const perfil = siteProfile(site.id) || {};
   const paleta = (perfil.coverArt?.paletteHex || []).join(",")
     || "#0d1118,#0f172a,#d89b1a,#f3c65a";
@@ -1342,7 +1332,8 @@ function coverLocalFallback({ site, contract, targetPath }) {
     `--titulo=${contract.content?.headline || contract.theme || site.name || site.id}`,
     `--eyebrow=${contract.content?.eyebrow || contract.angle || ""}`,
     `--marca=${site.name || site.id}`,
-    `--paleta=${paleta}`
+    `--paleta=${paleta}`,
+    ...(fundo ? [`--fundo=${fundo}`] : [])
   ], { encoding: "utf8" });
 
   if (r.status !== 0 || !fs.existsSync(targetPath)) {
@@ -1360,7 +1351,7 @@ function coverLocalFallback({ site, contract, targetPath }) {
  * capa (semente = titulo), sem nenhuma letra. Ver scripts/topo-sem-capa.py,
  * que aplicou o mesmo markup nos posts ja publicados.
  */
-function ensureHeroBackground(root, site, contract) {
+function ensureHeroBackground(root, site, contract, fundo = null) {
   if (!root || !site?.siteRoot) return null;
   const alvo = path.resolve(root, site.siteRoot, "imagens/posts/fundos", `${contract.slug}.webp`);
   if (fs.existsSync(alvo)) return alvo;
@@ -1372,13 +1363,16 @@ function ensureHeroBackground(root, site, contract) {
     `--saida=${alvo}`,
     `--titulo=${contract.content?.headline || contract.theme || site.name || site.id}`,
     `--paleta=${paleta}`,
-    "--sem-texto"
+    "--sem-texto",
+    // arte do Claude Code (02/12/2026): o topo mostra a arte inteira, sem veu —
+    // o gradiente escuro por cima do texto ja vem do proprio HTML do topo
+    ...(fundo ? [`--fundo=${fundo}`] : [])
   ], { encoding: "utf8" });
   // sem fundo o topo cai na cor solida do style (#040c1e) — feio nao, so liso
   return r.status === 0 && fs.existsSync(alvo) ? alvo : null;
 }
 
-async function ensureCoverImage(root, site, contract, aiConfig) {
+async function ensureCoverImage(root, site, contract, { artePng = null } = {}) {
   const postsDir = path.resolve(root, site.siteRoot, site.assets.postsDir);
   ensureDir(postsDir);
 
@@ -1402,10 +1396,10 @@ async function ensureCoverImage(root, site, contract, aiConfig) {
    * nao estiverem na maquina, melhor capa repetida que post sem capa.
    */
   try {
-    coverLocalFallback({ site, contract, targetPath });
+    coverLocalFallback({ site, contract, targetPath, fundo: artePng });
     return {
       path: targetPath,
-      source: "local-tipografica",
+      source: artePng ? "arte-claude-code" : "local-tipografica",
       warning,
       altText: contract.content?.headline || "",
       leakage: null
@@ -1571,17 +1565,22 @@ function buildPhpLintTargets(root, site, postSiteRelativePath) {
   );
 }
 
-async function publishSitePost(root, site, contract, aiConfig) {
+/**
+ * opcoes.artePng: PNG da arte do post (lib/arte.js). Opcional — sem ele a capa e
+ * o fundo do topo saem da malha gerada pelo capa-local.py.
+ */
+async function publishSitePost(root, site, contract, opcoes = {}) {
+  const { artePng = null } = opcoes || {};
   const blogIndexFile = ensureBlogIndexFile(root, site);
   const existingBlogCards = readCardsFromFile(blogIndexFile, INDEX_MARKERS);
   const newCard = buildCardRecord(contract);
   const relatedCards = mergeCards(existingBlogCards.filter((card) => card.slug !== contract.slug), 3);
 
-  const cover = await ensureCoverImage(root, site, contract, aiConfig);
+  const cover = await ensureCoverImage(root, site, contract, { artePng });
   // precisa vir ANTES de montar os cards: imagemComWebp so emite o <source> se
   // o arquivo ja existir no disco
   ensureCoverWebp(cover.path);
-  ensureHeroBackground(root, site, contract);
+  ensureHeroBackground(root, site, contract, artePng);
   if (cover.altText) {
     contract.coverAlt = cover.altText;
   }

@@ -205,6 +205,34 @@ def quebrar(texto, fonte, desenho, largura_max):
     return linhas
 
 
+def arte_de_fundo(Image, caminho):
+    """Abre a arte e enquadra em 1200x630 (corta o excesso, centralizado)."""
+    arte = Image.open(caminho).convert("RGB")
+    escala = max(LARGURA / arte.width, ALTURA / arte.height)
+    if escala != 1:
+        arte = arte.resize((round(arte.width * escala), round(arte.height * escala)), Image.LANCZOS)
+    x = (arte.width - LARGURA) // 2
+    y = (arte.height - ALTURA) // 2
+    return arte.crop((x, y, x + LARGURA, y + ALTURA))
+
+
+def veu_de_leitura(Image, img, escuro):
+    """
+    Escurece a faixa da esquerda, onde o titulo e desenhado.
+
+    A arte e livre e pode ter area clara justo atras do texto; a malha gerada
+    por codigo nunca tinha esse problema porque ja nascia escura ali. O veu vai
+    de 82% de opacidade na margem a zero em 75% da largura — o lado direito,
+    onde a arte costuma ter o desenho principal, fica intacto.
+    """
+    mascara = Image.new("L", (LARGURA, 1))
+    fim = int(LARGURA * 0.75)
+    for x in range(LARGURA):
+        mascara.putpixel((x, 0), int(209 * max(0.0, 1 - x / fim) ** 1.2))
+    mascara = mascara.resize((LARGURA, ALTURA))
+    img.paste(Image.new("RGB", (LARGURA, ALTURA), escuro), (0, 0), mascara)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", required=True)
@@ -218,6 +246,11 @@ def main():
     # mesma frase duas vezes na tela. Mesma semente do titulo = mesma malha da
     # capa do card, entao card e post continuam parecendo a mesma peca.
     ap.add_argument("--sem-texto", action="store_true")
+    # --fundo (02/12/2026): PNG da arte que o Claude Code desenhou pro post (SVG
+    # rasterizado por lib/arte.js). Entra no lugar do gradiente/halos/malha; o
+    # titulo, as faixas e a marca continuam sendo desenhados aqui, iguais em todo
+    # post. Sem --fundo, a malha gerada por codigo segue como reserva.
+    ap.add_argument("--fundo", default="")
     args = ap.parse_args()
 
     try:
@@ -234,11 +267,20 @@ def main():
 
     rnd = semente(args.titulo)
 
-    img = Image.new("RGB", (LARGURA, ALTURA), escuro)
-    fundo_gradiente(img, meio, escuro)
-    halos(img, mistura(meio, acento, 0.22), rnd)
-    malha(img, acento, rnd)
-    vinheta(img, escuro)
+    if args.fundo:
+        try:
+            img = arte_de_fundo(Image, args.fundo)
+        except Exception as erro:  # arquivo ausente/corrompido: quem chama decide
+            print(f"fundo invalido ({args.fundo}): {erro}", file=sys.stderr)
+            return 1
+        if not args.sem_texto:
+            veu_de_leitura(Image, img, escuro)
+    else:
+        img = Image.new("RGB", (LARGURA, ALTURA), escuro)
+        fundo_gradiente(img, meio, escuro)
+        halos(img, mistura(meio, acento, 0.22), rnd)
+        malha(img, acento, rnd)
+        vinheta(img, escuro)
 
     if args.sem_texto:
         if args.saida.lower().endswith(".webp"):

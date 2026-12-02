@@ -1,83 +1,23 @@
 /*
- * Texto do post: OpenAI direto (OPENAI_API_KEY), gpt-4o-mini.
+ * Texto do post: escrito pelo Claude Code, nao por API (02/12/2026).
  *
- * 02/12/2026 — o OpenRouter saiu da geracao (usuario: "tira o openrouter da
- * geracao.. nao precisamos mais de banner"). Ele servia a duas coisas: o texto
- * (o mesmo gpt-4o-mini, revendido) e a capa por IA, que estava desligada desde
- * 05/10 — a capa e tipografica local (scripts/capa-local.py). Sobrava um
- * intermediario com saldo proprio pra recarregar, e foi esse saldo que parou a
- * publicacao em 22/09–05/10. Sem chave, o run cai no texto de reserva
- * (generateFallbackContent) e o relatorio marca aiUsed=false.
+ * Historia curta: ate 02/12 o texto vinha do gpt-4o-mini via OpenRouter; no
+ * mesmo dia o OpenRouter saiu e por algumas horas a chamada foi pra OpenAI
+ * direto. O usuario cortou as duas: "nao é vc q gera o conteudo? [...] deixa tudo
+ * dentro do claude code". Agora o run.js monta a PAUTA (tema, angulo, pesquisa e
+ * o briefing completo — buildAiPrompt), o Claude Code escreve o conteudo.json e
+ * desenha a arte, e o run.js publica (ver automation/blog-bot/claude-semanal.sh).
+ *
+ * Nenhuma chave de IA e lida aqui. O que sobrou neste modulo:
+ *   - PAPEL_DO_REDATOR: o papel que ia como system prompt da API, agora no topo
+ *     da pauta que o Claude le;
+ *   - generateFallbackContent: texto generico de reserva, SO pra --mode=dry-run
+ *     sem conteudo (testar o render). Em publish ele e bloqueado no run.js.
  */
-function resolveAiConfig(env = process.env) {
-  const openAiKey = String(env.OPENAI_API_KEY || "").trim();
-  if (!openAiKey) return null;
-  return {
-    provider: "openai",
-    apiKey: openAiKey,
-    textModel: env.BLOG_BOT_OPENAI_MODEL || "gpt-4o-mini"
-  };
-}
-
-const SYSTEM_ROLE =
+const PAPEL_DO_REDATOR =
   "Voce escreve para um blog consultivo de tecnologia em pt-BR. " +
   "Tom: consultivo, direto, levemente descontraido (como conversa com colega senior, sem formalidade nem hype, sem girias). " +
-  "O leitor chegou via busca: a primeira resposta no answerBox precisa ser direta. " +
-  "Responda APENAS com JSON valido conforme o schema pedido pelo usuario.";
-
-function parseJsonResponse(raw) {
-  if (raw === undefined || raw === null) {
-    throw new Error("Resposta vazia do LLM.");
-  }
-  const text = String(raw).trim();
-  try {
-    return JSON.parse(text);
-  } catch {
-    // try stripping ```json ... ``` or ``` ... ``` fences
-    const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-    if (fenceMatch) {
-      return JSON.parse(fenceMatch[1].trim());
-    }
-    // try extracting first {...} or [...] block
-    const objMatch = text.match(/[{\[][\s\S]*[}\]]/);
-    if (objMatch) {
-      return JSON.parse(objMatch[0]);
-    }
-    throw new Error(`Resposta do LLM nao e JSON valido: ${text.slice(0, 120)}`);
-  }
-}
-
-async function generateWithOpenAI({ apiKey, model, prompt }) {
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.7,
-      messages: [
-        { role: "system", content: SYSTEM_ROLE },
-        { role: "user", content: prompt }
-      ],
-      response_format: { type: "json_object" }
-    })
-  });
-
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`OpenAI API error (${response.status}): ${text}`);
-  }
-
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("Resposta da OpenAI sem conteudo.");
-  }
-
-  return parseJsonResponse(content);
-}
+  "O leitor chegou via busca: a primeira resposta no answerBox precisa ser direta.";
 
 function joinList(items, fallback = "") {
   const list = (items || []).filter(Boolean);
@@ -186,7 +126,6 @@ function generateFallbackContent({ siteName, theme, focus, profile = {}, angle =
 }
 
 module.exports = {
-  resolveAiConfig,
-  generateWithOpenAI,
+  PAPEL_DO_REDATOR,
   generateFallbackContent
 };

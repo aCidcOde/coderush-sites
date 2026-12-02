@@ -7,11 +7,9 @@ const { execSync } = require("node:child_process");
 const { loadEnvFiles } = require("./lib/env-loader");
 const { pickSiteTheme, pickAngle, siteProfile, sitePromptStyle } = require("./lib/site-strategy");
 const { loadRecentPosts, recentThemes, recentAngles, publishedThemes } = require("./lib/recent-posts");
-const {
-  resolveAiConfig,
-  generateWithOpenAI,
-  generateFallbackContent
-} = require("./lib/ai-writer");
+const { PAPEL_DO_REDATOR, generateFallbackContent } = require("./lib/ai-writer");
+const { validarConteudo } = require("./lib/conteudo");
+const { rasterizarSvg } = require("./lib/arte");
 const { gatherResearch, uniqueLinks } = require("./lib/research");
 const { searchWebForTopic } = require("./lib/web-search");
 const { publishSitePost } = require("./lib/publisher");
@@ -42,6 +40,10 @@ function parseArgs() {
   const modeArg = args.find((arg) => arg.startsWith("--mode="));
   const sitesArg = args.find((arg) => arg.startsWith("--sites="));
   const dateArg = args.find((arg) => arg.startsWith("--date="));
+  // --conteudo / --arte (02/12/2026): o texto (JSON no schema do briefing) e a
+  // arte (SVG) escritos pelo Claude Code em cima da pauta do --mode=pauta
+  const conteudoArg = args.find((arg) => arg.startsWith("--conteudo="));
+  const arteArg = args.find((arg) => arg.startsWith("--arte="));
 
   return {
     mode: modeArg ? modeArg.split("=")[1] : process.env.BLOG_BOT_MODE || "dry-run",
@@ -52,7 +54,9 @@ function parseArgs() {
           .map((item) => item.trim())
           .filter(Boolean)
       : [],
-    date: dateArg ? dateArg.split("=")[1] : ""
+    date: dateArg ? dateArg.split("=")[1] : "",
+    conteudo: conteudoArg ? path.resolve(conteudoArg.slice("--conteudo=".length)) : "",
+    arte: arteArg ? path.resolve(arteArg.slice("--arte=".length)) : ""
   };
 }
 
@@ -333,45 +337,63 @@ function loadExistingDraft(site, contract) {
   return null;
 }
 
-async function generateContent(aiConfig, site, prompt, contract, researchItems) {
-  const profile = siteProfile(site.id) || {};
-  const fallbackArgs = {
-    siteName: site.name,
-    theme: contract.theme,
-    focus: contract.focus,
-    profile,
-    angle: contract.angle,
-    research: researchItems
+/**
+ * Pauta pro Claude Code (02/12/2026): tudo o que ia no prompt da API — tema,
+ * angulo, pesquisa, posts recentes a nao repetir, schema e regras — gravado em
+ * out/<site>/<data>/pauta.json (dados) e pauta.md (o briefing pra ler). O
+ * --mode=publish --conteudo=... le o pauta.json de volta, entao tema, angulo e
+ * fontes do post publicado sao exatamente os da pauta que o Claude leu.
+ */
+function gravarPauta(site, contract, { research, recents, avisoTemas, temasLivres }) {
+  const dir = path.resolve(ROOT, site.outputRoot, contract.date);
+  ensureDir(dir);
+  const style = sitePromptStyle(site);
+  const sources = research.items.length
+    ? uniqueLinks(research.items, 5)
+    : (style.excludeSourcesFromContent ? [] : DEFAULT_SOURCES);
+  const briefing = buildAiPrompt({ site, contract, research: research.items, recent: recents });
+  const arte = siteProfile(site.id)?.coverArt || {};
+
+  const pauta = {
+    geradaEm: nowInBrtIso(),
+    siteId: site.id,
+    contract,
+    sources,
+    research: research.items,
+    avisoTemas,
+    temasLivres,
+    briefing
   };
+  const jsonPath = path.resolve(dir, "pauta.json");
+  fs.writeFileSync(jsonPath, JSON.stringify(pauta, null, 2), "utf8");
 
-  if (!aiConfig) {
-    return {
-      content: generateFallbackContent(fallbackArgs),
-      aiUsed: false,
-      aiProvider: "fallback",
-      warning: null
-    };
-  }
+  const md = [
+    `# Pauta — ${site.name} — ${contract.date}`,
+    "",
+    `> ${PAPEL_DO_REDATOR}`,
+    "",
+    "## Briefing do texto",
+    "",
+    briefing,
+    "",
+    "## Arte do post (SVG)",
+    "",
+    `- Paleta da marca: ${(arte.paletteHex || []).join(", ")} — ${arte.paletteDescription || ""}`,
+    "- Fundo do topo do post (escuro, o titulo branco vai por cima): #040c1e, #0b3a8a, #7cb8ff",
+    arte.mood ? `- Clima: ${arte.mood}` : null,
+    arte.lighting ? `- Luz: ${arte.lighting}` : null,
+    (arte.visualMotifs || []).length ? `- Motivos que combinam com a marca: ${arte.visualMotifs.join("; ")}` : null,
+    (arte.avoid || []).length ? `- Evitar: ${arte.avoid.join("; ")}` : null
+  ].filter((linha) => linha !== null).join("\n");
+  const mdPath = path.resolve(dir, "pauta.md");
+  fs.writeFileSync(mdPath, md + "\n", "utf8");
+  return { jsonPath, mdPath };
+}
 
-  try {
-    return {
-      content: await generateWithOpenAI({
-        apiKey: aiConfig.apiKey,
-        model: aiConfig.textModel,
-        prompt
-      }),
-      aiUsed: true,
-      aiProvider: "openai",
-      warning: null
-    };
-  } catch (error) {
-    return {
-      content: generateFallbackContent(fallbackArgs),
-      aiUsed: false,
-      aiProvider: "fallback",
-      warning: `Falha ao usar IA, fallback aplicado: ${String(error.message || error)}`
-    };
-  }
+function lerPauta(site, date) {
+  const arquivo = path.resolve(ROOT, site.outputRoot, date, "pauta.json");
+  if (!fs.existsSync(arquivo)) return null;
+  return JSON.parse(fs.readFileSync(arquivo, "utf8"));
 }
 
 function lintPhpFiles(relativeTargets) {
@@ -458,15 +480,14 @@ function detectDuplications(documents) {
 }
 
 async function run() {
-  const { mode, sites: requestedSites, date: explicitDate } = parseArgs();
-  if (!["dry-run", "publish"].includes(mode)) {
-    throw new Error(`Modo invalido: ${mode}. Use dry-run ou publish.`);
+  const { mode, sites: requestedSites, date: explicitDate, conteudo: conteudoPath, arte: arteSvg } = parseArgs();
+  if (!["dry-run", "pauta", "publish"].includes(mode)) {
+    throw new Error(`Modo invalido: ${mode}. Use pauta, dry-run ou publish.`);
   }
 
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
   const date = explicitDate || nowInSaoPaulo();
   const focus = focusForWeek(config.rotation, date);
-  const aiConfig = resolveAiConfig(process.env);
 
   ensureDir(REPORTS_DIR);
   const report = {
@@ -475,7 +496,7 @@ async function run() {
     timezone: config.timezone,
     focus,
     startedAt: new Date().toISOString(),
-    aiProvider: aiConfig?.provider || "fallback",
+    aiProvider: conteudoPath ? "claude-code" : (mode === "pauta" ? "pauta" : "fallback"),
     sites: []
   };
 
@@ -485,6 +506,11 @@ async function run() {
 
   if (selectedSites.length === 0) {
     throw new Error("Nenhum site selecionado para processamento.");
+  }
+  // um conteudo.json e o texto de UM post: com varios sites, o mesmo texto iria
+  // pra todos
+  if ((conteudoPath || arteSvg) && selectedSites.filter((site) => site.enabled).length !== 1) {
+    throw new Error("--conteudo/--arte exigem exatamente um site ativo em --sites=");
   }
 
   const documentsForDuplication = [];
@@ -506,12 +532,11 @@ async function run() {
     const excludeAngles = recentAngles(recents);
     const angle = pickAngle(site.id, date, { exclude: excludeAngles });
     let contract = buildPostContract(site, focus, date, angle, { excludeThemes });
-    const existingDraft = loadExistingDraft(site, contract);
-
     let aiUsed = false;
     let aiProvider = "fallback";
     let warning = null;
     let research = { items: [], errors: [], skipped: true };
+    let artePng = null;
     // Lista esgotada: o sorteio cai de volta em tema ja publicado (repete). Avisa no
     // relatorio/e-mail em vez de repetir calado — e a hora de renovar a lista pelo
     // Search Console (python3 automation/ads/search-console.py --dias=90).
@@ -520,88 +545,141 @@ async function run() {
       : (temasDaLista.length && temasLivres.length <= 2
         ? `Restam ${temasLivres.length} tema(s) inedito(s) na lista — renovar pelo Search Console em breve.`
         : null);
+    const falhar = (erro, extra = {}) => {
+      report.sites.push({ siteId: site.id, ok: false, aiUsed: false, aiProvider, theme: contract.theme, error: erro, ...extra });
+      console.error(`[${site.id}] ${erro}`);
+      for (const item of extra.erros || []) console.error(`  - ${item}`);
+    };
 
-    if (existingDraft) {
-      contract = existingDraft;
-      aiProvider = "existing-draft";
-      warning = "Rascunho existente reutilizado para manter o seed consistente.";
-    } else {
-      const profile = sitePromptStyle(site);
-      const topicTerms = [
-        contract.theme,
-        contract.angle,
-        ...(profile.keywords?.primary || []),
-        ...(profile.keywords?.secondary || []).slice(0, 3)
-      ].filter(Boolean);
-      research = await gatherResearch({
-        feeds: site.research?.feeds || [],
-        focus: expandFocus(focus),
-        maxItems: site.research?.maxItems || 6,
-        sinceDays: site.research?.sinceDays || 21,
-        topicTerms,
-        minTopicHits: 2
-      });
+    if (conteudoPath) {
+      // texto do Claude Code em cima da pauta gravada pelo --mode=pauta
+      const pauta = lerPauta(site, date);
+      if (!pauta) {
+        falhar(`pauta nao encontrada em ${site.outputRoot}/${date}/pauta.json — rode --mode=pauta --date=${date} antes`);
+        continue;
+      }
+      let content;
+      try {
+        content = JSON.parse(fs.readFileSync(conteudoPath, "utf8"));
+      } catch (error) {
+        falhar(`conteudo ilegivel (${path.relative(ROOT, conteudoPath)}): ${error.message}`);
+        continue;
+      }
+      const { erros, avisos } = validarConteudo(site, content);
+      if (erros.length) {
+        falhar(`conteudo reprovado na conferencia (${erros.length} problema(s)) — nada foi gravado`, { erros });
+        continue;
+      }
+      contract = { ...pauta.contract, generatedAt: nowInBrtIso(), model: "claude-code" };
+      contract.content = content;
+      contract.sources = pauta.sources || [];
+      research = { items: pauta.research || [], errors: [], skipped: false };
+      aiUsed = true;
+      aiProvider = "claude-code";
+      warning = avisos.length ? `Conferencia: ${avisos.join("; ")}.` : null;
 
-      if (research.items.length < 2) {
-        const query = [contract.theme, contract.angle, profile.keywords?.primary?.[0]]
-          .filter(Boolean)
-          .join(" ");
-        const web = await searchWebForTopic(query, { maxResults: 5 });
-        if (web.items.length) {
-          research = {
-            items: web.items,
-            errors: [...(research.errors || []), ...(web.error ? [{ url: "ddg", error: web.error }] : [])],
-            skipped: false,
-            topicalEmpty: false,
-            webFallback: true,
-            webQuery: query
-          };
+      const headlineSlug = slugFromHeadline(content.headline || "");
+      if (headlineSlug) contract.slug = headlineSlug;
+
+      if (arteSvg) {
+        try {
+          artePng = rasterizarSvg(arteSvg, path.resolve(path.dirname(arteSvg), `${contract.slug}-arte.png`));
+        } catch (error) {
+          falhar(`arte reprovada — nada foi gravado: ${error.message}`);
+          continue;
         }
       }
 
-      const generation = await generateContent(
-        aiConfig,
-        site,
-        buildAiPrompt({ site, contract, research: research.items, recent: recents }),
-        contract,
-        research.items
-      );
-      contract.content = generation.content;
-      const styleForSources = sitePromptStyle(site);
-      if (research.items.length) {
-        contract.sources = uniqueLinks(research.items, 5);
-      } else if (styleForSources.excludeSourcesFromContent) {
-        contract.sources = [];
-      } else {
-        contract.sources = DEFAULT_SOURCES;
+      // dry-run com --conteudo = so conferir (texto e arte), sem gravar rascunho:
+      // o Claude roda isso antes do publish, e um rascunho por tentativa deixaria
+      // um .json por titulo provisorio no out/
+      if (mode === "dry-run") {
+        report.sites.push({ siteId: site.id, ok: true, aiProvider, theme: contract.theme, slug: contract.slug, conferencia: "aprovado", warning });
+        console.log(`[${site.id}] conteudo aprovado — slug "${contract.slug}"${artePng ? ", arte ok" : ""}${warning ? `. ${warning}` : ""}`);
+        continue;
       }
-      aiUsed = generation.aiUsed;
-      aiProvider = generation.aiProvider;
-      warning = generation.warning;
-
-      const headlineSlug = slugFromHeadline(generation.content?.headline || "");
-      if (headlineSlug && headlineSlug !== contract.slug) {
-        contract.slug = headlineSlug;
-      }
-    }
-
-    // 02/12/2026 — texto de reserva NUNCA vai pro ar. Antes, sem chave ou com a
-    // API fora, o generateFallbackContent era publicado e o run so saia com erro
-    // DEPOIS (e so quando havia chave: o allFallback la embaixo exige aiConfig).
-    // Como o passo de commit do workflow roda com if: always(), o post generico
-    // ia pro blog do mesmo jeito. Agora o site falha aqui, sem rascunho em out/
-    // (um rascunho gravado seria reaproveitado como existing-draft).
-    if (mode === "publish" && aiProvider === "fallback") {
-      report.sites.push({
-        siteId: site.id,
-        ok: false,
-        aiUsed: false,
-        aiProvider,
-        theme: contract.theme,
-        error: "IA indisponivel — post NAO publicado (texto de reserva bloqueado). " +
-          (warning || "OPENAI_API_KEY ausente no ambiente.")
-      });
+    } else if (mode === "publish") {
+      // 02/12/2026 — so o Claude Code escreve post. Sem --conteudo nao ha texto,
+      // e o texto de reserva nunca vai pro ar.
+      falhar("publish exige --conteudo=<arquivo> (texto escrito pelo Claude Code — ver automation/blog-bot/claude-semanal.sh). Nada publicado.");
       continue;
+    } else {
+      const existingDraft = mode === "dry-run" ? loadExistingDraft(site, contract) : null;
+      if (existingDraft) {
+        contract = existingDraft;
+        aiProvider = "existing-draft";
+        warning = "Rascunho existente reutilizado para manter o seed consistente.";
+      } else {
+        const profile = sitePromptStyle(site);
+        const topicTerms = [
+          contract.theme,
+          contract.angle,
+          ...(profile.keywords?.primary || []),
+          ...(profile.keywords?.secondary || []).slice(0, 3)
+        ].filter(Boolean);
+        research = await gatherResearch({
+          feeds: site.research?.feeds || [],
+          focus: expandFocus(focus),
+          maxItems: site.research?.maxItems || 6,
+          sinceDays: site.research?.sinceDays || 21,
+          topicTerms,
+          minTopicHits: 2
+        });
+
+        if (research.items.length < 2) {
+          const query = [contract.theme, contract.angle, profile.keywords?.primary?.[0]]
+            .filter(Boolean)
+            .join(" ");
+          const web = await searchWebForTopic(query, { maxResults: 5 });
+          if (web.items.length) {
+            research = {
+              items: web.items,
+              errors: [...(research.errors || []), ...(web.error ? [{ url: "ddg", error: web.error }] : [])],
+              skipped: false,
+              topicalEmpty: false,
+              webFallback: true,
+              webQuery: query
+            };
+          }
+        }
+
+        if (mode === "pauta") {
+          const pauta = gravarPauta(site, contract, { research, recents, avisoTemas, temasLivres: temasLivres.length });
+          report.sites.push({
+            siteId: site.id,
+            ok: true,
+            theme: contract.theme,
+            angle: contract.angle,
+            warning: avisoTemas,
+            temasLivres: temasLivres.length,
+            research: { used: research.items.length, skipped: research.skipped, errors: research.errors },
+            pauta: path.relative(ROOT, pauta.mdPath).replace(/\\/g, "/")
+          });
+          console.log(`[${site.id}] pauta: ${path.relative(ROOT, pauta.mdPath)} — tema "${contract.theme}", angulo "${contract.angle}"`);
+          continue;
+        }
+
+        // dry-run sem --conteudo: texto de reserva, so pra testar o render
+        contract.content = generateFallbackContent({
+          siteName: site.name,
+          theme: contract.theme,
+          focus: contract.focus,
+          profile: siteProfile(site.id) || {},
+          angle: contract.angle,
+          research: research.items
+        });
+        const styleForSources = sitePromptStyle(site);
+        if (research.items.length) {
+          contract.sources = uniqueLinks(research.items, 5);
+        } else if (styleForSources.excludeSourcesFromContent) {
+          contract.sources = [];
+        } else {
+          contract.sources = DEFAULT_SOURCES;
+        }
+        warning = "dry-run sem --conteudo: texto de reserva (nunca publicado).";
+        const headlineSlug = slugFromHeadline(contract.content?.headline || "");
+        if (headlineSlug) contract.slug = headlineSlug;
+      }
     }
 
     const outputPath = writeDraft(site, contract);
@@ -628,7 +706,7 @@ async function run() {
     if (mode === "publish") {
       if (site.target === "api") {
         try {
-          const apiResult = await publishApiPost(ROOT, site, contract, aiConfig);
+          const apiResult = await publishApiPost(ROOT, site, contract, { textModel: "claude-code" });
           siteResult.publishResult = {
             target: "api",
             apiStatus: apiResult.apiStatus,
@@ -658,7 +736,7 @@ async function run() {
           siteResult.lint = { ok: true, skipped: true, targets: [] };
         }
       } else {
-        const publishResult = await publishSitePost(ROOT, site, contract, aiConfig);
+        const publishResult = await publishSitePost(ROOT, site, contract, { artePng });
         const lint = lintPhpFiles(publishResult.phpLintTargets);
         siteResult.publishResult = {
           target: "files",
@@ -709,27 +787,11 @@ async function run() {
     }
   }
 
-  const generatedSites = report.sites.filter((site) => !site.skipped);
-  const fallbackSites = generatedSites.filter((site) => site.aiProvider === "fallback");
-  const allFallback =
-    aiConfig && generatedSites.length > 0 && fallbackSites.length === generatedSites.length;
-
-  report.fallbackCount = fallbackSites.length;
-  report.allFallback = Boolean(allFallback);
   report.finishedAt = new Date().toISOString();
-  report.ok =
-    report.sites.every((site) => site.ok || site.skipped) && !allFallback;
+  report.ok = report.sites.every((site) => site.ok || site.skipped);
 
   const reportPath = path.resolve(REPORTS_DIR, `run-${date}-${mode}.json`);
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), "utf8");
-
-  if (allFallback) {
-    console.error(
-      "Todos os sites cairam em fallback (IA indisponivel). Abortando para nao publicar conteudo generico."
-    );
-    console.error("Relatorio:", path.relative(ROOT, reportPath));
-    process.exit(1);
-  }
 
   if (!report.ok) {
     console.error("Blog bot finalizou com falhas. Veja o relatorio:", path.relative(ROOT, reportPath));

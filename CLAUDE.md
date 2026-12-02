@@ -1,6 +1,6 @@
 # Coderush Sites — Guidelines
 
-Repositório multi-site (5 marcas) com automação de blog via OpenRouter + GitHub Actions. Trabalho direto na branch `main` — cada push dispara deploy webhook.
+Repositório multi-site (5 marcas) com blog escrito pelo Claude Code no cron deste servidor (sem IA paga, sem GitHub Actions). Trabalho direto na branch `main` — cada push dispara deploy webhook.
 
 ## Arquitetura do blog-bot
 
@@ -17,9 +17,12 @@ Repositório multi-site (5 marcas) com automação de blog via OpenRouter + GitH
 
 > Padrão de qualidade: qualquer site do hub deve passar na bateria de revisão (status, links internos, title ≤70 real, description ≤160, canonical, JSON-LD válido, gtag, segurança e pesos) antes de ir pro ar — referência é o SVD.
 
-Pipeline: pickTheme → research RSS → AI prompt → generate JSON contract (OpenAI direto, `gpt-4o-mini`, secret `OPENAI_API_KEY`) → capa tipográfica local (`scripts/capa-local.py`, sem IA) → publish.
+Pipeline (`automation/blog-bot/claude-semanal.sh`): worktree limpa de origin/main → `run.js --mode=pauta` (pickTheme → research RSS → briefing em `out/<site>/<data>/pauta.md`) → **Claude Code** (`claude -p`, roteiro em `automation/blog-bot/claude/post-semanal.md`) escreve `conteudo.json`, desenha `arte.svg`, confere e roda `run.js --mode=publish --conteudo=… --arte=…` → o script commita só o que o publish gerou, dá push (dispara o deploy) e manda o e-mail (msmtp hostinger).
 
-**Sem OpenRouter (02/12/2026)**: o usuário tirou o OpenRouter da geração ("não precisamos mais de banner"). A capa por IA (cover-agent, preview-cover, regen-covers) saiu do repo; o texto vai pela OpenAI direto. O saldo do OpenRouter já tinha parado a publicação em 22/09–05/10.
+**Sem IA paga (02/12/2026)**: o usuário tirou o OpenRouter ("não precisamos mais de banner") e, no mesmo dia, a OpenAI que entrou no lugar ("não é vc q gera o conteúdo? pq vc mesmo não gera a imagem? [...] deixa tudo dentro do claude code"). Nenhuma chave de IA é lida pelo bot.
+- **Texto**: `lib/conteudo.js` confere o `conteudo.json` antes de gravar qualquer coisa (6 sections na ordem, CTA exato, limites de meta tag, palavra proibida, `nomesProibidos` do perfil, link externo, texto sem acento). `--mode=publish` sem `--conteudo` falha — texto de reserva nunca vai pro ar.
+- **Arte**: SVG desenhado pelo Claude pro assunto do post; `lib/arte.js` barra texto/imagem/script/recurso externo e rasteriza no Chrome headless. O PNG vira o fundo do topo (`imagens/posts/fundos/<slug>.webp`) e, com o título desenhado pelo `capa-local.py --fundo=`, a capa `.jpg` (og:image). Sem `--arte`, volta a malha gerada por código.
+- O SVG, a pauta e o conteúdo ficam commitados em `out/<site>/<data>/`; prévias e PNG não.
 
 ## Posicionamento FluxoInteligente IA
 
@@ -33,7 +36,7 @@ FluxoInteligente IA deve ser tratada como empresa de **agentes corporativos inte
 
 ## Cadência
 
-Semanal: dias 1, 8, 15 e 22 (`0 10 1,8,15,22 * *` UTC = 07:00 SP) em `.github/workflows/blog-automation.yml`. 1 batch publica em todos os sites com `enabled: true`. Manual via `workflow_dispatch`.
+Semanal: dias 1, 8, 15 e 22, 07:17 SP, no crontab do root deste servidor → `automation/blog-bot/claude-semanal.sh` (log em `/var/log/blog-claude/<data>.log`). Só o SVD (o script fixa `SITE=sistemavendadireta`). Ensaio sem publicar: `automation/blog-bot/claude-semanal.sh --ensaio` (deixa a worktree pra conferir). O workflow `.github/workflows/blog-automation.yml` foi apagado em 02/12/2026.
 
 ## Modelo editorial (todos os sites)
 
@@ -59,15 +62,15 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
 5. **API target — adicionar novo site (roteiro)**:
    - `sites.json`: `target: "api"`, `api: { baseUrl, endpoint, tokenEnv }`, sem `siteRoot`/`lintTargets`/`assets`
    - Profile em `lib/site-strategy.js` (voice, persona, themes, casualVoice, coverArt)
-   - Token em `.env` local
-   - **`gh secret set <NAME> --repo aCidcOde/coderush-sites --body "<token>"`** — sem isso o cron CI falha silencioso
-   - Declarar env var no workflow (step "Run blog bot")
+   - Token em `.env` local — e o `claude-semanal.sh` precisa passar a rodar esse site (hoje fixa só o SVD e a worktree não tem `.env`)
    - Smoke: `node automation/blog-bot/run.js --mode=publish --sites=<id>` esperando 201
 
 ## Scripts úteis
 
-- `node automation/blog-bot/run.js --mode=publish --sites=<id1>,<id2>` — gera + publica
-- `node automation/blog-bot/run.js --mode=dry-run` — gera contracts sem publicar
+- `node automation/blog-bot/run.js --mode=pauta --sites=<id> --date=AAAA-MM-DD` — escolhe tema e grava o briefing
+- `node automation/blog-bot/run.js --mode=dry-run --sites=<id> --date=… --conteudo=<json> [--arte=<svg>]` — só confere texto e arte
+- `node automation/blog-bot/run.js --mode=publish --sites=<id> --date=… --conteudo=<json> --arte=<svg>` — publica
+- `node automation/blog-bot/scripts/previa-arte.js --svg=<arte.svg> --titulo="…"` — prévia da arte e da capa
 - `node automation/blog-bot/scripts/render-preview.js --site=<id>` — renderiza 1 contract em HTML local
 
 ## Design system Emergency (referência pros próximos sites API)
@@ -82,4 +85,3 @@ Histórico: com capa por IA, `gpt-5-image` respeitava melhor a regra e `gemini-3
 - Não usar `--no-verify` em git ou pular hooks
 - Não citar fontes no post final (front decide; bot envia por causa da validação)
 - Não enviar `generatedAt` em UTC
-- Não esquecer `gh secret set` ao adicionar novo site API

@@ -8,3 +8,7 @@ site_svd_repo/
 node_modules/
 vendor/
 storage/
+
+# blog-bot (02/12/2026): previas e PNG da arte do Claude Code — o SVG e a fonte
+automation/blog-bot/out/**/previa-*
+automation/blog-bot/out/**/*-arte.png
