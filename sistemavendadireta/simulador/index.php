@@ -456,16 +456,23 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <div class="sim sim-rodape nao-imprime">
     <div>
       <div class="item"><span>Cenário</span><strong id="f-cenario">Base</strong></div>
-      <div class="item"><span>Bônus no mês 12<span data-ajuda-slot="rodape.payout" data-rot="Bônus no mês 12"></span></span><strong id="f-payout">—</strong></div>
+      <div class="item"><span>Bônus<span class="lg"> no mês 12</span><span data-ajuda-slot="rodape.payout" data-rot="Bônus no mês 12"></span></span><strong id="f-payout">—</strong></div>
       <div class="item opc"><span>Sobra no mês 12<span data-ajuda-slot="rodape.sobra" data-rot="Sobra no mês 12"></span></span><strong id="f-sobra">—</strong></div>
-      <div class="item"><span>Caixa em 12 meses<span data-ajuda-slot="rodape.caixa" data-rot="Caixa em 12 meses"></span></span><strong id="f-caixa">—</strong></div>
-      <div class="acoes">
-        <button type="button" class="sim-btn" id="btn-nova" data-nova aria-label="Nova simulação">+ Nova</button>
-        <button type="button" class="sim-btn" id="btn-carregar" data-carregar>Carregar<span class="sim-conta" id="btn-carregar-n" hidden></span></button>
-        <button type="button" class="sim-btn" id="btn-salvar" data-salvar>Salvar</button>
-        <button type="button" class="sim-btn" id="btn-ia" data-ia data-sia-logos aria-label="Usar IA (ChatGPT ou Claude)"><span class="lg">Usar </span>IA</button>
-        <button type="button" class="sim-btn" id="btn-link" aria-label="Copiar link"><span class="lg">Copiar </span>link</button>
-        <button type="button" class="sim-btn forte sim-so-largo" id="btn-pdf">PDF</button>
+      <div class="item"><span>Caixa<span class="lg"> em 12 meses</span><span data-ajuda-slot="rodape.caixa" data-rot="Caixa em 12 meses"></span></span><strong id="f-caixa">—</strong></div>
+      <?php /* 02/12/2026, usuario: "rodape ficou espremido.. os numeros sao importantes..
+               poe um botao de acoes, quando clica abre um menu" */ ?>
+      <div class="acoes sim-acoes">
+        <button type="button" class="sim-btn forte" id="btn-acoes" aria-haspopup="menu" aria-expanded="false" aria-controls="sim-acoes-lista">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Ações<span class="sim-conta" id="btn-acoes-n" hidden></span>
+        </button>
+        <div class="sim-acoes-lista" id="sim-acoes-lista" role="menu" aria-label="Ações da simulação" hidden>
+          <button type="button" role="menuitem" id="btn-nova" data-nova><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova simulação</button>
+          <button type="button" role="menuitem" id="btn-carregar" data-carregar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Carregar um plano<span class="sim-conta" id="btn-carregar-n" hidden></span></button>
+          <button type="button" role="menuitem" id="btn-salvar" data-salvar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Salvar em Meus planos</button>
+          <button type="button" role="menuitem" id="btn-ia" data-ia data-sia-logos>Montar ou refinar com IA</button>
+          <button type="button" role="menuitem" id="btn-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copiar link do plano</button>
+          <button type="button" role="menuitem" id="btn-pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Baixar em PDF</button>
+        </div>
       </div>
     </div>
   </div>

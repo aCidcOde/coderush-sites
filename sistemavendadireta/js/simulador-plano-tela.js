@@ -228,6 +228,7 @@
   function contarPlanos() {
     var g = planosGuiados().length, s = salvos().length, n = g + s, b = $("#btn-carregar-n"), d = $("#sim-carregar-dica");
     if (b) { b.hidden = !n; b.textContent = n; }
+    var ba = $("#btn-acoes-n"); if (ba) { ba.hidden = !n; ba.textContent = n; }
     if (d) {
       d.hidden = !n;
       d.innerHTML = !n ? "" : (g ? "Já fez um plano no modo guiado? " : "Você tem " + s + (s === 1 ? " plano salvo. " : " planos salvos. ")) +
@@ -1507,6 +1508,25 @@
       if (t.hasAttribute("data-nova")) abrirNova();
       else if (t.hasAttribute("data-ia")) abrirIA(); else if (t.hasAttribute("data-salvar")) salvarPlano(); else abrirPlanos();
     });
+    // menu de acoes do rodape
+    (function () {
+      var bt = $("#btn-acoes"), lista = $("#sim-acoes-lista");
+      if (!bt || !lista) return;
+      function itens() { return Array.prototype.slice.call(lista.querySelectorAll("[role=menuitem]")); }
+      function abrir(sim) {
+        lista.hidden = !sim; bt.setAttribute("aria-expanded", String(sim));
+        if (sim) { var i = itens()[0]; if (i) i.focus(); evento("simulador_acoes"); }
+      }
+      bt.addEventListener("click", function (ev) { ev.stopPropagation(); abrir(lista.hidden); });
+      lista.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[role=menuitem]")) abrir(false); });
+      document.addEventListener("click", function (ev) { if (!lista.hidden && !(ev.target.closest && ev.target.closest(".sim-acoes"))) abrir(false); });
+      lista.addEventListener("keydown", function (ev) {
+        var l = itens(), i = l.indexOf(document.activeElement);
+        if (ev.key === "Escape") { abrir(false); bt.focus(); }
+        else if (ev.key === "ArrowDown") { ev.preventDefault(); l[(i + 1) % l.length].focus(); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); l[(i - 1 + l.length) % l.length].focus(); }
+      });
+    })();
     // engrenagem dos cenarios
     document.addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target.closest("[data-cen-config], [data-cen-fechar], [data-cen-padrao]") : null;
