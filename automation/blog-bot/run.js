@@ -10,7 +10,6 @@ const { loadRecentPosts, recentThemes, recentAngles, publishedThemes } = require
 const {
   resolveAiConfig,
   generateWithOpenAI,
-  generateWithOpenRouter,
   generateFallbackContent
 } = require("./lib/ai-writer");
 const { gatherResearch, uniqueLinks } = require("./lib/research");
@@ -355,21 +354,6 @@ async function generateContent(aiConfig, site, prompt, contract, researchItems) 
   }
 
   try {
-    if (aiConfig.provider === "openrouter") {
-      return {
-        content: await generateWithOpenRouter({
-          apiKey: aiConfig.apiKey,
-          model: aiConfig.textModel,
-          prompt,
-          appUrl: aiConfig.appUrl,
-          appName: aiConfig.appName
-        }),
-        aiUsed: true,
-        aiProvider: "openrouter",
-        warning: null
-      };
-    }
-
     return {
       content: await generateWithOpenAI({
         apiKey: aiConfig.apiKey,
@@ -599,6 +583,25 @@ async function run() {
       if (headlineSlug && headlineSlug !== contract.slug) {
         contract.slug = headlineSlug;
       }
+    }
+
+    // 02/12/2026 — texto de reserva NUNCA vai pro ar. Antes, sem chave ou com a
+    // API fora, o generateFallbackContent era publicado e o run so saia com erro
+    // DEPOIS (e so quando havia chave: o allFallback la embaixo exige aiConfig).
+    // Como o passo de commit do workflow roda com if: always(), o post generico
+    // ia pro blog do mesmo jeito. Agora o site falha aqui, sem rascunho em out/
+    // (um rascunho gravado seria reaproveitado como existing-draft).
+    if (mode === "publish" && aiProvider === "fallback") {
+      report.sites.push({
+        siteId: site.id,
+        ok: false,
+        aiUsed: false,
+        aiProvider,
+        theme: contract.theme,
+        error: "IA indisponivel — post NAO publicado (texto de reserva bloqueado). " +
+          (warning || "OPENAI_API_KEY ausente no ambiente.")
+      });
+      continue;
     }
 
     const outputPath = writeDraft(site, contract);

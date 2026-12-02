@@ -17,7 +17,9 @@ Repositório multi-site (5 marcas) com automação de blog via OpenRouter + GitH
 
 > Padrão de qualidade: qualquer site do hub deve passar na bateria de revisão (status, links internos, title ≤70 real, description ≤160, canonical, JSON-LD válido, gtag, segurança e pesos) antes de ir pro ar — referência é o SVD.
 
-Pipeline: pickTheme → research RSS → AI prompt → generate JSON contract → generate cover (gpt-5-image / gemini-3-pro fallback) → publish.
+Pipeline: pickTheme → research RSS → AI prompt → generate JSON contract (OpenAI direto, `gpt-4o-mini`, secret `OPENAI_API_KEY`) → capa tipográfica local (`scripts/capa-local.py`, sem IA) → publish.
+
+**Sem OpenRouter (02/12/2026)**: o usuário tirou o OpenRouter da geração ("não precisamos mais de banner"). A capa por IA (cover-agent, preview-cover, regen-covers) saiu do repo; o texto vai pela OpenAI direto. O saldo do OpenRouter já tinha parado a publicação em 22/09–05/10.
 
 ## Posicionamento FluxoInteligente IA
 
@@ -66,14 +68,13 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
 
 - `node automation/blog-bot/run.js --mode=publish --sites=<id1>,<id2>` — gera + publica
 - `node automation/blog-bot/run.js --mode=dry-run` — gera contracts sem publicar
-- `node automation/blog-bot/scripts/preview-cover.js --site=<id> --headline="..."` — gera 1 capa local em /tmp/, sem postar
 - `node automation/blog-bot/scripts/render-preview.js --site=<id>` — renderiza 1 contract em HTML local
 
 ## Design system Emergency (referência pros próximos sites API)
 
 Paleta deep-navy + gold extraída do CSS real do emergency.com.br + tokens.css do planetacertidoes-saas. Personagem mascote robótico opcional aparece quando o ângulo do post é analítico (DD imobiliária, auditoria, checklist). **Regra absoluta**: ZERO pessoas reais fotorealísticas; só mascote estilizado quando regra de uso permite, ou abstração pura.
 
-`gpt-5-image` respeita melhor a regra. `gemini-3-pro` (fallback) às vezes ignora — quando isso ocorrer, regerar.
+Histórico: com capa por IA, `gpt-5-image` respeitava melhor a regra e `gemini-3-pro` às vezes ignorava. Desde 02/12/2026 não há capa por IA no bot (ver Pipeline).
 
 ## Não fazer
 

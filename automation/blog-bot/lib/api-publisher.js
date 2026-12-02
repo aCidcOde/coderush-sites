@@ -1,7 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { generateCover } = require("./cover-agent");
-const { smartTruncate, coverLocalFallback, capaPorIaLigada } = require("./publisher");
+const { smartTruncate, coverLocalFallback } = require("./publisher");
 
 const SEO_TITLE_LIMIT = 70;
 const COVER_SIZE_LIMIT = 500 * 1024;
@@ -72,60 +71,20 @@ async function ensureCoverFile({ root, site, contract, aiConfig }) {
       prompt: ""
     };
   }
-  if (!aiConfig) {
-    throw new Error(`aiConfig ausente para gerar cover do site ${site.id}`);
-  }
-
-  // caminho padrao hoje: capa local, sem chamada de IA. Ver capaPorIaLigada().
-  if (!capaPorIaLigada()) {
-    coverLocalFallback({ site, contract, targetPath });
-    const alt = contract.coverAlt || contract.content?.headline || "";
-    if (alt) {
-      fs.writeFileSync(altPath, alt, "utf8");
-    }
-    return {
-      path: targetPath,
-      source: "local-tipografica",
-      altText: alt,
-      warning: null,
-      leakage: null,
-      prompt: ""
-    };
-  }
-
-  let result;
-  try {
-    result = await generateCover({ aiConfig, site, contract, targetPath });
-  } catch (error) {
-    // a capa e importante, mas nao e o post. Ver coverLocalFallback acima.
-    const motivo = String(error.message || error);
-    coverLocalFallback({ site, contract, targetPath });
-    const alt = contract.coverAlt || contract.content?.headline || "";
-    if (alt) {
-      fs.writeFileSync(altPath, alt, "utf8");
-    }
-    return {
-      path: targetPath,
-      source: "local-tipografica",
-      altText: alt,
-      warning: `Capa de IA falhou, saiu a capa local: ${motivo.slice(0, 220)}`,
-      leakage: null,
-      prompt: ""
-    };
-  }
-
-  if (result.altText) {
-    fs.writeFileSync(altPath, result.altText, "utf8");
+  // capa tipografica local, sem IA (02/12/2026 — ver o comentario antes de
+  // coverLocalFallback em publisher.js)
+  coverLocalFallback({ site, contract, targetPath });
+  const alt = contract.coverAlt || contract.content?.headline || "";
+  if (alt) {
+    fs.writeFileSync(altPath, alt, "utf8");
   }
   return {
     path: targetPath,
-    source: result.source,
-    altText: result.altText || "",
-    warning: result.leakage?.leaked
-      ? `Possivel texto vazado na capa (sample: "${result.leakage.sample}")`
-      : null,
-    leakage: result.leakage || null,
-    prompt: result.prompt || ""
+    source: "local-tipografica",
+    altText: alt,
+    warning: null,
+    leakage: null,
+    prompt: ""
   };
 }
 

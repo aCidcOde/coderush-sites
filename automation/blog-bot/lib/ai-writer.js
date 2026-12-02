@@ -1,31 +1,22 @@
-const fs = require("node:fs");
-
+/*
+ * Texto do post: OpenAI direto (OPENAI_API_KEY), gpt-4o-mini.
+ *
+ * 02/12/2026 — o OpenRouter saiu da geracao (usuario: "tira o openrouter da
+ * geracao.. nao precisamos mais de banner"). Ele servia a duas coisas: o texto
+ * (o mesmo gpt-4o-mini, revendido) e a capa por IA, que estava desligada desde
+ * 05/10 — a capa e tipografica local (scripts/capa-local.py). Sobrava um
+ * intermediario com saldo proprio pra recarregar, e foi esse saldo que parou a
+ * publicacao em 22/09–05/10. Sem chave, o run cai no texto de reserva
+ * (generateFallbackContent) e o relatorio marca aiUsed=false.
+ */
 function resolveAiConfig(env = process.env) {
-  const openRouterKey = String(env.API_OPENROUTER || env.OPENROUTER_API_KEY || "").trim();
-  if (openRouterKey) {
-    return {
-      provider: "openrouter",
-      apiKey: openRouterKey,
-      textModel: env.BLOG_BOT_OPENROUTER_MODEL || env.BLOG_BOT_TEXT_MODEL || "openai/gpt-4o-mini",
-      imageModel: env.BLOG_BOT_OPENROUTER_IMAGE_MODEL || "google/gemini-2.5-flash-image",
-      appUrl: env.BLOG_BOT_APP_URL || "https://coderush.com.br",
-      appName: env.BLOG_BOT_APP_NAME || "CodeRush Blog Bot"
-    };
-  }
-
   const openAiKey = String(env.OPENAI_API_KEY || "").trim();
-  if (openAiKey) {
-    return {
-      provider: "openai",
-      apiKey: openAiKey,
-      textModel: env.BLOG_BOT_OPENAI_MODEL || "gpt-4o-mini",
-      imageModel: null,
-      appUrl: env.BLOG_BOT_APP_URL || "https://coderush.com.br",
-      appName: env.BLOG_BOT_APP_NAME || "CodeRush Blog Bot"
-    };
-  }
-
-  return null;
+  if (!openAiKey) return null;
+  return {
+    provider: "openai",
+    apiKey: openAiKey,
+    textModel: env.BLOG_BOT_OPENAI_MODEL || "gpt-4o-mini"
+  };
 }
 
 const SYSTEM_ROLE =
@@ -86,170 +77,6 @@ async function generateWithOpenAI({ apiKey, model, prompt }) {
   }
 
   return parseJsonResponse(content);
-}
-
-async function generateWithOpenRouter({ apiKey, model, prompt, appUrl, appName }) {
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": appUrl,
-      "X-Title": appName
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.7,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM_ROLE },
-        { role: "user", content: prompt }
-      ]
-    })
-  });
-
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`OpenRouter API error (${response.status}): ${text}`);
-  }
-
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("Resposta da OpenRouter sem conteudo.");
-  }
-
-  return parseJsonResponse(content);
-}
-
-function normalizeImageUrl(candidate) {
-  if (!candidate) {
-    return "";
-  }
-
-  if (typeof candidate === "string") {
-    return candidate;
-  }
-
-  return (
-    candidate.url ||
-    candidate.image_url?.url ||
-    candidate.imageUrl?.url ||
-    candidate.image_url ||
-    candidate.imageUrl ||
-    ""
-  );
-}
-
-function extractGeneratedImageUrl(payload) {
-  const message = payload?.choices?.[0]?.message;
-  const images = message?.images || [];
-  for (const image of images) {
-    const url = normalizeImageUrl(image);
-    if (url) {
-      return url;
-    }
-  }
-
-  const content = Array.isArray(message?.content) ? message.content : [];
-  for (const item of content) {
-    const url = normalizeImageUrl(item);
-    if (url) {
-      return url;
-    }
-  }
-
-  return "";
-}
-
-async function writeGeneratedImage(imageUrl, targetPath) {
-  if (!imageUrl) {
-    throw new Error("Imagem gerada vazia.");
-  }
-
-  if (imageUrl.startsWith("data:")) {
-    const [, data] = imageUrl.split(",", 2);
-    if (!data) {
-      throw new Error("Data URL invalida para imagem.");
-    }
-
-    fs.writeFileSync(targetPath, Buffer.from(data, "base64"));
-    return;
-  }
-
-  const response = await fetch(imageUrl);
-  if (!response.ok) {
-    throw new Error(`Falha ao baixar imagem gerada (${response.status}).`);
-  }
-
-  const buffer = Buffer.from(await response.arrayBuffer());
-  fs.writeFileSync(targetPath, buffer);
-}
-
-async function generateCoverWithOpenRouter({
-  apiKey,
-  model,
-  prompt,
-  targetPath,
-  appUrl,
-  appName,
-  aspectRatio = "16:9"
-}) {
-  const baseHeaders = {
-    Authorization: `Bearer ${apiKey}`,
-    "Content-Type": "application/json",
-    "HTTP-Referer": appUrl,
-    "X-Title": appName
-  };
-
-  const bodies = [
-    {
-      model,
-      stream: false,
-      modalities: ["image"],
-      image_config: {
-        aspect_ratio: aspectRatio,
-        output_format: "jpeg"
-      },
-      messages: [{ role: "user", content: prompt }]
-    },
-    {
-      model,
-      stream: false,
-      modalities: ["image", "text"],
-      image_config: {
-        aspect_ratio: aspectRatio,
-        output_format: "jpeg"
-      },
-      messages: [{ role: "user", content: prompt }]
-    }
-  ];
-
-  let lastError = null;
-  for (const body of bodies) {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: baseHeaders,
-      body: JSON.stringify(body)
-    });
-
-    if (!response.ok) {
-      lastError = new Error(`OpenRouter image API error (${response.status}): ${await response.text()}`);
-      continue;
-    }
-
-    const payload = await response.json();
-    const imageUrl = extractGeneratedImageUrl(payload);
-    if (!imageUrl) {
-      lastError = new Error("Resposta da OpenRouter sem imagem gerada.");
-      continue;
-    }
-
-    await writeGeneratedImage(imageUrl, targetPath);
-    return targetPath;
-  }
-
-  throw lastError || new Error("Falha desconhecida ao gerar capa com OpenRouter.");
 }
 
 function joinList(items, fallback = "") {
@@ -361,7 +188,5 @@ function generateFallbackContent({ siteName, theme, focus, profile = {}, angle =
 module.exports = {
   resolveAiConfig,
   generateWithOpenAI,
-  generateWithOpenRouter,
-  generateCoverWithOpenRouter,
   generateFallbackContent
 };

@@ -30,18 +30,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install image processing toolchain (Pillow + tesseract)
+      # Pillow desenha a capa tipografica e o fundo do topo (scripts/capa-local.py)
+      # e converte a capa pra .webp. O tesseract saiu em 02/12/2026 junto com a
+      # capa por IA: so servia pra detectar texto vazado na arte gerada.
+      - name: Install image processing toolchain (Pillow)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3-pil tesseract-ocr
+          sudo apt-get install -y --no-install-recommends python3-pil
 
       - name: Run blog bot
         id: blogbot
+        # 02/12/2026: texto pela OpenAI direto (mesmo gpt-4o-mini que ia pelo
+        # OpenRouter); OpenRouter fora da geracao — ver lib/ai-writer.js.
         env:
-          API_OPENROUTER: ${{ secrets.API_OPENROUTER }}
-          BLOG_BOT_OPENROUTER_MODEL: openai/gpt-4o-mini
-          BLOG_BOT_OPENROUTER_IMAGE_MODEL: google/gemini-2.5-flash-image
-          BLOG_BOT_PROMPT_MODEL: anthropic/claude-sonnet-4-6
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BLOG_BOT_OPENAI_MODEL: gpt-4o-mini
           BLOG_API_TOKEN_EMERGENCY: ${{ secrets.BLOG_API_TOKEN_EMERGENCY }}
           BFR_CONTENT_TOKEN: ${{ secrets.BFR_CONTENT_TOKEN }}
         run: npm run blogbot:publish

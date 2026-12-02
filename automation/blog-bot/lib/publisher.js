@@ -2,7 +2,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { siteProfile } = require("./site-strategy");
-const { generateCover: agentGenerateCover } = require("./cover-agent");
 const { inserirTelas } = require("./telas-produto");
 const { topoDoCard, fundoDoPost } = require("./card-topo");
 
@@ -1319,25 +1318,19 @@ function updateCardsInFile(filePath, markers, cards, context, maxItems, siteRoot
  * diferentes com a mesma arte no indice do blog. A capa local muda com o titulo.
  */
 /**
- * A capa passa pela IA? Hoje NAO — e isso e escolha, nao limitacao.
+ * A capa NAO passa por IA — nem como opcao (02/12/2026).
  *
- * Decidido em 05/10/2026, depois de duas semanas de evidencia:
- *  - custava dinheiro e o saldo acabou no meio do mes, parando a publicacao;
- *  - falhava e, falhando, derrubava o post inteiro no destino de API;
- *  - vazava texto alucinado na arte ("Orquestragao Multipols Agentes") em 3 dos
- *    3 posts do run de 22/09 — o relatorio registrou coverLeakage nos tres.
+ * Desligada em 05/10/2026: custava dinheiro e o saldo do OpenRouter acabou no
+ * meio do mes, parando a publicacao; falhando, derrubava o post no destino de
+ * API; e vazava texto alucinado na arte em 3 de 3 posts do run de 22/09. Em
+ * 02/12 o usuario tirou o OpenRouter de vez ("nao precisamos mais de banner") e o
+ * agente de capa (lib/cover-agent.js, scripts/preview-cover.js e regen-covers.js)
+ * saiu do repo — git log traz de volta se um dia quiser comparar CTR.
  *
- * E, principalmente: nao e a ilustracao que faz a pessoa clicar num resultado de
- * busca ou num card de blog — e o titulo. Uma capa tipografica legivel entrega o
- * titulo DUAS vezes (no texto do card e dentro da imagem) e custa zero.
- *
- * BLOG_BOT_COVER=ia religa a geracao por IA sem tocar em codigo, pra quando o
- * saldo voltar e houver vontade de comparar as duas em CTR.
+ * Quem faz a pessoa clicar num resultado de busca ou num card e o titulo. A capa
+ * tipografica entrega o titulo duas vezes (texto do card e imagem), custa zero, e
+ * o .jpg dela segue sendo o og:image (rede social nao le o fundo do topo).
  */
-function capaPorIaLigada(env = process.env) {
-  return String(env.BLOG_BOT_COVER || "local").trim().toLowerCase() === "ia";
-}
-
 function coverLocalFallback({ site, contract, targetPath }) {
   const perfil = siteProfile(site.id) || {};
   const paleta = (perfil.coverArt?.paletteHex || []).join(",")
@@ -1395,24 +1388,6 @@ async function ensureCoverImage(root, site, contract, aiConfig) {
   }
 
   let warning = null;
-  if (aiConfig && capaPorIaLigada()) {
-    try {
-      const result = await agentGenerateCover({ aiConfig, site, contract, targetPath });
-      const leakageWarning = result.leakage?.leaked
-        ? `Possível texto vazado na capa (sample: "${result.leakage.sample}")`
-        : null;
-      return {
-        path: targetPath,
-        source: result.source,
-        warning: leakageWarning,
-        altText: result.altText || "",
-        leakage: result.leakage || null,
-        prompt: result.prompt || ""
-      };
-    } catch (error) {
-      warning = `Cover agent falhou: ${String(error.message || error)}`;
-    }
-  }
 
   /*
    * Antes da fallbackCover estatica, tenta a capa tipografica local.
@@ -1635,7 +1610,6 @@ async function publishSitePost(root, site, contract, aiConfig) {
 
 module.exports = {
   coverLocalFallback,
-  capaPorIaLigada,
   // exportado pra dar pra regerar o sitemap sem publicar post:
   // o sitemap e derivado de seo.extraPaths + cards, e mudar so o config
   // nao reescreve o XML ate a proxima rodada do bot
