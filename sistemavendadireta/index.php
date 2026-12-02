@@ -1189,14 +1189,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
         </div>
       </div>
 
-      <div class="mt-8 border-t border-white/15 pt-4 text-xs text-white/70">
-        <div class="mb-4 border-b border-white/15 pb-4">
-          <div class="flex flex-wrap justify-center gap-2 text-xs text-white/60">
-            <a href="https://coderush.com.br" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/15 px-3 py-1 transition hover:border-white/35 hover:text-white/80">coderush.com.br</a>
-            <a href="https://codafacil.dev" target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/15 px-3 py-1 transition hover:border-white/35 hover:text-white/80">codafacil.dev</a>
-          </div>
-        </div>
-      </div>
+      <?php /* 02/12/2026: sai a faixa com coderush.com.br e codafacil.dev (usuario: "remove isso do rodape") */ ?>
     </div>
   </footer>
   <!-- BLOG-FOOTER END -->
