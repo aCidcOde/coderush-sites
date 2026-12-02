@@ -374,11 +374,10 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         <div class="sim-card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
             <h3>Caixa acumulado</h3>
-            <button type="button" class="sim-link nao-imprime" data-tabela="t-caixa-wrap">Ver em tabela</button>
           </div>
           <p>Parte do investimento inicial, negativo, e soma o resultado de cada mês.</p>
           <div class="sim-graf" id="g-caixa" style="margin-top:10px"></div>
-          <div class="sim-tabela-wrap" id="t-caixa-wrap" hidden style="margin-top:10px"><div id="t-caixa"></div></div>
+          <div class="sim-tabela-wrap" id="t-caixa-wrap" style="margin-top:10px"><div id="t-caixa"></div></div>
         </div>
       </div>
       <div class="sim-card" style="margin-top:14px">
