@@ -129,10 +129,11 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <header class="nao-imprime border-b border-white/10 bg-brand/95">
     <div class="mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-8">
       <a href="../"><img decoding="async" src="../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[150px] sm:w-[190px]" width="1000" height="300" loading="eager" /></a>
-      <div class="flex items-center gap-3">
-        <a href="guiado/" class="whitespace-nowrap text-sm font-semibold text-white/90 underline decoration-white/40 underline-offset-4 hover:text-white">Modo guiado</a>
-        <a href="<?= htmlspecialchars($demoHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="hidden text-sm font-semibold text-amber-300 hover:text-amber-200 sm:inline">Ver demonstração</a>
-        <a href="../sistema-venda-direta/" class="whitespace-nowrap rounded-full bg-amber-400 px-3 py-2 text-sm font-bold text-brand hover:bg-amber-300 sm:px-4"><span class="sm:hidden">Promoção</span><span class="hidden sm:inline">Ver a promoção</span></a>
+      <?php /* 02/12/2026, usuario: "adiciona icones nos botoes, da destaque pra cada botao" */ ?>
+      <div class="sim-topo-acoes">
+        <a href="guiado/" class="sim-topo-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span class="lg">Modo guiado</span><span class="cu">Guiado</span></a>
+        <a href="<?= htmlspecialchars($demoHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="sim-topo-btn demo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8.5 4 2.5-4 2.5z"/><path d="M8 21h8M12 17v4"/></svg><span>Ver demonstração</span></a>
+        <a href="../sistema-venda-direta/" class="sim-topo-btn forte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="lg">Ver a promoção</span><span class="cu">Promoção</span></a>
       </div>
     </div>
   </header>

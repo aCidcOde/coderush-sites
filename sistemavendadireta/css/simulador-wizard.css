@@ -26,6 +26,9 @@
 .wz-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px clamp(16px, 4vw, 56px); border-bottom: 1px solid var(--wz-linha); }
 .wz-topo img { height: 40px; width: auto; }
 .wz-topo a.wz-link { font-size: .85rem; }
+.wz-topo-btn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border-radius: 999px; padding: 8px 14px; font-size: .86rem; font-weight: 700; text-decoration: none; color: #fde68a; border: 1px solid rgba(252, 211, 77, .6); background: rgba(252, 211, 77, .1); }
+.wz-topo-btn:hover { background: rgba(252, 211, 77, .2); }
+.wz-topo-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #wz { padding: 24px clamp(16px, 4vw, 56px) 64px; }
 .wz-tela { animation: wzEntra .18s ease-out; }
 /* so opacidade: transform no ancestral faria o rodape fixo grudar na tela durante a animacao */

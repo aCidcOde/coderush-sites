@@ -41,7 +41,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../../' 
 <body class="wz-pagina">
   <header class="wz-topo">
     <a href="../../"><img src="../../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" width="1000" height="300" style="width:160px;height:auto" /></a>
-    <a class="wz-link" href="../?modo=avancado">Modo avançado</a>
+    <a class="wz-topo-btn" href="../?modo=avancado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Modo avançado</span></a>
   </header>
   <main id="wz" aria-live="polite">
     <noscript><p>O simulador guiado precisa de JavaScript.</p></noscript>

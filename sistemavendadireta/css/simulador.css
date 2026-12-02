@@ -177,6 +177,24 @@ select.sim-in option { color: #111; }
 .sim-arvore svg text { fill: var(--sim-text-2); font-size: 12px; }
 .sim-arvore svg text.forte { fill: var(--sim-text); font-weight: 700; }
 
+/* botoes do topo (02/12/2026): icone + destaque em cada um */
+.sim-topo-acoes { display: flex; align-items: center; gap: 8px; }
+.sim-topo-btn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border-radius: 999px; padding: 8px 14px; font-size: .86rem; font-weight: 700; text-decoration: none; color: #fff; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .06); transition: background .15s, border-color .15s; }
+.sim-topo-btn:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .7); }
+.sim-topo-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sim-topo-btn.demo { color: #fde68a; border-color: rgba(252, 211, 77, .6); background: rgba(252, 211, 77, .1); }
+.sim-topo-btn.demo:hover { background: rgba(252, 211, 77, .2); }
+.sim-topo-btn.forte { color: #062a63; background: #fbbf24; border-color: #fbbf24; }
+.sim-topo-btn.forte:hover { background: #fcd34d; }
+.sim-topo-btn:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+.sim-topo-btn .cu { display: none; }
+@media (max-width: 640px) {
+  .sim-topo-acoes { gap: 6px; }
+  .sim-topo-btn { padding: 7px 10px; font-size: .8rem; gap: 5px; }
+  .sim-topo-btn .lg, .sim-topo-btn.demo { display: none; }
+  .sim-topo-btn .cu { display: inline; }
+}
+
 /* abas em 3 passos + mais detalhes (02/12/2026) */
 .sim-abas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
 .sim-abas .sim-passos { display: flex; align-items: center; gap: 6px; overflow: visible; }
