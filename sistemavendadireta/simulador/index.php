@@ -129,6 +129,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
     <div class="mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-8">
       <a href="../"><img decoding="async" src="../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[150px] sm:w-[190px]" width="1000" height="300" loading="eager" /></a>
       <div class="flex items-center gap-4">
+        <a href="guiado/" class="text-sm font-semibold text-white/90 underline decoration-white/40 underline-offset-4 hover:text-white">Modo guiado</a>
         <a href="<?= htmlspecialchars($demoHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="hidden text-sm font-semibold text-amber-300 hover:text-amber-200 sm:inline">Ver demonstração</a>
         <a href="../sistema-venda-direta/" class="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-brand hover:bg-amber-300">Ver a promoção</a>
       </div>
@@ -413,6 +414,90 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
     </div>
   </div>
 
+  <?php /* ESCOLHA DO MODO (02/12/2026). Usuario: "logo quando liberar ja tem que
+           aparecer se ele quer fazer com o wizard ou abrir o modo avancado".
+           Aparece assim que o cadastro libera o simulador (espera a classe
+           zg-sim-travado sair) e toda vez que alguem chega aqui, menos: link de
+           simulacao (#p=, vem do "ajuste fino" do guiado ou de compartilhar),
+           ?modo=avancado e quem ja escolheu o avancado nesta aba. */ ?>
+  <style>
+    #sc[hidden]{display:none}
+    #sc{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;background:rgba(2,12,34,.8);padding:16px;overflow:auto}
+    #sc .sc-caixa{position:relative;width:100%;max-width:780px;background:#0a3f93;border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:26px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45);color:#fff;font-family:Roboto,system-ui,sans-serif;margin:auto}
+    #sc .sc-selo{display:inline-flex;border:1px solid rgba(252,211,77,.5);background:rgba(252,211,77,.14);color:#fde68a;border-radius:999px;padding:5px 12px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0}
+    #sc h2{font:800 clamp(1.4rem,3.4vw,1.9rem)/1.15 Montserrat,system-ui,sans-serif;margin:12px 40px 4px 0}
+    #sc .sc-sub{color:rgba(255,255,255,.8);margin:0 0 18px;font-size:.98rem;line-height:1.5}
+    #sc .sc-opcoes{display:grid;gap:12px;grid-template-columns:1fr}
+    @media (min-width:640px){#sc .sc-opcoes{grid-template-columns:1fr 1fr}}
+    #sc .sc-op{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;color:#fff;font:inherit;cursor:pointer;text-decoration:none}
+    #sc .sc-op:hover{background:rgba(255,255,255,.13)}
+    #sc .sc-op.rec{border-color:#fcd34d;background:rgba(252,211,77,.12)}
+    #sc .sc-op svg{width:30px;height:30px;color:#fcd34d}
+    #sc .sc-op strong{font:800 1.2rem Montserrat,system-ui,sans-serif}
+    #sc .sc-op .t{color:rgba(255,255,255,.82);font-size:.92rem;line-height:1.5}
+    #sc .sc-op .cta{margin-top:auto;padding-top:6px;font-weight:700;font-size:.9rem;color:#fcd34d}
+    #sc .sc-tag{position:absolute;top:14px;right:14px;background:#fbbf24;color:#0a2a66;border-radius:999px;padding:4px 10px;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    #sc .sc-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:36px;cursor:pointer;padding:0}
+    #sc :focus-visible{outline:3px solid #fcd34d;outline-offset:2px}
+  </style>
+  <div id="sc" class="nao-imprime" hidden role="dialog" aria-modal="true" aria-labelledby="sc-t">
+    <div class="sc-caixa">
+      <button type="button" class="sc-x" data-sc="avancado" aria-label="Fechar e usar o modo avançado">&times;</button>
+      <p class="sc-selo">Simulador de plano</p>
+      <h2 id="sc-t">Como você quer montar o seu plano?</h2>
+      <p class="sc-sub">Os dois usam o mesmo cálculo. Dá pra trocar de modo depois.</p>
+      <div class="sc-opcoes">
+        <a class="sc-op rec" href="guiado/" data-sc="guiado">
+          <span class="sc-tag">Recomendado</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>
+          <strong>Guiado</strong>
+          <span class="t">10 perguntas simples, sem termo técnico. Em 2 minutos você vê se o plano se paga e compara versões lado a lado.</span>
+          <span class="cta">Montar respondendo perguntas &rarr;</span>
+        </a>
+        <button type="button" class="sc-op" data-sc="avancado">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          <strong>Avançado</strong>
+          <span class="t">Todas as regras do plano: níveis, títulos, kits, ativação e cenários. Para quem já conhece plano de marketing multinível.</span>
+          <span class="cta">Abrir o modo avançado &rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var caixa = document.getElementById("sc"), html = document.documentElement;
+      var q = new URLSearchParams(location.search);
+      function escolheuAvancado() { try { return sessionStorage.getItem("svd-sim-modo") === "avancado"; } catch (e) { return false; } }
+      if (/[#&]p=/.test(location.hash) || q.get("modo") === "avancado" || escolheuAvancado()) return;
+      function evento(nome, p) { if (typeof window.gtag === "function") window.gtag("event", nome, p || {}); }
+      function mostrar() {
+        caixa.hidden = false; html.style.overflow = "hidden";
+        evento("simulador_escolha_aberta");
+        setTimeout(function () { try { caixa.querySelector(".sc-op.rec").focus(); } catch (e) {} }, 30);
+      }
+      function avancado() {
+        try { sessionStorage.setItem("svd-sim-modo", "avancado"); } catch (e) {}
+        caixa.hidden = true; html.style.overflow = "";
+        evento("simulador_escolha", { modo: "avancado" });
+      }
+      caixa.addEventListener("click", function (ev) {
+        var b = ev.target.closest ? ev.target.closest("[data-sc]") : null;
+        if (!b) { if (ev.target === caixa) avancado(); return; }
+        if (b.getAttribute("data-sc") === "avancado") { ev.preventDefault(); avancado(); }
+        else evento("simulador_escolha", { modo: "guiado" });
+      });
+      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !caixa.hidden) avancado(); });
+      // com o cadastro aberto, espera ele liberar o simulador
+      if (html.classList.contains("zg-sim-travado") && window.MutationObserver) {
+        var mo = new MutationObserver(function () {
+          if (!html.classList.contains("zg-sim-travado")) { mo.disconnect(); mostrar(); }
+        });
+        mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+      } else {
+        mostrar();
+      }
+    })();
+  </script>
   <script src="../js/simulador-plano.js?v=<?= $v('js/simulador-plano.js') ?>"></script>
   <script src="../js/simulador-plano-tela.js?v=<?= $v('js/simulador-plano-tela.js') ?>"></script>
   <?php $zapOrigem = 'simulador'; include __DIR__ . '/../inc/zap-tracking.php'; ?>

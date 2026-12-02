@@ -22,6 +22,17 @@ return [
     [
         'data' => '2026-12-02',
         'area' => 'site',
+        'titulo' => 'Simulador guiado (10 perguntas) e escolha guiado × avançado logo depois do cadastro',
+        'porque' => 'Usuário: "o simulador ainda tá bem confuso... imagina pra uma pessoa leiga usar". O /simulador/ '
+            . 'mostrava ~70 regras com termo técnico (PB, compressão, níveis 50·5·5·5).',
+        'efeito' => 'Novo /simulador/guiado/: 10 perguntas com ícones, resultado em linguagem simples (para onde '
+            . 'vão R$ 100 vendidos, caixa mês a mês, dicas calculadas), vários planos e comparação. Mesmo motor '
+            . 'e mesmo cadastro. Depois do cadastro o /simulador/ pergunta "Guiado (recomendado) ou Avançado". '
+            . 'Leads do guiado entram com origem "Simulador guiado". Eventos GA4: simulador_escolha, simw_*.',
+    ],
+    [
+        'data' => '2026-12-02',
+        'area' => 'site',
         'titulo' => 'Simulador passa pelo cadastro (nome + WhatsApp), como a demonstração',
         'porque' => 'O /simulador/ abria livre desde 26/11 ("sem lead capturado à força") e o menu levava '
             . 'direto pra ele. Usuário: "botão simulador do menu não tá pegando dados". A regra de 23/11 '

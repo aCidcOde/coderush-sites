@@ -261,6 +261,7 @@ function origemLegivel(array $lead): array
         'home' => 'Home',
         'cases' => 'Cases',
         'simulador' => 'Simulador',
+        'simulador-guiado' => 'Simulador guiado',
         'pagina-ia' => 'Página de IA',
         'blog-index' => 'Blog',
         'site' => 'Site',
