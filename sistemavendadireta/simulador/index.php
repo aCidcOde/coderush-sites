@@ -468,7 +468,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       var caixa = document.getElementById("sc"), html = document.documentElement;
       var q = new URLSearchParams(location.search);
       function escolheuAvancado() { try { return sessionStorage.getItem("svd-sim-modo") === "avancado"; } catch (e) { return false; } }
-      if (/[#&]p=/.test(location.hash) || q.get("modo") === "avancado" || escolheuAvancado()) return;
+      if (/[#&][pw]=/.test(location.hash) || q.get("modo") === "avancado" || escolheuAvancado()) return;
       function evento(nome, p) { if (typeof window.gtag === "function") window.gtag("event", nome, p || {}); }
       function mostrar() {
         caixa.hidden = false; html.style.overflow = "hidden";
@@ -499,6 +499,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
     })();
   </script>
   <script src="../js/simulador-plano.js?v=<?= $v('js/simulador-plano.js') ?>"></script>
+  <script src="../js/simulador-wizard.js?v=<?= $v('js/simulador-wizard.js') ?>"></script>
   <script src="../js/simulador-plano-tela.js?v=<?= $v('js/simulador-plano-tela.js') ?>"></script>
   <?php $zapOrigem = 'simulador'; include __DIR__ . '/../inc/zap-tracking.php'; ?>
 </body>

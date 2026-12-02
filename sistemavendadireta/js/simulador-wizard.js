@@ -40,6 +40,7 @@
           { v: "moda", rot: "Moda e acessórios", icone: "camiseta" },
           { v: "alimentos", rot: "Alimentos e bebidas", icone: "xicara" },
           { v: "casa", rot: "Casa e utilidades", icone: "casa" },
+          { v: "digital", rot: "Produtos digitais", desc: "cursos, apps, assinaturas", icone: "digital" },
           { v: "outro", rot: "Outro produto", icone: "caixa" }
         ] },
       { id: "rede", titulo: "Quantos revendedores você tem hoje?",
@@ -52,63 +53,65 @@
           { v: 1500, rot: "Mais de 1.000", icone: "multidao" }
         ] },
       { id: "novos", titulo: "Quantas pessoas novas você espera trazer por mês?",
-        ajuda: "Gente que entra na rede comprando o kit. Na dúvida, escolha a menor.",
+        ajuda: "Gente que entra na rede pagando a entrada (kit ou pedido mínimo). Na dúvida, escolha a menor.",
         opcoes: [
           { v: 10, rot: "Umas 10", icone: "mais1" },
           { v: 30, rot: "Umas 30", icone: "mais2" },
           { v: 60, rot: "Umas 60", icone: "mais3" },
           { v: 120, rot: "Mais de 100", icone: "foguete" }
         ] },
-      { id: "kit", titulo: "Quanto custa o kit de entrada?",
-        ajuda: "É o que o revendedor paga pra entrar: produtos pra começar a vender.",
+      // usuario, 02/12: "pode ser kit ou pedido minimo" — no motor e a mesma
+      // coisa (adesao em PB), so muda como o dono do plano chama
+      { id: "kit", titulo: "Quanto o revendedor paga pra entrar?",
+        ajuda: "Pode ser um kit de entrada ou um pedido mínimo de produtos pra começar a vender.",
         opcoes: [
-          { v: 150, rot: "R$ 150", desc: "kit pequeno", icone: "pacote" },
-          { v: 300, rot: "R$ 300", desc: "kit médio", icone: "pacote" },
-          { v: 500, rot: "R$ 500", desc: "kit grande", icone: "pacote" },
-          { v: 1000, rot: "R$ 1.000", desc: "kit completo", icone: "pacote" }
+          { v: 150, rot: "R$ 150", desc: "entrada pequena", icone: "pacote" },
+          { v: 300, rot: "R$ 300", desc: "entrada média", icone: "pacote" },
+          { v: 500, rot: "R$ 500", desc: "entrada grande", icone: "pacote" },
+          { v: 1000, rot: "R$ 1.000", desc: "entrada completa", icone: "pacote" }
         ] },
-      { id: "minimo", titulo: "Quanto o revendedor compra por mês pra continuar ativo?",
-        ajuda: "A compra mínima mensal. Quem compra recebe os bônus daquele mês.",
-        opcoes: [
-          { v: 90, rot: "R$ 90", icone: "carrinho" },
-          { v: 150, rot: "R$ 150", icone: "carrinho" },
-          { v: 200, rot: "R$ 200", icone: "carrinho" },
-          { v: 300, rot: "R$ 300", icone: "carrinho" }
-        ] },
+      // usuario, 02/12: "poe uma select pra ele selecionar de 10 a 500 reais por
+      // mes... vai mostrando de acordo que ele vai arrastando o slider"
+      { id: "minimo", tipo: "faixa", titulo: "Quanto o revendedor compra por mês pra continuar ativo?",
+        ajuda: "A compra mínima mensal. Quem compra recebe os bônus daquele mês. Arraste pra escolher.",
+        min: 10, max: 500, passo: 10, icone: "carrinho", opcoes: [] },
       { id: "modelo", titulo: "Como você quer premiar quem traz gente nova?",
         ajuda: "Você pode mudar depois e comparar os modelos lado a lado.",
         opcoes: [
           { v: "unilevel", rot: "Simples", desc: "Ganha quem indicou e mais algumas gerações abaixo dele.", icone: "arvore" },
           { v: "svd", rot: "Completo", desc: "Indicação, gerações, carreira com títulos e prêmios pra líderes.", icone: "degraus" },
-          { v: "binario", rot: "Duas equipes", desc: "Cada um monta duas equipes e ganha sobre a menor (binário).", icone: "binario" },
-          { v: "sugerir", rot: "Não sei, me sugira", desc: "Começamos pelo simples, que é o mais fácil de explicar pra rede.", icone: "duvida" }
         ] },
       // 02/12/2026 — usuario: "pega o teto do bonus que tem no plano [de
       // referencia]". A pergunta virou o TETO por pedido (o que o dono do plano
       // decide de verdade), em fracao do teto do Plano SVD: ate R$ 25 de cada
       // R$ 100 na recompra e R$ 36,67 no kit (SIM.tetoPorPedido). Quanto volta
       // NA PRATICA (nem toda a rede acima se qualifica) e resultado, nao pergunta.
-      // Rotulos e descricoes saem do proprio plano (ver tetosDoNivel).
-      { id: "generosidade", titulo: "Quanto o plano pode pagar de bônus, no máximo, em cada pedido?",
-        ajuda: "É o teto: quanto de cada pedido vira bônus quando toda a rede acima está qualificada. Na prática volta menos — o resultado mostra quanto.",
-        opcoes: [
-          { v: 60, rot: "Econômico", icone: "cofre" },
-          { v: 80, rot: "Equilibrado", icone: "balanca" },
-          { v: 100, rot: "No teto do Plano SVD", icone: "presente" }
-        ] },
+      // Depois (usuario, 02/12): "ideal aqui seria uma selecao slider tb com
+      // porcentagem... vai deixando vermelho quanto mais". A resposta e o teto da
+      // RECOMPRA em % (5 a 50, de meio em meio); o da entrada e o do link andam na
+      // mesma proporcao do Plano SVD (25% -> 36,67% na entrada, 25% no link).
+      { id: "generosidade", tipo: "faixa", formato: "pct",
+        titulo: "Quanto o plano pode pagar de bônus, no máximo, em cada pedido?",
+        ajuda: "É o teto: quanto de cada pedido vira bônus quando toda a rede acima está qualificada. Na prática volta menos — aparece abaixo enquanto você arrasta.",
+        min: 5, max: 50, passo: 0.5, icone: "balanca", marca: { v: 25, rot: "Plano SVD" }, opcoes: [] },
       { id: "online", titulo: "Os revendedores vão vender pela internet?",
         ajuda: "Cada um com a própria loja/link: o cliente compra direto e o revendedor ganha comissão.",
         opcoes: [
           { v: "sim", rot: "Sim, com link próprio", icone: "link" },
           { v: "nao", rot: "Não, só venda pessoal", icone: "aperto" }
         ] },
-      { id: "custos", titulo: "Quanto custa manter a empresa por mês?",
-        ajuda: "Equipe, aluguel, sistema, marketing — tudo que você paga vendendo ou não.",
-        opcoes: [
-          { v: 8000, rot: "Até R$ 10 mil", icone: "predio" },
-          { v: 20000, rot: "Cerca de R$ 20 mil", icone: "predio" },
-          { v: 40000, rot: "Cerca de R$ 40 mil", icone: "predio" },
-          { v: 80000, rot: "R$ 80 mil ou mais", icone: "predio" }
+      // usuario, 02/12: "poe algumas opcoes pra ele preencher, tipo custo
+      // operacional, aluguel, com o seletor pra ele simular os custos dele".
+      // A resposta e o total (custos); os itens ficam em custosItens.
+      { id: "custos", tipo: "custos", titulo: "Quanto custa manter a empresa por mês?",
+        ajuda: "Ajuste cada item. O que você paga vendendo ou não — o total entra no cálculo.",
+        icone: "predio", opcoes: [],
+        itens: [
+          { k: "equipe", rot: "Equipe", ajuda: "salários e pró-labore", icone: "pessoas", min: 0, max: 60000, passo: 500, padrao: 8000 },
+          { k: "aluguel", rot: "Aluguel e estrutura", ajuda: "escritório, galpão, contas", icone: "casa", min: 0, max: 20000, passo: 250, padrao: 3000 },
+          { k: "sistema", rot: "Sistema e tecnologia", ajuda: "plataforma, loja, ferramentas", icone: "digital", min: 0, max: 10000, passo: 100, padrao: 1500 },
+          { k: "marketing", rot: "Marketing", ajuda: "anúncios, eventos, material", icone: "vendas", min: 0, max: 40000, passo: 500, padrao: 5000 },
+          { k: "operacional", rot: "Custo operacional", ajuda: "contador, atendimento, logística fixa", icone: "predio", min: 0, max: 20000, passo: 250, padrao: 2500 }
         ] },
       { id: "investimento", titulo: "Quanto você vai investir pra começar?",
         ajuda: "Estoque inicial, lançamento, sistema. O resultado mostra quando ele volta.",
@@ -121,12 +124,22 @@
     ];
 
     // custo do produto, % do preco ao consumidor — ponto de partida por segmento
-    var CMV = { cosmeticos: 20, suplementos: 22, moda: 35, alimentos: 40, casa: 35, outro: 30 };
+    // digital: sem estoque nem frete; o custo e plataforma/entrega (02/12, usuario)
+    var CMV = { cosmeticos: 20, suplementos: 22, moda: 35, alimentos: 40, casa: 35, digital: 5, outro: 30 };
     var NOME_SEGMENTO = {};
     PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.rot; });
 
     var PADRAO = { segmento: "cosmeticos", rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
-                   generosidade: 80, online: "sim", custos: 20000, investimento: 50000 };
+                   generosidade: 20, online: "sim", custos: 20000, investimento: 50000 };
+    var Q_CUSTOS = PERGUNTAS.filter(function (q) { return q.id === "custos"; })[0];
+    function custosPadrao() {
+      var o = {};
+      Q_CUSTOS.itens.forEach(function (it) { o[it.k] = it.padrao; });
+      return o;
+    }
+    function somaCustos(itens) {
+      return Q_CUSTOS.itens.reduce(function (s, it) { return s + Math.max(0, +(itens || {})[it.k] || 0); }, 0);
+    }
 
     // teto do plano de referencia (Plano SVD): o maximo que um pedido distribui
     // com toda a rede acima qualificada
@@ -137,25 +150,27 @@
       link: REF.bonus.link.taxa,                          // 25%
       liderancaDigital: REF.bonus.liderancaDigital.taxa   // 5%
     };
-    function tetosDoNivel(nivel) {
-      var k = nivel / 100;
-      return { recompra: TETO_REF.recompra * k, adesao: TETO_REF.adesao * k, link: TETO_REF.link * k,
+    // teto da recompra (a resposta, em %) -> tetos de entrada, link e lideranca
+    // digital na mesma proporcao do Plano SVD
+    function tetosDoTeto(pct) {
+      var k = pct / TETO_REF.recompra;
+      return { recompra: pct, adesao: TETO_REF.adesao * k, link: Math.min(40, TETO_REF.link * k),
                liderancaDigital: TETO_REF.liderancaDigital * k };
     }
-    // descricao de cada opcao com os numeros reais do teto
-    PERGUNTAS.filter(function (q) { return q.id === "generosidade"; })[0].opcoes.forEach(function (o) {
-      var t = tetosDoNivel(o.v);
-      o.desc = "Até R$ " + Math.round(t.recompra) + " de cada R$ 100 na recompra e R$ " + Math.round(t.adesao) + " no kit" +
-        (o.v === 100 ? " — o máximo do plano de referência" : "");
-    });
 
     function completar(resp) {
       var r = {};
       Object.keys(PADRAO).forEach(function (k) { r[k] = resp && resp[k] !== undefined && resp[k] !== null ? resp[k] : PADRAO[k]; });
-      // planos salvos na 1a versao do prototipo (02/12, manha) guardavam o alvo
-      // em R$ (15/20/25); hoje a resposta e o nivel do teto (60/80/100)
-      var antigo = { 15: 60, 20: 80, 25: 100 };
-      if (antigo[r.generosidade]) r.generosidade = antigo[r.generosidade];
+      // formatos antigos do prototipo (02/12): nivel 60/80/100 do teto do Plano
+      // SVD vira % da recompra (15/20/25 — os da 1a versao ja estao nessa escala)
+      var g = +r.generosidade;
+      if (g >= 60) g = g / 100 * TETO_REF.recompra;
+      r.generosidade = Math.max(5, Math.min(50, Math.round((g || PADRAO.generosidade) * 2) / 2));
+      // custo fixo por itens: o total e a soma
+      if (resp && resp.custosItens && typeof resp.custosItens === "object") r.custos = somaCustos(resp.custosItens);
+      // binario e "me sugira" sairam da pergunta (02/12): plano salvo assim vira o simples
+      if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
+      r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
       return r;
     }
 
@@ -179,8 +194,8 @@
     // Leva as tabelas do modelo ate o teto escolhido: rede/binario/carreira/
     // lideranca/conquistas pelo teto da recompra; o bonus de inicio pelo que
     // falta pro teto do kit; link e lideranca digital direto na taxa.
-    function calibrar(base, nivel) {
-      var alvo = tetosDoNivel(nivel), cfg = clone(base), B = cfg.bonus;
+    function calibrar(base, pct) {
+      var alvo = tetosDoTeto(pct), cfg = clone(base), B = cfg.bonus;
       function esc(lista, f, passo) { return lista.map(function (x) { return Math.max(0, arred(x * f, passo)); }); }
       var atual = tetoRecompra(cfg), f = atual > 0 ? alvo.recompra / atual : 1;
       B.rede.niveis = esc(B.rede.niveis, f, 0.5);
@@ -200,11 +215,15 @@
     // ------------------------------------------------------ resposta -> plano
     function montarPlano(resp) {
       var r = completar(resp);
-      var modelo = r.modelo === "sugerir" ? "unilevel" : r.modelo;
+      var modelo = r.modelo;
       var cfg = SIM.aplicarModelo(SIM.planoPadrao(), modelo);
       var rp = cfg.economia.reaisPorPB, op = cfg.operacao;
-      cfg.nomePlano = "Meu plano";
+      // nome da empresa (1a tela do guiado) vai junto pro simulador completo
+      var empresa = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
+      if (empresa) cfg.empresa = empresa;
+      cfg.nomePlano = empresa ? "Plano " + empresa : "Meu plano";
       cfg.cmv = CMV[r.segmento] || 30;
+      if (r.segmento === "digital") { op.freteValor = 0; op.freteParcela = 0; }
 
       // kit unico; renovacao anual com kit do mesmo tamanho
       var pbKit = Math.max(10, Math.round(r.kit / rp));
@@ -213,9 +232,9 @@
       op.pbRenovacao = pbKit;
 
       // compra minima: libera a tabela toda; ~3/4 dela libera os primeiros niveis
-      var pbMin = Math.max(10, Math.round(r.minimo / rp));
+      var pbMin = Math.max(1, Math.round(r.minimo / rp));
       cfg.ativacao.pbDez = pbMin;
-      cfg.ativacao.pbCinco = Math.max(5, Math.round(pbMin * 0.77));
+      cfg.ativacao.pbCinco = Math.max(1, Math.round(pbMin * 0.77));
       op.pbMedioDez = Math.round(pbMin * 1.08);
       op.pbMedioCinco = Math.round(cfg.ativacao.pbCinco * 1.1);
 
@@ -289,11 +308,11 @@
     // numero que muda. Nada de regra de bolso.
     function dicas(resp) {
       var r = completar(resp), base = resumo(montarPlano(r)), out = [];
-      if (r.generosidade > 60) {
-        var menos = completar(Object.assign({}, r, { generosidade: r.generosidade - 20 }));
+      if (r.generosidade > 15) {
+        var menos = completar(Object.assign({}, r, { generosidade: Math.max(5, r.generosidade - 5) }));
         var s = resumo(montarPlano(menos));
         out.push({ tipo: "bonus", alt: { generosidade: menos.generosidade },
-          texto: "Com um teto menor (até R$ " + Math.round(tetosDoNivel(menos.generosidade).recompra) + " de cada R$ 100 na recompra), sobrariam R$ " + Math.round(s.por100.sobra) +
+          texto: "Com teto de " + String(menos.generosidade).replace(".", ",") + "% (até R$ " + Math.round(menos.generosidade) + " de cada R$ 100 na recompra), sobrariam R$ " + Math.round(s.por100.sobra) +
             " de cada R$ 100 vendidos (hoje: R$ " + Math.round(base.por100.sobra) + ")" +
             (s.retorno && (!base.retorno || s.retorno < base.retorno) ? " e o investimento voltaria no mês " + s.retorno + "." : ".") });
       }
@@ -327,13 +346,67 @@
       return (v < 0 ? "−" : "") + s;
     }
 
+    // ---------------------------------------------------------- link curto
+    // Usuario, 02/12: "cria um hash menor e se ele divulgar o link, alguem
+    // consegue carregar tb esse plano". O plano do guiado E as respostas, entao
+    // o link leva so elas, em ordem: "1.<segmento>.<rede>.<novos>.<entrada>.
+    // <minimo>.<modelo>.<teto*2>.<online>.<custos/50 por item>.<investimento/1000>
+    // .<empresa>" — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
+    // O "1" e a versao do formato: mudou a ordem, muda o numero.
+    var SEG = PERGUNTAS[0].opcoes.map(function (o) { return o.v; });
+    var MOD = ["unilevel", "svd"], ONL = ["sim", "nao"];
+    function itensDe(resp, r) {
+      if (resp && resp.custosItens) return Object.assign(custosPadrao(), resp.custosItens);
+      // plano antigo so com o total: reparte na proporcao do padrao
+      var pad = custosPadrao(), k = r.custos / (somaCustos(pad) || 1), o = {};
+      Object.keys(pad).forEach(function (c) { o[c] = Math.round(pad[c] * k / 50) * 50; });
+      return o;
+    }
+    function codificar(resp) {
+      var r = completar(resp), itens = itensDe(resp, r);
+      var partes = ["1", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
+        Math.round(r.generosidade * 2), Math.max(0, ONL.indexOf(r.online)),
+        Q_CUSTOS.itens.map(function (it) { return Math.round((+itens[it.k] || 0) / 50); }).join("-"),
+        Math.round(r.investimento / 1000)];
+      var emp = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
+      return partes.join(".") + (emp ? "." + encodeURIComponent(emp) : "");
+    }
+    function decodificar(txt) {
+      try {
+        var a = String(txt || "").split(".");
+        if (a[0] !== "1" || a.length < 11) return null;
+        var n = function (i) { var v = Number(a[i]); return isFinite(v) ? v : NaN; };
+        var opcao = function (id, v) {
+          var q = PERGUNTAS.filter(function (x) { return x.id === id; })[0];
+          return q.opcoes.some(function (o) { return o.v === v; }) ? v : PADRAO[id];
+        };
+        var custos = a[9].split("-"), itens = {};
+        Q_CUSTOS.itens.forEach(function (it, i) {
+          var v = Number(custos[i]) * 50;
+          itens[it.k] = isFinite(v) ? Math.max(it.min, Math.min(it.max, v)) : it.padrao;
+        });
+        var resp = {
+          segmento: SEG[n(1)] || PADRAO.segmento, rede: opcao("rede", n(2)), novos: opcao("novos", n(3)),
+          kit: opcao("kit", n(4)), minimo: n(5), modelo: MOD[n(6)] || PADRAO.modelo, generosidade: n(7) / 2,
+          online: ONL[n(8)] || PADRAO.online, custosItens: itens, custos: somaCustos(itens),
+          investimento: opcao("investimento", n(10) * 1000)
+        };
+        var emp = a.slice(11).join(".");
+        if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
+        var c = completar(resp);
+        resp.minimo = c.minimo; resp.generosidade = c.generosidade;
+        return resp;
+      } catch (e) { return null; }
+    }
+
     // link pro simulador completo com a mesma config (mesmo formato do #p= de la)
     function pacoteCompleto(cfg, cenario) {
       return { v: cfg.versao, c: cenario || "base", d: SIM.diferenca(SIM.planoPadrao(cfg.versao), cfg) || {} };
     }
 
     return { PERGUNTAS: PERGUNTAS, PADRAO: PADRAO, CMV: CMV, NOME_SEGMENTO: NOME_SEGMENTO, CENARIOS: CENARIOS,
-             TETO_REF: TETO_REF, tetosDoNivel: tetosDoNivel, tetoRecompra: tetoRecompra,
+             TETO_REF: TETO_REF, tetosDoTeto: tetosDoTeto, tetoRecompra: tetoRecompra,
+             custosPadrao: custosPadrao, somaCustos: somaCustos, codificar: codificar, decodificar: decodificar,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,
              resumo: resumo, dicas: dicas, moeda: moeda, pacoteCompleto: pacoteCompleto };
   }

@@ -13,7 +13,7 @@
   var CHAVE = "svd-sim-planos";
   var MAX_PLANOS = 6;
   var Q = W.PERGUNTAS;
-  var CURTO = { segmento: "Produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Kit de entrada",
+  var CURTO = { segmento: "Produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
     minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", online: "Venda online",
     custos: "Custo fixo", investimento: "Investimento" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
@@ -27,6 +27,7 @@
     xicara: '<path d="M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19h0A5.5 5.5 0 0 1 5 13.5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5v2.5M12.5 3.5v2.5"/>',
     casa: '<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
     caixa: '<path d="M4 8 12 4l8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/>',
+    digital: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/><path d="m10.5 8 4 2.5-4 2.5z"/>',
     semente: '<path d="M12 21v-8"/><path d="M12 13C12 9 9.5 6.5 5 6.5c0 4 2.5 6.5 7 6.5z"/><path d="M12 11c0-3.5 2-5.5 6.5-5.5 0 3.5-2 5.5-6.5 5.5z"/>',
     pessoa: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.8 3.2-6 7-6s6.5 2.2 7 6"/>',
     pessoas: '<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.4-3.4 2.7-5.5 6-5.5s5.6 2.1 6 5.5"/><path d="M15.5 14.6c2.9.1 4.9 1.9 5.5 4.9"/>',
@@ -76,9 +77,15 @@
   function inteiro(v) { return Math.round(v).toLocaleString("pt-BR"); }
   function evento(nome, p) { if (typeof window.gtag === "function") window.gtag("event", nome, p || {}); }
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-  function opcaoDe(q, v) { return q.opcoes.filter(function (o) { return o.v === v; })[0] || null; }
+  function pctTxt(v) { return (Math.round(v * 2) / 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
+  function fmtFaixa(q, v) { return q.formato === "pct" ? pctTxt(v) + " de cada pedido" : "R$ " + inteiro(v) + " por mês"; }
+  function opcaoDe(q, v) {
+    if (q.tipo === "faixa") return v === undefined ? null : { v: v, rot: fmtFaixa(q, v), icone: q.icone };
+    if (q.tipo === "custos") return v === undefined ? null : { v: v, rot: "R$ " + inteiro(v) + " por mês", icone: q.icone };
+    return q.opcoes.filter(function (o) { return o.v === v; })[0] || null;
+  }
   function rotuloResposta(id, v) {
-    if (id === "generosidade") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
+    if (id === "generosidade" || id === "modelo" || id === "minimo" || id === "custos") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
     var q = Q.filter(function (x) { return x.id === id; })[0], o = q && opcaoDe(q, v);
     return o ? o.rot : "—";
   }
@@ -101,6 +108,13 @@
     while (nomes.indexOf("Plano " + n) >= 0) n++;
     return "Plano " + n;
   }
+  function nomeUnico(base, ignorarId) {
+    var nomes = estado.planos.filter(function (p) { return p.id !== ignorarId; }).map(function (p) { return p.nome; });
+    if (nomes.indexOf(base) < 0) return base;
+    var n = 2;
+    while (nomes.indexOf(base + " " + n) >= 0) n++;
+    return base + " " + n;
+  }
   function criarPlano(resp, nome) {
     if (estado.planos.length >= MAX_PLANOS) estado.planos.shift();
     var p = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome: nome || proximoNome(), resp: JSON.parse(JSON.stringify(resp || {})) };
@@ -111,7 +125,7 @@
 
   var cache = {};
   function calc(p, cenario) {
-    var k = JSON.stringify(W.completar(p.resp)) + "|" + cenario;
+    var k = JSON.stringify(W.completar(p.resp)) + "|" + (p.resp.empresa || "") + "|" + cenario;
     if (!cache[k]) { var cfg = W.montarPlano(p.resp); cache[k] = { cfg: cfg, r: W.resumo(cfg, cenario) }; }
     return cache[k];
   }
@@ -127,12 +141,14 @@
   }
 
   function render() {
-    var html = estado.tela === "pergunta" ? telaPergunta()
+    var html = estado.tela === "nome" ? telaNome()
+      : estado.tela === "pergunta" ? telaPergunta()
       : estado.tela === "resultado" ? telaResultado()
       : estado.tela === "comparar" ? telaComparar()
       : telaInicio();
     raiz.innerHTML = '<div class="wz-tela">' + html + "</div>";
     if (estado.tela === "resultado") ligarGraficoCaixa();
+    if (estado.tela === "pergunta") { ligarFaixa(); ligarCustos(); }
   }
 
   // ......................................................................... inicio
@@ -167,10 +183,126 @@
   }
 
   // ...................................................................... pergunta
+  // usuario, 02/12: "primeira pergunta deve ser o nome da empresa, dai ja salva
+  // com esse nome". Nao conta no "Pergunta X de 10".
+  function telaNome() {
+    var p = planoAtual(), v = p.resp.empresa || "";
+    return (
+      '<div class="wz-q-grade"><section class="wz-q">' +
+        '<div class="wz-prog">' +
+          '<button type="button" class="wz-link" data-acao="' + (estado.voltarPara === "resultado" && completo(p) ? "ver-resultado" : "inicio") + '">' + icone("volta") + "Voltar</button>" +
+          '<span class="wz-prog-n">Antes de começar</span>' +
+        "</div>" +
+        '<div class="wz-barra" aria-hidden="true"><i style="width:0%"></i></div>' +
+        '<h1 id="wz-q-t">Qual é o nome da sua empresa?</h1>' +
+        '<p class="wz-ajuda">O plano fica salvo com esse nome. Ainda não tem? Use o nome do projeto.</p>' +
+        '<form class="wz-nome-form" data-form="empresa" novalidate>' +
+          '<label class="sr-only" for="wz-empresa">Nome da empresa</label>' +
+          '<input id="wz-empresa" class="wz-campo" type="text" maxlength="60" autocomplete="organization" placeholder="Ex.: Minha Marca Cosméticos" value="' + esc(v) + '" />' +
+          '<p class="wz-erro" id="wz-empresa-erro"></p>' +
+          '<button type="submit" class="wz-btn forte grande">Continuar' + icone("seta") + "</button>" +
+        "</form>" +
+      "</section></div>"
+    );
+  }
+
+  // ---------------------------------------------------------- controles deslizantes
+  // faixa: um valor (compra minima em R$/mes, teto de bonus em %); o valor e o
+  // efeito aparecem enquanto arrasta
+  function blocoFaixa(q, v) {
+    var val = v !== undefined ? v : W.PADRAO[q.id];
+    var marca = q.marca ? '<span class="wz-faixa-marca" style="left:' + ((q.marca.v - q.min) / (q.max - q.min) * 100) + '%">' + esc(q.marca.rot) + "</span>" : "";
+    return '<div class="wz-faixa" data-q="' + q.id + '">' +
+      '<output class="wz-faixa-val" for="wz-range" id="wz-faixa-val"></output>' +
+      '<div class="wz-faixa-trilho"><input id="wz-range" class="wz-range" type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.passo + '" value="' + val + '" aria-labelledby="wz-q-t" />' + marca + "</div>" +
+      '<div class="wz-faixa-lim"><span>' + (q.formato === "pct" ? q.min + "%" : "R$ " + q.min) + "</span><span>" + (q.formato === "pct" ? q.max + "%" : "R$ " + q.max) + "</span></div>" +
+      '<div class="wz-faixa-nota" id="wz-faixa-nota" aria-live="polite"></div>' +
+      '<button type="button" class="wz-btn forte grande" data-acao="confirmar-faixa">Continuar' + icone("seta") + "</button>" +
+    "</div>";
+  }
+  // verde no teto baixo, ambar perto do Plano SVD (25%), vermelho acima de 40%
+  function corTeto(v) {
+    var h = v <= 15 ? 140 : v <= 25 ? 140 - (v - 15) / 10 * 95 : v <= 40 ? 45 - (v - 25) / 15 * 45 : 0;
+    return "hsl(" + Math.round(h) + ", 85%, 58%)";
+  }
+  function zonaTeto(v) {
+    if (v < 15) return "Econômico — sobra mais pra empresa";
+    if (v < 22) return "Equilibrado";
+    if (v <= 27) return "Perto do teto do Plano SVD (25%)";
+    if (v <= 35) return "Acima do Plano SVD — a margem aperta";
+    return "Muito alto — risco de não fechar a conta";
+  }
+  var previa = { raf: 0 };
+  function notaFaixa(q, v) {
+    if (q.formato !== "pct") return "Cada revendedor ativo compra pelo menos <strong>R$ " + inteiro(v * 12) + " por ano</strong>.";
+    var t = W.tetosDoTeto(v), p = planoAtual();
+    // estimativa com as respostas ate aqui (as que faltam usam o padrao)
+    var r = W.resumo(W.montarPlano(Object.assign({}, p.resp, { generosidade: v })), "base");
+    return '<p class="wz-zona" style="color:' + corTeto(v) + '">' + icone(v > 27 ? "alerta" : "balanca") + zonaTeto(v) + "</p>" +
+      "<p>Teto: até <strong>R$ " + (Math.round(t.recompra * 10) / 10).toLocaleString("pt-BR") + "</strong> de cada R$ 100 na recompra e <strong>R$ " +
+        (Math.round(t.adesao * 10) / 10).toLocaleString("pt-BR") + "</strong> na entrada.</p>" +
+      '<p class="wz-previa">Com as suas respostas até aqui, de cada R$ 100 vendidos <strong>voltam ~R$ ' + Math.round(r.por100.bonus) +
+        "</strong> pra rede e <strong>sobram ~R$ " + Math.round(r.por100.sobra) + "</strong> pra empresa.</p>";
+  }
+  function ligarFaixa() {
+    var r = document.getElementById("wz-range");
+    if (!r) return;
+    var q = Q[estado.passo];
+    function pinta() {
+      var v = +r.value, pct = (v - +r.min) / (+r.max - +r.min) * 100;
+      var cor = q.formato === "pct" ? corTeto(v) : "";
+      var out = document.getElementById("wz-faixa-val");
+      out.innerHTML = q.formato === "pct" ? pctTxt(v) + "<small> de cada pedido</small>" : "R$ " + inteiro(v) + "<small> por mês</small>";
+      out.style.color = cor;
+      r.setAttribute("aria-valuetext", fmtFaixa(q, v));
+      r.style.setProperty("--wz-pct", pct + "%");
+      if (cor) r.style.setProperty("--wz-cor", cor);
+      cancelAnimationFrame(previa.raf);
+      previa.raf = requestAnimationFrame(function () { document.getElementById("wz-faixa-nota").innerHTML = notaFaixa(q, v); });
+    }
+    r.addEventListener("input", pinta);
+    pinta();
+  }
+
+  // custos: um controle por item, total somando na hora
+  function blocoCustos(q, resp) {
+    var itens = Object.assign(W.custosPadrao(), resp.custosItens || {});
+    return '<div class="wz-custos">' + q.itens.map(function (it) {
+      var v = itens[it.k];
+      return '<div class="wz-custo">' +
+        '<div class="wz-custo-topo">' + icone(it.icone) + '<label for="wz-c-' + it.k + '"><strong>' + esc(it.rot) + "</strong><span>" + esc(it.ajuda) + "</span></label>" +
+          '<output id="wz-c-' + it.k + '-v">R$ ' + inteiro(v) + "</output></div>" +
+        '<input id="wz-c-' + it.k + '" class="wz-range" type="range" data-item="' + it.k + '" min="' + it.min + '" max="' + it.max + '" step="' + it.passo + '" value="' + v + '" />' +
+      "</div>";
+    }).join("") +
+      '<div class="wz-custos-total"><span>Total por mês</span><output id="wz-custos-total">R$ ' + inteiro(W.somaCustos(itens)) + "</output></div>" +
+      '<button type="button" class="wz-btn forte grande" data-acao="confirmar-custos">Continuar' + icone("seta") + "</button>" +
+    "</div>";
+  }
+  function ligarCustos() {
+    var caixa = raiz.querySelector(".wz-custos");
+    if (!caixa) return;
+    function pinta() {
+      var itens = {};
+      caixa.querySelectorAll("input[data-item]").forEach(function (r) {
+        var v = +r.value, k = r.getAttribute("data-item");
+        itens[k] = v;
+        document.getElementById("wz-c-" + k + "-v").textContent = "R$ " + inteiro(v);
+        r.setAttribute("aria-valuetext", "R$ " + inteiro(v) + " por mês");
+        r.style.setProperty("--wz-pct", ((v - +r.min) / (+r.max - +r.min) * 100) + "%");
+      });
+      document.getElementById("wz-custos-total").textContent = "R$ " + inteiro(W.somaCustos(itens));
+      return itens;
+    }
+    caixa.addEventListener("input", pinta);
+    pinta();
+    caixa.lerItens = pinta;
+  }
+
   function telaPergunta() {
     var p = planoAtual(), i = estado.passo, q = Q[i], v = p.resp[q.id];
     var pct = Math.round(i / Q.length * 100);
-    var opcoes = q.opcoes.map(function (o, j) {
+    var opcoes = q.tipo ? "" : q.opcoes.map(function (o, j) {
       var sel = v === o.v;
       return '<button type="button" role="radio" aria-checked="' + sel + '" class="wz-op' + (sel ? " sel" : "") + '" data-acao="responder" data-i="' + j + '">' +
         '<span class="wz-op-ic">' + icone(o.icone) + "</span>" +
@@ -179,8 +311,9 @@
         '<span class="wz-op-marca" aria-hidden="true">' + icone("ok") + "</span></button>";
     }).join("");
     var respondidas = Q.filter(function (x) { return p.resp[x.id] !== undefined; });
-    var lado = respondidas.length ? (
+    var lado = respondidas.length || p.resp.empresa ? (
       '<aside class="wz-lado" aria-label="Respostas até aqui"><h2>Seu plano até aqui</h2><ul>' +
+        (p.resp.empresa ? '<li><button type="button" data-acao="nome">' + icone("predio") + '<span><span class="k">Empresa</span><span class="v">' + esc(p.resp.empresa) + "</span></span></button></li>" : "") +
         Q.map(function (x, k) {
           if (p.resp[x.id] === undefined) return "";
           var o = opcaoDe(x, p.resp[x.id]);
@@ -191,16 +324,18 @@
       '<div class="wz-q-grade">' +
         '<section class="wz-q">' +
           '<div class="wz-prog">' +
-            '<button type="button" class="wz-link" data-acao="voltar">' + icone("volta") + (i === 0 ? "Início" : "Voltar") + "</button>" +
+            '<button type="button" class="wz-link" data-acao="voltar">' + icone("volta") + "Voltar</button>" +
             '<span class="wz-prog-n">Pergunta ' + (i + 1) + " de " + Q.length + "</span>" +
           "</div>" +
           '<div class="wz-barra" role="progressbar" aria-valuemin="0" aria-valuemax="' + Q.length + '" aria-valuenow="' + i + '"><i style="width:' + pct + '%"></i></div>' +
           '<h1 id="wz-q-t">' + esc(q.titulo) + "</h1>" +
           '<p class="wz-ajuda">' + esc(q.ajuda) + "</p>" +
-          '<div class="wz-opcoes' + (q.opcoes.length > 4 ? " muitas" : "") + '" role="radiogroup" aria-labelledby="wz-q-t">' + opcoes + "</div>" +
+          (q.tipo === "faixa" ? blocoFaixa(q, v)
+            : q.tipo === "custos" ? blocoCustos(q, p.resp)
+            : '<div class="wz-opcoes' + (q.opcoes.length > 4 ? " muitas" : "") + '" role="radiogroup" aria-labelledby="wz-q-t">' + opcoes + "</div>") +
           (estado.voltarPara === "resultado" && completo(p)
             ? '<button type="button" class="wz-link wz-pular" data-acao="ver-resultado">Voltar ao resultado sem mudar' + icone("seta") + "</button>"
-            : (v !== undefined ? '<button type="button" class="wz-link wz-pular" data-acao="proxima">Manter e seguir' + icone("seta") + "</button>" : "")) +
+            : (v !== undefined && !q.tipo ? '<button type="button" class="wz-link wz-pular" data-acao="proxima">Manter e seguir' + icone("seta") + "</button>" : "")) +
         "</section>" + lado +
       "</div>"
     );
@@ -227,13 +362,14 @@
 
   // usuario, 02/12: "faltou botao de criar novo, que dai vem zerado e com o
   // wizard". Fica no topo do resultado e da comparacao, sempre visivel.
-  function barraPlanos() {
+  function barraPlanos(comNovo) {
     var n = estado.planos.filter(completo).length;
     return '<div class="wz-barra-planos">' +
       '<button type="button" class="wz-link" data-acao="inicio">' + icone("lista") + "Meus planos" + (n ? " (" + n + ")" : "") + "</button>" +
-      '<button type="button" class="wz-btn forte" data-acao="do-zero">' + icone("mais") + "Novo plano</button>" +
+      (comNovo ? '<button type="button" class="wz-btn forte" data-acao="do-zero">' + icone("mais") + "Novo plano</button>" : "") +
     "</div>";
   }
+  function linkCurto(p) { return location.origin + "/simulador/guiado/#c=" + W.codificar(p.resp); }
 
   function segmentoCenario() {
     return '<div class="wz-seg" role="group" aria-label="Cenário de crescimento">' +
@@ -351,7 +487,9 @@
         "</div></li>";
     }).join("");
 
-    var respostas = Q.map(function (q, i) {
+    var respostas = (p.resp.empresa ? '<li><button type="button" data-acao="mudar-nome">' + icone("predio") +
+        '<span><span class="k">Empresa</span><span class="v">' + esc(p.resp.empresa) + "</span></span>" +
+        '<span class="wz-mudar">' + icone("lapis") + "mudar</span></button></li>" : "") + Q.map(function (q, i) {
       var o = opcaoDe(q, p.resp[q.id]);
       return '<li><button type="button" data-acao="mudar" data-i="' + i + '">' + icone(o ? o.icone : "caixa") +
         '<span><span class="k">' + esc(CURTO[q.id]) + '</span><span class="v">' + esc(o ? o.rot : "—") + "</span></span>" +
@@ -359,14 +497,15 @@
     }).join("");
 
     var cfg = c.cfg, op = cfg.operacao;
-    var completoUrl = "../#p=" + b64enc(JSON.stringify(W.pacoteCompleto(cfg, estado.cenario)));
+    // ajuste fino leva o codigo curto (#w=): o avancado remonta o plano pelo SIMW
+    var completoUrl = "../#w=" + W.codificar(p.resp) + "&k=" + estado.cenario;
     var zap = "https://wa.me/5511994566726?text=" + encodeURIComponent(
       "Olá! Montei um plano no simulador guiado do Sistema Venda Direta (" + p.nome + "): R$ " + bonus + " de cada R$ 100 pra rede, sobra de R$ " + sobra +
-      ". Quero conversar sobre ele. " + location.origin + "/simulador/" + completoUrl.slice(2));
+      ". Quero conversar sobre ele. " + linkCurto(p));
     var n = estado.planos.filter(completo).length;
 
     return (
-      '<section class="wz-res">' + barraPlanos() +
+      '<section class="wz-res">' + barraPlanos(false) +
         '<div class="wz-res-topo">' +
           '<label class="wz-nome"><span class="sr-only">Nome do plano</span>' + icone("lapis") +
             '<input type="text" maxlength="40" value="' + esc(p.nome) + '" data-campo="nome" /></label>' +
@@ -378,13 +517,22 @@
         '<div class="wz-res-grade">' + barra100(r) + graficoCaixa() + "</div>" +
         (dicas ? '<div class="wz-card wz-dicas"><h2>O que mudaria o resultado</h2><ul>' + dicas + "</ul></div>" : "") +
         '<div class="wz-card wz-respostas"><h2>O que você respondeu</h2><ul>' + respostas + "</ul></div>" +
-        '<div class="wz-acoes">' +
-          '<button type="button" class="wz-btn forte" data-acao="nova-versao">' + icone("copia") + "Criar outra versão</button>" +
-          (n > 1 ? '<button type="button" class="wz-btn" data-acao="comparar">' + icone("comparar") + "Comparar os " + n + " planos</button>" : "") +
-          '<button type="button" class="wz-btn" data-acao="do-zero">' + icone("mais") + "Novo plano (do zero)</button>" +
-          '<a class="wz-btn" href="' + completoUrl + '">' + icone("ajuste") + "Ajuste fino no simulador completo</a>" +
-          '<a class="wz-btn zap" href="' + esc(zap) + '" target="_blank" rel="noopener">' + icone("zap") + "Conversar sobre este plano</a>" +
-        "</div>" +
+        // usuario, 02/12: "essas opcoes deixa fixa na base dessa tela, da destaque
+        // pra ajuste fino... criar outra versao e novo plano deve ser 1 botao so...
+        // conversar no zap deixa um botao flutuando"
+        '<div class="wz-dock" role="region" aria-label="Ações do plano"><div class="wz-dock-in">' +
+          '<div class="wz-novo">' +
+            '<button type="button" class="wz-btn" data-acao="novo-menu" aria-haspopup="true" aria-expanded="false">' + icone("mais") + '<span class="rot">Novo plano</span></button>' +
+            '<div class="wz-menu" role="menu" hidden>' +
+              '<button type="button" role="menuitem" data-acao="do-zero">' + icone("mais") + "<span><strong>Começar do zero</strong><small>todas as perguntas em branco</small></span></button>" +
+              '<button type="button" role="menuitem" data-acao="nova-versao">' + icone("copia") + "<span><strong>Copiar este e mudar</strong><small>mesmas respostas, você troca o que quiser</small></span></button>" +
+            "</div>" +
+          "</div>" +
+          (n > 1 ? '<button type="button" class="wz-btn" data-acao="comparar" aria-label="Comparar os ' + n + ' planos">' + icone("comparar") + '<span class="rot">Comparar (' + n + ")</span></button>" : "") +
+          '<button type="button" class="wz-btn" data-acao="compartilhar" aria-label="Compartilhar este plano">' + icone("link") + '<span class="rot">Compartilhar</span></button>' +
+          '<a class="wz-btn forte destaque" href="' + completoUrl + '">' + icone("ajuste") + "Ajuste fino</a>" +
+        "</div></div>" +
+        '<a class="wz-zap-flutua" href="' + esc(zap) + '" target="_blank" rel="noopener" aria-label="Conversar sobre este plano no WhatsApp">' + icone("zap") + '<span class="rot">Conversar</span></a>' +
         '<p class="wz-aviso">Projeção ilustrativa, não é promessa de renda nem de resultado. Premissas: custo do produto de ' + cfg.cmv +
           "% do preço (" + esc(W.NOME_SEGMENTO[p.resp.segmento] || "produto") + "), impostos de " + op.impostos + "%, " +
           op.conversao + "% dos cadastros viram compra e " + op.perdaMensal + "% da rede para por mês. Todas mudam no ajuste fino.</p>" +
@@ -427,8 +575,9 @@
         }).join("") + "</tr></thead><tbody>" +
         linha("Resultado", "ok", function () { return null; }, function (r) { var v = VEREDITO[r.situacao] || VEREDITO.paga; return '<span class="wz-tag cor-' + v.cor + '">' + icone(v.ic) + v.curto + "</span>"; }) +
         linha("Modelo de bônus", "arvore", function () { return null; }, function (r, p) { return esc(rotuloResposta("modelo", p.resp.modelo)); }) +
-        linha("Kit de entrada", "pacote", function () { return null; }, function (r, p) { return esc(rotuloResposta("kit", p.resp.kit)); }) +
+        linha("Entrada (kit ou pedido)", "pacote", function () { return null; }, function (r, p) { return esc(rotuloResposta("kit", p.resp.kit)); }) +
         linha("Compra mínima", "carrinho", function () { return null; }, function (r, p) { return esc(rotuloResposta("minimo", p.resp.minimo)); }) +
+        linha("Custo fixo por mês", "predio", function () { return null; }, function (r, p) { return esc(rotuloResposta("custos", W.completar(p.resp).custos)); }) +
         linha("Teto de bônus", "balanca", function () { return null; }, function (r, p) { return esc(rotuloResposta("generosidade", p.resp.generosidade)); }) +
         linha("Volta pra rede (de cada R$ 100)", "presente", function () { return null; }, function (r) { return "R$ " + Math.round(r.por100.bonus); }) +
         linha("Sobra pra empresa (de cada R$ 100)", "cofre", function (r) { return Math.round(r.por100.sobra); }, function (r) { return (r.por100.sobra < 0 ? "−" : "") + "R$ " + Math.abs(Math.round(r.por100.sobra)); }, "maior") +
@@ -444,7 +593,7 @@
     ) : '<p class="wz-lead">Nenhum plano completo ainda.</p>';
     return (
       '<section class="wz-comp">' +
-        '<div class="wz-prog"><button type="button" class="wz-link" data-acao="voltar-res">' + icone("volta") + "Voltar</button></div>" + barraPlanos() +
+        '<div class="wz-prog"><button type="button" class="wz-link" data-acao="voltar-res">' + icone("volta") + "Voltar</button></div>" + barraPlanos(true) +
         "<h1>Comparar planos</h1>" +
         '<p class="wz-lead">Mesmas perguntas, respostas diferentes. A estrela marca o melhor de cada linha.</p>' +
         '<div class="wz-comp-topo">' + segmentoCenario() + "</div>" + corpo +
@@ -460,7 +609,8 @@
     if (acao === "comecar" || acao === "do-zero") {
       criarPlano({});
       evento("simw_inicio", { origem: acao });
-      ir("pergunta", { passo: 0, voltarPara: null });
+      ir("nome", { passo: 0, voltarPara: null });
+      focarEmpresa();
     } else if (acao === "responder") {
       var q = Q[estado.passo], o = q.opcoes[+b.getAttribute("data-i")];
       p.resp[q.id] = o.v; gravar();
@@ -473,9 +623,39 @@
     } else if (acao === "voltar") {
       if (estado.voltarPara === "resultado" && completo(p)) ir("resultado");
       else if (estado.passo > 0) ir("pergunta", { passo: estado.passo - 1 });
-      else ir("inicio");
+      else { ir("nome"); focarEmpresa(); }
     } else if (acao === "ir-pergunta" || acao === "mudar") {
       ir("pergunta", { passo: +b.getAttribute("data-i"), voltarPara: acao === "mudar" ? "resultado" : estado.voltarPara });
+    } else if (acao === "confirmar-faixa") {
+      var qf = Q[estado.passo], rg = document.getElementById("wz-range");
+      p.resp[qf.id] = +rg.value; gravar();
+      evento("simw_resposta", { pergunta: qf.id, valor: String(rg.value) });
+      avancar();
+    } else if (acao === "novo-menu") {
+      var menu = b.parentNode.querySelector(".wz-menu"), abrir = menu.hidden;
+      menu.hidden = !abrir; b.setAttribute("aria-expanded", String(abrir));
+      if (abrir) { var pri = menu.querySelector("button"); if (pri) pri.focus(); }
+    } else if (acao === "compartilhar") {
+      var url = linkCurto(p);
+      evento("simw_compartilhar");
+      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+        navigator.share({ title: "Plano " + p.nome, text: "Olha o plano que montei no simulador do Sistema Venda Direta:", url: url }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { aviso("Link copiado. Quem abrir vê este mesmo plano."); },
+          function () { window.prompt("Copie o link do plano:", url); });
+      } else {
+        window.prompt("Copie o link do plano:", url);
+      }
+    } else if (acao === "confirmar-custos") {
+      var cx = raiz.querySelector(".wz-custos"), itens = cx && cx.lerItens ? cx.lerItens() : W.custosPadrao();
+      p.resp.custosItens = itens;
+      p.resp.custos = W.somaCustos(itens);
+      gravar();
+      evento("simw_resposta", { pergunta: "custos", valor: String(p.resp.custos) });
+      avancar();
+    } else if (acao === "nome" || acao === "mudar-nome") {
+      ir("nome", acao === "mudar-nome" ? { voltarPara: "resultado" } : null);
+      focarEmpresa();
     } else if (acao === "ver-resultado") {
       ir("resultado");
     } else if (acao === "cenario") {
@@ -483,10 +663,12 @@
       evento("simw_cenario", { cenario: estado.cenario });
       var y = window.scrollY; render(); window.scrollTo(0, y);
     } else if (acao === "nova-versao") {
-      var copia = criarPlano(p.resp, p.nome + " (versão)");
+      var copia = criarPlano(p.resp, nomeUnico(p.nome + " (versão)"));
       evento("simw_versao", { de: "copia" });
       ir("resultado", { atual: copia.id });
-      aviso("Versão criada. Toque numa resposta pra mudar e compare depois.");
+      var resp = raiz.querySelector(".wz-respostas");
+      if (resp) resp.scrollIntoView({ behavior: "smooth", block: "start" });
+      aviso("Versão criada. Toque em \u201cmudar\u201d no que quiser trocar.");
     } else if (acao === "variar") {
       var d = W.dicas(p.resp)[+b.getAttribute("data-i")];
       if (d && d.alt) {
@@ -515,6 +697,39 @@
     }
   });
 
+  document.addEventListener("click", function (ev) {
+    if (ev.target.closest && ev.target.closest(".wz-novo")) return;
+    raiz.querySelectorAll(".wz-menu").forEach(function (m) { m.hidden = true; });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    raiz.querySelectorAll(".wz-menu").forEach(function (m) { m.hidden = true; });
+  });
+
+  function focarEmpresa() {
+    var c = document.getElementById("wz-empresa");
+    if (c) setTimeout(function () { try { c.focus(); c.select(); } catch (e) {} }, 30);
+  }
+
+  raiz.addEventListener("submit", function (ev) {
+    var f = ev.target;
+    if (!f || f.getAttribute("data-form") !== "empresa") return;
+    ev.preventDefault();
+    var campo = document.getElementById("wz-empresa"), nome = campo.value.replace(/\s+/g, " ").trim(), p = planoAtual();
+    var erro = document.getElementById("wz-empresa-erro");
+    if (nome.length < 2) {
+      erro.textContent = "Digite o nome da empresa (ou do projeto).";
+      campo.setAttribute("aria-invalid", "true"); campo.focus();
+      return;
+    }
+    p.resp.empresa = nome;
+    p.nome = nomeUnico(nome, p.id);
+    gravar();
+    evento("simw_empresa");
+    if (estado.voltarPara === "resultado" && completo(p)) ir("resultado");
+    else ir("pergunta", { passo: 0 });
+  });
+
   raiz.addEventListener("input", function (ev) {
     if (ev.target.getAttribute("data-campo") === "nome") {
       var p = planoAtual();
@@ -538,6 +753,20 @@
   }
 
   carregar();
+  // link curto de plano compartilhado: entra na lista de quem abriu (sem
+  // duplicar) e abre direto no resultado
+  var mc = location.hash.match(/[#&]c=([^&]+)/);
+  if (mc) {
+    var recebido = W.decodificar(mc[1]);
+    if (recebido) {
+      var cod = W.codificar(recebido);
+      var ja = estado.planos.filter(function (x) { return completo(x) && W.codificar(x.resp) === cod; })[0];
+      if (ja) { estado.atual = ja.id; gravar(); } else { criarPlano(recebido, nomeUnico(recebido.empresa || "Plano compartilhado")); }
+      estado.tela = "resultado";
+      evento("simw_link_aberto");
+    }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
   var p0 = planoAtual();
   if (p0 && completo(p0) && /[?&]abrir=resultado/.test(location.search)) estado.tela = "resultado";
   render();

@@ -78,6 +78,19 @@
     var cfg = null;
     var m = location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/);
     if (m) { try { cfg = abrirPacote(JSON.parse(b64dec(m[1]))); estado.origem = "link"; } catch (e) { cfg = null; } }
+    // link curto do simulador guiado (#w=, 02/12/2026): so as respostas; o
+    // SIMW (js/simulador-wizard.js) remonta o plano igual ao guiado
+    var w = location.hash.match(/[#&]w=([^&]+)/);
+    if (!cfg && w && window.SIMW) {
+      try {
+        var resp = window.SIMW.decodificar(w[1]);
+        if (resp) {
+          cfg = window.SIMW.montarPlano(resp); estado.origem = "link";
+          var k = location.hash.match(/[#&]k=(conservador|base|expansao)/);
+          if (k) estado.cenario = k[1];
+        }
+      } catch (e) { cfg = null; }
+    }
     if (!cfg) {
       try {
         var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
