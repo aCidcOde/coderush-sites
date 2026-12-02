@@ -405,6 +405,16 @@
     var dig = String(txt).replace(/\D/g, "").slice(-12);
     return (parseInt(dig || "0", 10) || 0) / Math.pow(10, casas);
   }
+  function fmtPts(v) { return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(+v || 0); }
+  function textoEqPts(v) { return "= " + brl2((+v || 0) * estado.cfg.economia.reaisPorPB) + " em compras"; }
+  function textoEqReais(v) { return "≈ " + fmtPts(v) + " pontos"; }
+  // mudou o preco do ponto ou o valor: atualiza os "= R$" e "≈ pontos" sem remontar
+  function renderEquivalencias() {
+    var rp = estado.cfg.economia.reaisPorPB;
+    $$("[data-eq-pts]").forEach(function (s) { s.textContent = textoEqPts(obter(s.dataset.eqPts)); });
+    $$("[data-eq-reais]").forEach(function (s) { s.textContent = textoEqReais(obter(s.dataset.eqReais)); });
+    $$("input[data-pts]").forEach(function (el) { if (el !== document.activeElement) el.value = fmtMoeda((+obter(el.dataset.path) || 0) * rp, 2); });
+  }
   function campo(path, rotulo, opc) {
     opc = opc || {};
     var v = obter(path);
@@ -419,6 +429,19 @@
     var ajuda = opc.ajuda ? '<small class="ajuda">' + esc(opc.ajuda) + "</small>" : "";
     var un = opc.un ? "<small>" + esc(opc.un) + "</small>" : "";
     var est = opc.estrutural ? ' data-estrutural="' + opc.estrutural + '"' : "";
+    // compra em reais (02/12/2026): a pessoa digita R$, o simulador guarda em pontos
+    if (!opc.tipo && opc.emReais) {
+      return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + "</span>" +
+        '<span class="sim-moeda"><i aria-hidden="true">R$</i><input class="sim-in" type="text" inputmode="numeric" autocomplete="off" data-path="' + path + '" data-moeda="2" data-pts="1" value="' +
+        fmtMoeda((+v || 0) * estado.cfg.economia.reaisPorPB, 2) + '"' + est + "></span>" +
+        '<small class="sim-eq" data-eq-reais="' + path + '">' + textoEqReais(v) + "</small>" + ajuda + "</label>";
+    }
+    // regra em pontos: "pts" dentro do campo e o valor em reais embaixo
+    if (!opc.tipo && opc.un === "PB") {
+      return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + "</span>" +
+        '<span class="sim-sufixo"><input class="sim-in" type="number" inputmode="decimal" data-path="' + path + '" value="' + esc(v) + '" min="0" step="any"' + est + '><i aria-hidden="true">pts</i></span>' +
+        (opc.semReais ? "" : '<small class="sim-eq" data-eq-pts="' + path + '">' + textoEqPts(v) + "</small>") + ajuda + "</label>";
+    }
     if (opc.tipo === "check") {
       return '<div><label class="sim-check"><input type="checkbox" data-path="' + path + '"' + est + (v ? " checked" : "") + "> " + esc(rotulo) + ajudaQ(path, rotulo) + "</label>" + ajuda + "</div>";
     }
@@ -457,7 +480,7 @@
   function nomeTit(i) { var t = estado.cfg.titulos[i]; return t ? esc(t.nome) : "—"; }
   function regraAtivacao(c) {
     var a = c.ativacao;
-    return int(a.pbCinco) + " PB libera " + (a.niveisCinco === 1 ? "o 1º nível" : "os primeiros " + a.niveisCinco + " níveis") + "; " + int(a.pbDez) + " PB libera todos";
+    return int(a.pbCinco) + " pts libera " + (a.niveisCinco === 1 ? "o 1º nível" : "os primeiros " + a.niveisCinco + " níveis") + "; " + int(a.pbDez) + " pts libera todos";
   }
   function trocadoPeloPool(k, c) { return ["carreira", "lideranca", "conquistas"].indexOf(k) >= 0 && !!c.bonus.pool.cenarioAlternativo; }
 
@@ -487,9 +510,11 @@
     else if (el.dataset.moeda != null) {
       var casas = +el.dataset.moeda;
       v = lerMoeda(el.value, casas);
+      var reaisDigitados = v;
+      if (el.dataset.pts) v = Math.round(v / (estado.cfg.economia.reaisPorPB || 1) * 100) / 100;  // R$ -> pontos
       if (el.hasAttribute("data-kit-preco")) el.removeAttribute("data-kit-preco");
       if (ev.type === "input") {
-        el.value = fmtMoeda(v, casas);
+        el.value = fmtMoeda(reaisDigitados, casas);
         try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
       }
     } else {
@@ -698,15 +723,15 @@
     $("#r-ativos-sub").textContent = int(m.adesoes) + " adesões · " + int(m.saem) + " saídas no mês";
     $("#r-pedidos").textContent = int(m.pedidos);
     $("#r-pedidos-sub").textContent = int(m.pedDigital) + " de clientes pelo link";
-    $("#r-pb").textContent = int(m.pbQual) + " PB";
-    $("#r-pb-sub").textContent = int(m.pbBonifTotal) + " PB bonificáveis";
+    $("#r-pb").textContent = int(m.pbQual) + " pontos";
+    $("#r-pb-sub").textContent = int(m.pbBonifTotal) + " pagam bônus · " + brl(m.pbQual * estado.cfg.economia.reaisPorPB) + " em compras";
     $("#r-elig").textContent = pct(m.ativosPct * 100);
     $("#r-elig-sub").textContent = pct(m.dezPct * 100) + " com todos os níveis liberados";
     $("#r-estrutura").textContent = m.estrutura.linhas + " linhas fundadoras · " + fDec.format(m.estrutura.largura) +
       " indicados ativos por consultor · " + m.estrutura.profundidade + " níveis abaixo do fundador";
     if (estado.aba === "rede" && !imprimindo) renderArvore($("#g-arvore"), m);
     var tit = m.titulos.map(function (q, i) { return q >= 0.5 ? '<li><i style="background:' + corTitulo(i) + '"></i>' + esc(cfg.titulos[i].nome) + ": " + int(q) + "</li>" : ""; }).join("");
-    $("#r-titulos").innerHTML = tit || "<li>Nenhum título neste mês: a rede ainda não fecha a meta de " + esc(cfg.titulos[0].nome) + " (" + int(cfg.titulos[0].meta) + " PB).</li>";
+    $("#r-titulos").innerHTML = tit || "<li>Nenhum título neste mês: a rede ainda não fecha a meta de " + esc(cfg.titulos[0].nome) + " (" + int(cfg.titulos[0].meta) + " pontos).</li>";
     var marcos = r.meses.filter(function (x) { return x.novoTituloFundador != null && x.novoTituloFundador >= 0; });
     $("#r-marcos").innerHTML = marcos.length ? marcos.map(function (x) {
       return '<div class="sim-marco"><b>Mês ' + x.mes + "</b><span>Fundador chega a <strong>" + esc(cfg.titulos[x.novoTituloFundador].nome) + "</strong></span></div>";
@@ -719,7 +744,7 @@
       linhaVol = f > 0 ? linhaVol / f * q : 0;
       var qv = q + f * Math.min(linhaVol, t.vml || Infinity);
       $("#r-proximo").innerHTML = "Próxima conquista do fundador: <strong>" + esc(t.nome) + "</strong> — " + int(qv) + " de " + int(t.meta) +
-        " PB qualificados no mês 12 (faltam " + int(Math.max(0, t.meta - qv)) + " PB; cada linha conta no máximo " + int(t.vml) + " PB).";
+        " pontos no mês 12 (faltam " + int(Math.max(0, t.meta - qv)) + "; cada linha conta no máximo " + int(t.vml) + " pontos).";
     } else $("#r-proximo").textContent = "O fundador está no título mais alto do plano.";
     if (estado.aba === "rede" && !imprimindo) grafBonus($("#g-bonus"), r.meses);
     tabelaBonusMes();
@@ -747,7 +772,7 @@
     var out = '<p class="sim-aviso" style="margin-top:0">Título no mês: <strong style="color:var(--sim-text)">' + (t >= 0 ? esc(cfg.titulos[t].nome) : "ainda sem título") + "</strong>" +
       (t >= 0 && carreira ? " · " + esc(nome("carreira")) + " de " + pct(cfg.titulos[t].taxa) + " pelo diferencial" : "") + "</p>";
     if (cfg.bonus.rede.ligado) {
-      out += '<p class="sim-aviso">Sua maior compra única do mês (' + int(compra) + " PB) " + (prof ? "libera <strong style=\"color:var(--sim-text)\">" + prof + (prof === 1 ? " nível" : " níveis") + "</strong> do " + esc(nome("rede")) + "." : "não libera níveis do " + esc(nome("rede")) + ": precisa de uma compra única de " + int(cfg.ativacao.pbCinco) + " PB.") + "</p>";
+      out += '<p class="sim-aviso">Sua maior compra única do mês (' + int(compra) + " pontos) " + (prof ? "libera <strong style=\"color:var(--sim-text)\">" + prof + (prof === 1 ? " nível" : " níveis") + "</strong> do " + esc(nome("rede")) + "." : "não libera níveis do " + esc(nome("rede")) + ": precisa de uma compra única de " + int(cfg.ativacao.pbCinco) + " PB.") + "</p>";
     }
     var prox = t + 1;
     if (prox < cfg.titulos.length) {
@@ -755,7 +780,7 @@
       var cortadas = linhas.filter(function (v) { return v > alvo.vml; }).length;
       out += '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:6px"><span>Caminho até <strong>' + esc(alvo.nome) + "</strong></span><span>" + int(qv) + " / " + int(alvo.meta) + " PB</span></div>" +
         '<div class="sim-medidor" role="meter" aria-valuemin="0" aria-valuemax="' + alvo.meta + '" aria-valuenow="' + Math.round(qv) + '"><i style="width:' + Math.min(100, alvo.meta > 0 ? qv / alvo.meta * 100 : 100) + '%"></i></div>' +
-        '<p class="sim-aviso">Faltam ' + int(falta) + " PB qualificados. " + (cortadas ? cortadas + " linha(s) passam do VML de " + int(alvo.vml) + " PB e contam só até esse limite: o caminho é crescer outra linha." : "Nenhuma linha passa do VML de " + int(alvo.vml) + " PB.") + "</p></div>";
+        '<p class="sim-aviso">Faltam ' + int(falta) + " pontos qualificados. " + (cortadas ? cortadas + " linha(s) passam do VML de " + int(alvo.vml) + " pontos e contam só até esse limite: o caminho é crescer outra linha." : "Nenhuma linha passa do VML de " + int(alvo.vml) + " PB.") + "</p></div>";
     } else out += '<p class="sim-aviso">Título mais alto do plano.</p>';
     $("#c-saida").innerHTML = out;
   }
@@ -799,8 +824,8 @@
     perdaMensal: "perda mensal de consultores", consumidores: "clientes por consultor", renovacao: "renovação anual", pedidosConsumidor: "pedidos por cliente/mês" };
   function rotuloOp(k) {
     var a = estado.cfg.ativacao;
-    if (k === "ativacaoDez") return "consultores com compra única de " + int(a.pbDez) + " PB ou mais";
-    if (k === "ativacaoCinco") return "consultores com compra de " + int(a.pbCinco) + " a " + int(Math.max(a.pbCinco, a.pbDez - 1)) + " PB";
+    if (k === "ativacaoDez") return "consultores que fazem a compra que libera tudo";
+    if (k === "ativacaoCinco") return "consultores que fazem só a compra mínima";
     return ROTULO_OP[k] || k;
   }
   function textoPremissasCenario() {
@@ -852,49 +877,49 @@
   // As regras se editam na aba Seu plano (botao em cada bonus leva ate o bloco).
   var BONUS = [
     { k: "inicio", status: "ativo", liga: "bonus.inicio.ligado",
-      resumo: function (c) { var n = c.bonus.inicio.niveis.length; return "Pago na adesão, " + (n === 1 ? "no 1º nível" : "do 1º ao " + n + "º nível") + ", sobre os PB bonificáveis do kit de entrada."; },
-      formula: function (c) { var n = c.bonus.inicio.niveis; return "<code>PB bonificáveis da adesão × % do nível</code>. Tabela: " + listaPct(n) + " (soma " + pct(soma(n)) + "). A soma é o teto do que um pedido distribui, não o que uma pessoa recebe."; },
-      requisitos: function (c) { return "Elegibilidade nível a nível: " + (c.bonus.inicio.exigeAtivacao ? "quem recebe precisa estar ativo na competência, com a profundidade liberada pela sua maior compra única (" + regraAtivacao(c) + ")." : "basta existir a upline no nível.") + " Adesão de " + c.adesao.opcoes.map(function (o) { return int(o.pb); }).join(" ou ") + " PB" + (c.adesao.promo.ligada ? "; campanha de " + int(c.adesao.promo.pb) + " PB do mês " + c.adesao.promo.inicio + " ao " + c.adesao.promo.fim + "." : "."); },
+      resumo: function (c) { var n = c.bonus.inicio.niveis.length; return "Pago na adesão, " + (n === 1 ? "no 1º nível" : "do 1º ao " + n + "º nível") + ", sobre os pontos que pagam bônus do kit de entrada."; },
+      formula: function (c) { var n = c.bonus.inicio.niveis; return "<code>pontos que pagam bônus da adesão × % do nível</code>. Tabela: " + listaPct(n) + " (soma " + pct(soma(n)) + "). A soma é o teto do que um pedido distribui, não o que uma pessoa recebe."; },
+      requisitos: function (c) { return "Elegibilidade nível a nível: " + (c.bonus.inicio.exigeAtivacao ? "quem recebe precisa estar ativo na competência, com a profundidade liberada pela sua maior compra única (" + regraAtivacao(c) + ")." : "basta existir a upline no nível.") + " Adesão de " + c.adesao.opcoes.map(function (o) { return int(o.pb); }).join(" ou ") + " pontos" + (c.adesao.promo.ligada ? "; campanha de " + int(c.adesao.promo.pb) + " PB do mês " + c.adesao.promo.inicio + " ao " + c.adesao.promo.fim + "." : "."); },
       sens: { path: "operacao.conversao", delta: 10, rot: "10 p.p. a mais de cadastros que pagam a adesão" } },
     { k: "rede", status: "ativo", liga: "bonus.rede.ligado",
-      resumo: function (c) { var n = c.bonus.rede.niveis.length; return "Pago todo mês, " + (n === 1 ? "no 1º nível" : "do 1º ao " + n + "º nível") + ", sobre os PB bonificáveis de ativação, recompra e renovação."; },
-      formula: function (c) { var n = c.bonus.rede.niveis; return "<code>PB bonificáveis do pedido × % do nível</code>. Tabela: " + listaPct(n) + " (soma " + pct(soma(n)) + "). Um pedido de 100 PB gera no máximo " + brl2(SIM.valorPedidoNaTabela(100, n, n.length, c.economia.valorPB)) + "."; },
+      resumo: function (c) { var n = c.bonus.rede.niveis.length; return "Pago todo mês, " + (n === 1 ? "no 1º nível" : "do 1º ao " + n + "º nível") + ", sobre os pontos que pagam bônus de ativação, recompra e renovação."; },
+      formula: function (c) { var n = c.bonus.rede.niveis; return "<code>pontos que pagam bônus do pedido × % do nível</code>. Tabela: " + listaPct(n) + " (soma " + pct(soma(n)) + "). Um pedido de 100 pontos gera no máximo " + brl2(SIM.valorPedidoNaTabela(100, n, n.length, c.economia.valorPB)) + "."; },
       requisitos: function (c) { return (c.bonus.rede.exigeAtivacao !== false ? "A maior compra única paga na competência libera a profundidade: " + regraAtivacao(c) + ". Pedidos separados não se somam." : "Sem exigência de ativação: basta existir a upline no nível.") + " Corte no dia " + c.ativacao.diaCorte + "; compressão de inativos " + (c.ativacao.compressao ? "ligada (o inativo é pulado e o valor sobe para o próximo ativo)." : "desligada (o valor do inativo fica com a empresa)."); },
-      sens: { path: "operacao.ativacaoDez", delta: 10, rot: function (c) { return "10 p.p. a mais de consultores com compra única de " + int(c.ativacao.pbDez) + " PB"; } } },
+      sens: { path: "operacao.ativacaoDez", delta: 10, rot: function (c) { return "10 p.p. a mais de consultores com compra única de " + int(c.ativacao.pbDez) + " pontos"; } } },
     { k: "carreira", status: "opcional", liga: "bonus.carreira.ligado",
       resumo: "Diferencial entre títulos na mesma linha: quem tem título maior recebe a diferença de taxa sobre o volume de baixo.",
-      formula: function (c) { return "<code>PB bonificáveis × (taxa do título − taxa do título abaixo na linha)</code>. Taxas: " + c.titulos.map(function (t) { return esc(t.nome) + " " + pct(t.taxa); }).join(" · ") + ". Nunca paga a taxa cheia para cada graduado da cadeia: no máximo a maior taxa alcançada sobre cada pedido."; },
-      requisitos: function () { return "Título pela meta de PB qualificados do mês, contando cada linha até o VML. Faixa: do título mais próximo acima do pedido (piso) ao mais alto da cadeia (teto); o caixa usa o teto."; },
+      formula: function (c) { return "<code>pontos que pagam bônus × (taxa do título − taxa do título abaixo na linha)</code>. Taxas: " + c.titulos.map(function (t) { return esc(t.nome) + " " + pct(t.taxa); }).join(" · ") + ". Nunca paga a taxa cheia para cada graduado da cadeia: no máximo a maior taxa alcançada sobre cada pedido."; },
+      requisitos: function () { return "Título pela meta de pontos qualificados do mês, contando cada linha até o VML. Faixa: do título mais próximo acima do pedido (piso) ao mais alto da cadeia (teto); o caixa usa o teto."; },
       sens: { path: "operacao.largura", delta: 1, rot: "um indicado ativo a mais por consultor" } },
     { k: "lideranca", status: "opcional", liga: "bonus.lideranca.ligado",
       resumo: function (c) { var n = c.bonus.lideranca.geracoes.length; return n + (n === 1 ? " geração" : " gerações") + " de líderes qualificados. Geração de líder não é nível da árvore: conta-se de líder em líder."; },
-      formula: function (c) { return "<code>PB elegíveis do grupo de cada geração × taxa</code>: " + listaPct(c.bonus.lideranca.geracoes) + "."; },
+      formula: function (c) { return "<code>pontos elegíveis do grupo de cada geração × taxa</code>: " + listaPct(c.bonus.lideranca.geracoes) + "."; },
       requisitos: function (c) { return "Líder = título " + nomeTit(c.bonus.lideranca.tituloLider) + " ou acima. Faixa: só a 1ª geração (piso) a todas as gerações empilhadas na árvore sintética (teto)."; },
       sens: { path: "operacao.largura", delta: 1, rot: "um indicado ativo a mais por consultor" } },
     { k: "conquistas", status: "opcional", liga: "bonus.conquistas.ligado",
       resumo: "Fundo de premiação distribuído por faixas de conquista.",
-      formula: function (c) { return "<code>Fundo = PB elegíveis × " + pct(c.bonus.conquistas.fundo) + "</code>. Só é projetado como pago se houver quem qualifique; sem qualificado, fica retido."; },
+      formula: function (c) { return "<code>Fundo = pontos elegíveis × " + pct(c.bonus.conquistas.fundo) + "</code>. Só é projetado como pago se houver quem qualifique; sem qualificado, fica retido."; },
       requisitos: function (c) { return "Faixas = títulos a partir de " + nomeTit(c.bonus.conquistas.tituloMinimo) + ". A divisão entre faixas é regra do plano; o simulador mostra o fundo e quantos qualificam, não renda individual."; },
       extra: function (m) { var c = estado.cfg, q = m.titulos.map(function (v, i) { return i >= c.bonus.conquistas.tituloMinimo && v >= 0.5 ? esc(c.titulos[i].nome) + ": " + int(v) : ""; }).filter(Boolean); return "Qualificados no mês: " + (q.join(" · ") || "ninguém ainda"); },
       sens: { path: "operacao.novosCadastros", fator: 1.2, rot: "20% a mais de cadastros por mês" } },
     { k: "link", status: "ativo", liga: "bonus.link.ligado",
       resumo: "Comissão em reais para o titular do link da loja, nas vendas digitais a clientes.",
-      formula: function (c) { return "<code>" + (c.digital.base === "tabela" ? "valor de tabela" : "valor pago") + " da venda digital × " + pct(c.bonus.link.taxa) + "</code>. Fora da base de PB: não gera bônus de rede (sem contagem dupla) e não há comissão extra para ponto de entrega."; },
+      formula: function (c) { return "<code>" + (c.digital.base === "tabela" ? "valor de tabela" : "valor pago") + " da venda digital × " + pct(c.bonus.link.taxa) + "</code>. Fora da base de pontos: não gera bônus de rede (sem contagem dupla) e não há comissão extra para ponto de entrega."; },
       requisitos: function (c) { return "Cupom do cliente limitado a " + pct(c.digital.cupomTeto) + ". Consumidor inteligente compra com " + pct(c.descontos.consumidorInteligente) + " de desconto."; },
       sens: { path: "operacao.consumidores", delta: 1, rot: "um cliente a mais por consultor" } },
     { k: "liderancaDigital", status: "ativo", liga: "bonus.liderancaDigital.ligado",
       resumo: "Comissão em reais para o patrocinador direto de quem vendeu pelo link.",
-      formula: function (c) { return "<code>base da venda digital × " + pct(c.bonus.liderancaDigital.taxa) + "</code>, separada dos bônus em PB."; },
+      formula: function (c) { return "<code>base da venda digital × " + pct(c.bonus.liderancaDigital.taxa) + "</code>, separada dos bônus em pontos."; },
       requisitos: function () { return "Paga quando o titular do link tem patrocinador; venda de fundador fica com a empresa."; },
       sens: { path: "operacao.pedidosConsumidor", delta: 0.25, rot: "um pedido a mais por cliente a cada 4 meses" } },
     { k: "prime", status: "opcional", liga: "bonus.prime.ligado", modulo: true,
-      resumo: "Módulo de assinatura, desligado no Plano SVD. Ligado, entra com preço, PB e benefícios próprios.",
-      formula: function (c) { var p = c.bonus.prime; return "<code>assinantes × " + brl2(p.preco) + "</code> de receita; cada assinatura soma " + int(p.pbQual) + " PB qualificáveis e " + int(p.pbBonif) + " PB bonificáveis (base do bônus de rede)."; },
+      resumo: "Módulo de assinatura, desligado no Plano SVD. Ligado, entra com preço, pontos e benefícios próprios.",
+      formula: function (c) { var p = c.bonus.prime; return "<code>assinantes × " + brl2(p.preco) + "</code> de receita; cada assinatura soma " + int(p.pbQual) + " pontos qualificáveis e " + int(p.pbBonif) + " pontos que pagam bônus (base do bônus de rede)."; },
       requisitos: function (c) { return "Benefícios: " + esc(c.bonus.prime.beneficios) + ". Quem não habilitou o módulo não tem assinatura na projeção."; },
       sens: { path: "bonus.prime.adesao", delta: 10, rot: "10 p.p. a mais de assinantes" } },
     { k: "pool", status: "estudo", liga: "bonus.pool.cenarioAlternativo",
       resumo: "Fundo único que substitui carreira, liderança e conquistas. No Plano SVD está em estudo e desligado.",
-      formula: function (c) { return "<code>Fundo = PB elegíveis × " + pct(c.bonus.pool.fundo) + "</code> (premissa do simulador). Ligado, carreira, liderança e conquistas saem da conta: as saídas não são cumulativas."; },
+      formula: function (c) { return "<code>Fundo = pontos elegíveis × " + pct(c.bonus.pool.fundo) + "</code> (premissa do simulador). Ligado, carreira, liderança e conquistas saem da conta: as saídas não são cumulativas."; },
       requisitos: function () { return '<span class="sim-alerta" style="display:block"><strong>Regra de distribuição individual em configuração.</strong> O simulador mostra só o fundo; não projeta renda individual.</span>'; },
       sens: { path: "bonus.pool.fundo", delta: 1, rot: "1 p.p. a mais no fundo" } }
   ];
@@ -978,14 +1003,14 @@
       return '<div class="sim-kit"><div class="sim-kit-cab"><strong>Kit ' + (i + 1) + "</strong>" +
         (o.length > 1 ? '<button type="button" class="sim-mini" data-acao="tirar" data-lista="adesao.opcoes" data-i="' + i + '" aria-label="Tirar o kit ' + (i + 1) + '">✕</button>' : "") + "</div>" +
         campoPrecoKit("adesao.opcoes." + i, "Preço do kit", "Entra no caixa.") +
-        campo("adesao.opcoes." + i + ".pb", "PB que o kit paga", { un: "PB", min: 0, ajuda: "Base do bônus de início." }) +
+        campo("adesao.opcoes." + i + ".pb", "Pontos que o kit paga", { un: "PB", semReais: true, ajuda: "Base do bônus de início." }) +
         campo("adesao.opcoes." + i + ".peso", "Quem escolhe este kit", { un: "% das adesões", min: 0 }) + "</div>";
     }).join("") + "</div>" +
       '<div class="sim-mini-acoes"><button type="button" class="sim-mini" data-acao="mais" data-lista="adesao.opcoes"' + (o.length >= LIM.kits ? " disabled" : "") + ">+ kit</button>" +
-      '<span class="sim-aviso" style="margin:0">Até ' + LIM.kits + " kits. As proporções se ajustam para somar 100%. O preço entra no caixa; os PB são a base do bônus de início.</span></div>" +
+      '<span class="sim-aviso" style="margin:0">Até ' + LIM.kits + " kits. As proporções se ajustam para somar 100%. O preço entra no caixa; os pontos são a base do bônus de início.</span></div>" +
       '<div style="margin-top:14px">' + campo("adesao.promo.ligada", "Campanha de entrada promocional", { tipo: "check", ajuda: "Com início e fim: não vira mínimo permanente." }) + "</div>" +
       '<div class="sim-grid sim-g4" style="margin-top:8px">' +
-      campoPrecoKit("adesao.promo", "Preço na campanha", "") + campo("adesao.promo.pb", "PB da campanha", { un: "PB" }) + campo("adesao.promo.inicio", "Do mês", { min: 1, max: 12, step: 1 }) + campo("adesao.promo.fim", "Até o mês", { min: 1, max: 12, step: 1 }) + "</div>";
+      campoPrecoKit("adesao.promo", "Preço na campanha", "") + campo("adesao.promo.pb", "Pontos da campanha", { un: "PB", semReais: true }) + campo("adesao.promo.inicio", "Do mês", { min: 1, max: 12, step: 1 }) + campo("adesao.promo.fim", "Até o mês", { min: 1, max: 12, step: 1 }) + "</div>";
   }
   // preco do kit: sem preco proprio mostra PB x preco do ponto; digitou, fica proprio
   function campoPrecoKit(base, rotulo, ajudaTxt) {
@@ -999,10 +1024,10 @@
       if (k && (k.preco == null || k.preco === "")) el.value = fmtMoeda(SIM.precoKit(k, estado.cfg), 2);
     });
   }
-  var ROT_TIT = { meta: "meta em PB", vml: "VML em PB", linhas: "linhas mínimas", taxa: "taxa de carreira em %" };
+  var ROT_TIT = { meta: "meta em pontos", vml: "VML em pontos", linhas: "linhas mínimas", taxa: "taxa de carreira em %" };
   function corpoTitulos(c) {
     var n = c.titulos.length;
-    return '<div class="sim-tabela-wrap"><table class="sim-tabela sim-tabela-edit" style="min-width:600px"><thead><tr><th>Título</th><th>Meta (PB)</th><th>VML (PB)</th><th>Linhas</th><th>Carreira (%)</th><th><span class="sim-sr">Tirar</span></th></tr></thead><tbody>' +
+    return '<div class="sim-tabela-wrap"><table class="sim-tabela sim-tabela-edit" style="min-width:600px"><thead><tr><th>Título</th><th>Meta (pontos)</th><th>VML (pontos)</th><th>Linhas</th><th>Carreira (%)</th><th><span class="sim-sr">Tirar</span></th></tr></thead><tbody>' +
       c.titulos.map(function (t, i) {
         return '<tr><td><span class="sim-cor" style="background:' + corTitulo(i) + '"></span> <input class="sim-in" data-texto="1" data-estrutural="change" data-path="titulos.' + i + '.nome" value="' + esc(t.nome) + '" maxlength="30" aria-label="Nome do título ' + (i + 1) + '"></td>' +
           ["meta", "vml", "linhas", "taxa"].map(function (f) {
@@ -1019,7 +1044,7 @@
     { grupo: "Pontos (PB)", itens: [
       { k: "pontos", tit: "Valor do ponto (PB)", abertoPadrao: true,
         svd: "No Plano SVD: 1 PB = R$ 1,00 nos bônus.",
-        desc: "Tudo no plano é medido em pontos (PB): kits, ativação, metas e bônus. Aqui você diz quanto um ponto vale.",
+        desc: "Tudo no plano é medido em pontos (o plano chama de PB): kits, ativação, metas e bônus. Aqui você diz quanto um ponto vale.",
         ficha: function (c) { return "1 PB = " + brl2(c.economia.valorPB) + " nos bônus"; },
         // usuario, 02/12: "aqui poderia so ser o valor de PB.. complicou demais 4
         // informacoes" — o resto fica em "Mais opcoes do ponto", fechado
@@ -1036,15 +1061,15 @@
         } }
     ] },
     { grupo: "Entrada e ativação", itens: [
-      { k: "adesao", tit: "Adesão (kit de entrada)", svd: "No Plano SVD: kits de R$ 240 (80 PB) e R$ 300 (100 PB), meio a meio.",
-        desc: "O que o consultor compra para entrar. O preço entra no caixa; os PB do kit são a base do bônus de início.",
-        ficha: function (c) { var o = c.adesao.opcoes.map(function (x) { return brl(SIM.precoKit(x, c)) + " (" + int(x.pb) + " PB)"; }); return (o.length === 1 ? "Kit de " : "Kits de ") + (o.length > 1 ? o.slice(0, -1).join(", ") + " ou " + o[o.length - 1] : o[0]) + (c.adesao.promo.ligada ? " · campanha de " + brl(SIM.precoKit(c.adesao.promo, c)) : ""); },
+      { k: "adesao", tit: "Adesão (kit de entrada)", svd: "No Plano SVD: kits de R$ 240 (80 pontos) e R$ 300 (100 pontos), meio a meio.",
+        desc: "O que o consultor compra para entrar. O preço entra no caixa; os pontos do kit são a base do bônus de início.",
+        ficha: function (c) { var o = c.adesao.opcoes.map(function (x) { return brl(SIM.precoKit(x, c)) + " (" + int(x.pb) + " pts)"; }); return (o.length === 1 ? "Kit de " : "Kits de ") + (o.length > 1 ? o.slice(0, -1).join(", ") + " ou " + o[o.length - 1] : o[0]) + (c.adesao.promo.ligada ? " · campanha de " + brl(SIM.precoKit(c.adesao.promo, c)) : ""); },
         corpo: corpoAdesao },
-      { k: "ativacao", tit: "Ativação mensal", svd: "No Plano SVD: 50 PB libera 5 níveis e 65 PB libera os 10.",
+      { k: "ativacao", tit: "Ativação mensal", svd: "No Plano SVD: R$ 150 (50 pontos) libera 5 níveis e R$ 195 (65 pontos) libera os 10.",
         desc: "A compra mínima do mês para receber. A maior compra única define até que nível a pessoa recebe; pedidos separados não se somam.",
         ficha: function (c) { return regraAtivacao(c) + (c.ativacao.compressao ? " · com compressão" : " · sem compressão"); },
         corpo: function () {
-          return '<div class="sim-grid sim-g4">' + campo("ativacao.pbCinco", "Compra menor", { un: "PB", ajuda: "Libera só os primeiros níveis." }) +
+          return '<div class="sim-grid sim-g4">' + campo("ativacao.pbCinco", "Compra mínima pra ficar ativo", { un: "PB", ajuda: "Libera só os primeiros níveis." }) +
             campo("ativacao.niveisCinco", "Níveis que ela libera", { min: 1, max: LIM.niveis, step: 1 }) +
             campo("ativacao.pbDez", "Compra que libera todos os níveis", { un: "PB" }) +
             campo("ativacao.diaCorte", "Dia de corte do mês", { min: 1, max: 31, step: 1 }) + "</div>" +
@@ -1064,7 +1089,7 @@
     { grupo: "Carreira e liderança", itens: [
       { k: "titulos", tit: "Títulos (graduações)", svd: "No Plano SVD: 8 títulos, de Bronze a Imperial Elite.",
         desc: "A escada de carreira. A meta soma o volume da pessoa e o da rede no mês, com cada linha contando até o VML do título.",
-        ficha: function (c) { var t = c.titulos, u = t[t.length - 1]; return t.length + (t.length === 1 ? " título: " : " títulos, de ") + esc(t[0].nome) + " (" + int(t[0].meta) + " PB)" + (t.length > 1 ? " a " + esc(u.nome) + " (" + int(u.meta) + " PB)" : ""); },
+        ficha: function (c) { var t = c.titulos, u = t[t.length - 1]; return t.length + (t.length === 1 ? " título: " : " títulos, de ") + esc(t[0].nome) + " (" + int(t[0].meta) + " pts)" + (t.length > 1 ? " a " + esc(u.nome) + " (" + int(u.meta) + " pts)" : ""); },
         corpo: corpoTitulos },
       { k: "carreira", liga: "bonus.carreira.ligado", bonus: true, tit: "Bônus de carreira (diferencial)", svd: "No Plano SVD: SVD Carreira, de 4% a 15%.",
         desc: "Quem tem título maior recebe a diferença de taxa sobre o volume de baixo.",
@@ -1077,15 +1102,15 @@
       { k: "conquistas", liga: "bonus.conquistas.ligado", bonus: true, tit: "Fundo de conquistas", svd: "No Plano SVD: SVD Conquistas, fundo de 5%.",
         desc: "Um fundo dividido entre quem chega aos títulos de cima. Sem ninguém qualificado, o fundo fica retido.",
         ficha: function (c) { return "fundo de " + pct(c.bonus.conquistas.fundo) + " para " + nomeTit(c.bonus.conquistas.tituloMinimo) + " ou acima"; },
-        corpo: function () { return '<div class="sim-grid sim-g3">' + campo("bonus.conquistas.fundo", "Fundo", { un: "% dos PB" }) + campo("bonus.conquistas.tituloMinimo", "Faixa inicial", { tipo: "select", opcoes: opcoesTitulos(), estrutural: "change" }) + "</div>"; } },
+        corpo: function () { return '<div class="sim-grid sim-g3">' + campo("bonus.conquistas.fundo", "Fundo", { un: "% dos pontos" }) + campo("bonus.conquistas.tituloMinimo", "Faixa inicial", { tipo: "select", opcoes: opcoesTitulos(), estrutural: "change" }) + "</div>"; } },
       { k: "pool", liga: "bonus.pool.cenarioAlternativo", bonus: true, tit: "Pool", svd: "No Plano SVD: SVD Pool, em estudo.",
         desc: "Um fundo único no lugar de carreira, liderança e conquistas: ligado, os três saem da conta.",
         ficha: function (c) { return "fundo de " + pct(c.bonus.pool.fundo) + " · substitui carreira, liderança e conquistas"; },
-        corpo: function () { return '<div class="sim-grid sim-g3">' + campo("bonus.pool.fundo", "Fundo do pool", { un: "% dos PB" }) + '</div><p class="sim-alerta">O simulador mostra só o tamanho do fundo: a regra de divisão entre as pessoas não entra na projeção, então não há renda individual.</p>'; } }
+        corpo: function () { return '<div class="sim-grid sim-g3">' + campo("bonus.pool.fundo", "Fundo do pool", { un: "% dos pontos" }) + '</div><p class="sim-alerta">O simulador mostra só o tamanho do fundo: a regra de divisão entre as pessoas não entra na projeção, então não há renda individual.</p>'; } }
     ] },
     { grupo: "Vendas ao cliente", itens: [
       { k: "link", liga: "bonus.link.ligado", bonus: true, tit: "Comissão do link (loja do consultor)", svd: "No Plano SVD: SVD Link, 25%.",
-        desc: "O cliente compra pela loja do consultor, e o consultor recebe em reais, fora da base de PB.",
+        desc: "O cliente compra pela loja do consultor, e o consultor recebe em reais, fora da base de pontos.",
         ficha: function (c) { return pct(c.bonus.link.taxa) + " do valor " + (c.digital.base === "tabela" ? "de tabela" : "pago") + " · cupom até " + pct(c.digital.cupomTeto); },
         corpo: function () {
           return '<div class="sim-grid sim-g3">' + campo("bonus.link.taxa", "Comissão do titular", { un: "%" }) + campo("digital.cupomTeto", "Teto do cupom do cliente", { un: "%" }) +
@@ -1100,7 +1125,7 @@
         ficha: function (c) { var p = c.bonus.prime; return brl2(p.preco) + " por mês · " + pct(p.adesao) + " dos consultores assinam"; },
         corpo: function () {
           return '<div class="sim-grid sim-g3">' + campo("bonus.prime.preco", "Preço mensal", { un: "R$" }) + campo("bonus.prime.adesao", "Consultores que assinam", { un: "%" }) +
-            campo("bonus.prime.pbQual", "PB qualificáveis", { un: "PB" }) + campo("bonus.prime.pbBonif", "PB bonificáveis", { un: "PB" }) + campo("bonus.prime.margem", "Margem bruta", { un: "%" }) +
+            campo("bonus.prime.pbQual", "Pontos pra meta", { un: "PB", semReais: true }) + campo("bonus.prime.pbBonif", "Pontos que pagam bônus", { un: "PB", semReais: true }) + campo("bonus.prime.margem", "Margem bruta", { un: "%" }) +
             campo("bonus.prime.beneficios", "Benefícios", { tipo: "texto" }) + "</div>";
         } }
     ] }
@@ -1211,7 +1236,7 @@
     $$("[data-modelo]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.modelo === c.modelo)); });
     var tr = SIM.tetoPorPedido(c, "recompra"), ta = SIM.tetoPorPedido(c, "adesao");
     function linhaTeto(rot, t) {
-      return '<div class="sim-teto-linha"><span>' + rot + " de 100 PB (" + brl(t.pago) + ")</span><strong>até " + brl2(t.total) + "</strong><small>" + pct(t.pct) + " do valor pago" +
+      return '<div class="sim-teto-linha"><span>' + rot + " de 100 pontos (" + brl(t.pago) + ")</span><strong>até " + brl2(t.total) + "</strong><small>" + pct(t.pct) + " do valor pago" +
         (t.itens.length ? ": " + t.itens.map(function (i) { return esc(nome(i.k)) + " " + brl2(i.valor); }).join(" · ") : "") + "</small></div>";
     }
     $("#pl-teto").innerHTML = linhaTeto("Adesão", ta) + linhaTeto("Recompra", tr) +
@@ -1232,7 +1257,7 @@
 
   // ------------------------------------------------------------ sua rede
   function gruposRede() {
-    var a = estado.cfg.ativacao, cinco = a.niveisCinco === 1 ? "o 1º nível" : "os primeiros " + a.niveisCinco + " níveis";
+    var a = estado.cfg.ativacao, cinco = a.niveisCinco === 1 ? "o 1º nível" : "os primeiros " + a.niveisCinco + " níveis", rpC = estado.cfg.economia.reaisPorPB;
     return [
       ["Como a rede começa", [
         ["operacao.consultoresIniciais", "Consultores iniciais", { step: 1, min: 1 }],
@@ -1245,14 +1270,14 @@
         ["operacao.conversao", "Cadastros que pagam a adesão", { un: "%" }],
         ["operacao.perdaMensal", "Perda mensal de consultores", { un: "%" }],
         ["operacao.renovacao", "Renovação anual dos iniciais", { un: "%" }],
-        ["operacao.pbRenovacao", "PB da renovação", { un: "PB" }]]],
+        ["operacao.pbRenovacao", "Valor da renovação anual", { emReais: true }]]],
       ["O que os consultores compram", [
-        ["operacao.ativacaoDez", "Compra única de " + int(a.pbDez) + " PB ou mais", { un: "% dos consultores", ajuda: "Libera todos os níveis." }],
-        ["operacao.ativacaoCinco", "Compra única de " + int(a.pbCinco) + " a " + int(Math.max(a.pbCinco, a.pbDez - 1)) + " PB", { un: "% dos consultores", ajuda: "Libera " + cinco + "." }],
-        ["operacao.pbMedioDez", "PB médio da compra maior", { un: "PB" }],
-        ["operacao.pbMedioCinco", "PB médio da compra menor", { un: "PB" }],
-        ["operacao.recompraExtra", "Consultores com pedido extra no mês", { un: "%", ajuda: "Pedido separado: soma PB, não libera nível." }],
-        ["operacao.pbRecompraExtra", "PB do pedido extra", { un: "PB" }]]],
+        ["operacao.ativacaoDez", "Fazem a compra que libera tudo", { un: "% dos consultores", ajuda: "Compra única de " + brl(a.pbDez * rpC) + " (" + int(a.pbDez) + " pontos) ou mais." }],
+        ["operacao.ativacaoCinco", "Fazem só a compra mínima", { un: "% dos consultores", ajuda: "De " + brl(a.pbCinco * rpC) + " a " + brl(Math.max(a.pbCinco, a.pbDez - 1) * rpC) + ": libera " + cinco + "." }],
+        ["operacao.pbMedioDez", "Compra média de quem libera tudo", { emReais: true }],
+        ["operacao.pbMedioCinco", "Compra média de quem faz a mínima", { emReais: true }],
+        ["operacao.recompraExtra", "Consultores com pedido extra no mês", { un: "%", ajuda: "Pedido separado: soma pontos, não libera nível." }],
+        ["operacao.pbRecompraExtra", "Valor do pedido extra", { emReais: true }]]],
       ["Clientes e vendas pelo link", [
         ["operacao.consumidores", "Clientes por consultor", { step: 0.1 }],
         ["operacao.pedidosConsumidor", "Pedidos por cliente por mês", { step: 0.05 }],
@@ -1396,7 +1421,7 @@
     if (!el) return;
     var E = c.economia, pago = 100 * E.reaisPorPB;
     var baseR = 100 * c.pbBonifSobreQual.recompra / 100 * E.valorPB, baseA = 100 * c.pbBonifSobreQual.adesao / 100 * E.valorPB;
-    el.innerHTML = "Um bônus de 10% sobre um pedido de 100 PB paga <strong>" + brl2(baseR * 0.1) + "</strong>" +
+    el.innerHTML = "Um bônus de 10% sobre um pedido de 100 pontos paga <strong>" + brl2(baseR * 0.1) + "</strong>" +
       (pago > 0 ? " — " + pct(baseR * 0.1 / pago * 100) + " dos " + brl2(pago) + " que o consultor pagou." : ".") +
       (Math.abs(baseA - baseR) > 0.005 ? " No kit, " + brl2(baseA * 0.1) + "." : "");
   }
@@ -1406,6 +1431,7 @@
     renderCenariosPrevia();
     renderPontos();
     renderPrecosKit();
+    renderEquivalencias();
     renderHero(); renderRede(); renderSaude(); renderValoresBonus(); renderMargens(); renderRodape(); atualizarCta(); renderCarreira();
     renderFichas(); renderResumoPlano(); renderOperacao();
   }
@@ -1494,7 +1520,7 @@
     // calculadora de carreira
     function linhaCarreira(v) {
       var l = document.createElement("label"); l.className = "sim-campo";
-      l.innerHTML = "<span>Linha " + ($$("#c-linhas label").length + 1) + '<small>PB no mês</small></span><input class="sim-in" type="number" min="0" step="any" value="' + v + '">';
+      l.innerHTML = "<span>Linha " + ($$("#c-linhas label").length + 1) + '<small>pontos no mês</small></span><input class="sim-in" type="number" min="0" step="any" value="' + v + '">';
       $("#c-linhas").appendChild(l);
     }
     [900, 700, 400].forEach(linhaCarreira);

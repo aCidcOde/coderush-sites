@@ -59,6 +59,10 @@
 .sim-in:focus { outline: 2px solid var(--sim-accent); outline-offset: 1px; }
 .sim-in.curto { width: 92px; }
 .sim-moeda { position: relative; display: block; }
+.sim-sufixo { position: relative; display: block; }
+.sim-sufixo > .sim-in { padding-right: 46px; font-variant-numeric: tabular-nums; }
+.sim-sufixo > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; font-size: .85rem; color: var(--sim-text-2); pointer-events: none; }
+.sim-eq { display: block; margin-top: 4px; font-size: .78rem; font-weight: 600; color: #fde68a; }
 .sim-moeda > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; font-size: .95rem; color: var(--sim-text-2); pointer-events: none; }
 .sim-moeda > .sim-in { padding-left: 40px; font-variant-numeric: tabular-nums; }
 select.sim-in option { color: #111; }

@@ -11,7 +11,7 @@
  * numerico some ("titulos.3.meta" -> "titulos.meta"), "cenarios.<cenario>.<k>"
  * vira "cenario.<k>" e "bonus.<k>.ligado" vira "bloco.<k>".
  * Os textos seguem o motor (js/simulador-plano.js): se a conta mudar la, muda aqui.
- * Exemplos com os numeros do Plano SVD (R$ 3 por PB no pedido, R$ 1 por PB no bonus).
+ * Exemplos com os numeros do Plano SVD (R$ 3 por ponto no pedido, R$ 1 por ponto no bonus).
  */
 (function () {
   "use strict";
@@ -73,7 +73,7 @@
     var s = "", ys = [140, 104, 68, 32];
     s += ln(40, 132, 40, 112, { c: A, seta: 1 }) + ln(40, 96, 40, 76, { c: A, seta: 1 }) + ln(40, 60, 40, 40, { c: A, seta: 1 });
     s += no(40, ys[0], V, 9) + no(40, ys[1], B, 8) + no(40, ys[2], B, 8) + no(40, ys[3], B, 8);
-    s += tx(60, 144, "Entrou: kit de 100 PB (R$ 300)", { a: "start", w: 700 });
+    s += tx(60, 144, "Entrou: kit de 100 pontos (R$ 300)", { a: "start", w: 700 });
     [["Nível 1 · quem indicou", "50% = R$ 50"], ["Nível 2", "5% = R$ 5"], ["Nível 3", "5% = R$ 5"]].forEach(function (r, i) {
       s += tx(60, ys[i + 1] + 4, r[0], { a: "start", c: M }) + tx(310, ys[i + 1] + 4, r[1], { a: "end", c: A, s: 12.5, w: 700 });
     });
@@ -88,7 +88,7 @@
       s += tx(x + 26, 122 - h, t[0], { s: 10.5, w: 700 });
       s += tx(x + 26, 144, t[1], { s: 10, c: M });
     });
-    s += ln(12, 129, 308, 129, { c: "rgba(255,255,255,.3)", w: 1 }) + tx(160, 158, "meta do mês, em PB", { s: 9.5, c: M });
+    s += ln(12, 129, 308, 129, { c: "rgba(255,255,255,.3)", w: 1 }) + tx(160, 158, "meta do mês, em pontos", { s: 9.5, c: M });
     return svg(s);
   }
   function diferencial() {
@@ -98,7 +98,7 @@
     s += no(26, 130, "#6da7ec", 6) + no(40, 130, "#6da7ec", 6) + no(54, 130, "#6da7ec", 6);
     s += tx(68, 30, "Diamante · taxa 12%", { a: "start", w: 700 }) + tx(68, 46, "recebe 12% − 7% = 5% → R$ 50", { a: "start", c: A, w: 700 });
     s += tx(68, 80, "Ouro · taxa 7%", { a: "start", w: 700 }) + tx(68, 96, "recebe 7% → R$ 70", { a: "start", c: A, w: 700 });
-    s += tx(68, 134, "Volume abaixo da Ouro: 1.000 PB", { a: "start", c: M });
+    s += tx(68, 134, "Volume abaixo da Ouro: 1.000 pontos", { a: "start", c: M });
     return svg(s);
   }
   function geracoes() {
@@ -145,12 +145,12 @@
       tx(x + 48, 98, pb, { w: 800, s: 15 }) + tx(x + 48, 116, preco, { c: T, s: 11 });
   }
   function kit() {
-    return svg(tx(160, 22, "Kits de entrada", { w: 700, c: M }) + caixaKit(40, "80 PB", "R$ 240") + caixaKit(184, "100 PB", "R$ 300") +
-      tx(160, 150, "preço = PB × R$ 3 · bônus de início sobre os PB", { c: M, s: 10 }));
+    return svg(tx(160, 22, "Kits de entrada", { w: 700, c: M }) + caixaKit(40, "80 pontos", "R$ 240") + caixaKit(184, "100 pontos", "R$ 300") +
+      tx(160, 150, "preço = PB × R$ 3 · bônus de início sobre os pontos", { c: M, s: 10 }));
   }
   function ativacao() {
     var s = "";
-    [[46, "Compra de 50 PB", 5, "libera 5 níveis"], [106, "Compra de 65 PB", 10, "libera os 10 níveis"]].forEach(function (r) {
+    [[46, "Compra de 50 pontos", 5, "libera 5 níveis"], [106, "Compra de 65 pontos", 10, "libera os 10 níveis"]].forEach(function (r) {
       s += tx(10, r[0] + 5, r[1], { a: "start", w: 700, s: 11.5 });
       for (var i = 0; i < 10; i++) s += ret(136 + i * 17.5, r[0] - 8, 13.5, 16, i < r[2] ? { f: A, r: 3 } : { s: LN, r: 3 });
       s += tx(136, r[0] + 26, r[3], { a: "start", c: r[2] === 10 ? A : M, s: 10.5, w: 700 });
@@ -207,7 +207,7 @@
     return svg(s);
   }
   function teto() {
-    var s = tx(160, 22, "Recompra de 100 PB · cliente paga R$ 300", { c: M, s: 10.5 });
+    var s = tx(160, 22, "Recompra de 100 pontos · cliente paga R$ 300", { c: M, s: 10.5 });
     s += ret(14, 36, 292, 34, { f: "rgba(57,135,229,.35)", r: 6 }) + ret(14, 36, 73, 34, { f: L, r: 6 });
     s += tx(50, 57, "R$ 75", { w: 800, s: 12 }) + tx(196, 57, "o resto: produto, custos e sobra", { s: 10.5, c: T });
     s += tx(14, 96, "Máximo em bônus: R$ 75 (25%)", { a: "start", w: 700, c: A, s: 12 });
@@ -277,7 +277,7 @@
     return svg(s);
   }
   function meses() {
-    var s = tx(14, 42, "campanha: kit de 50 PB", { a: "start", c: A, w: 700, s: 11 }) + tx(306, 42, "depois: kit normal", { a: "end", c: M, s: 11 });
+    var s = tx(14, 42, "campanha: kit de 50 pontos", { a: "start", c: A, w: 700, s: 11 }) + tx(306, 42, "depois: kit normal", { a: "end", c: M, s: 11 });
     for (var i = 0; i < 12; i++) {
       var x = 14 + i * 24.5;
       s += ret(x, 56, 21, 34, i < 3 ? { f: A, r: 5 } : { s: LN, r: 5 }) + tx(x + 10.5, 78, String(i + 1), { s: 11, w: 700, c: i < 3 ? "#0a1628" : T });
@@ -299,8 +299,8 @@
   function pb() {
     var s = '<circle cx="70" cy="80" r="40" fill="rgba(251,191,36,.16)" stroke="' + A + '" stroke-width="3"/>' + tx(70, 90, "PB", { w: 800, s: 26, c: A });
     s += ln(116, 66, 136, 56, { c: A, seta: 1 }) + ln(116, 94, 136, 104, { c: A, seta: 1 });
-    s += tx(144, 52, "No pedido", { a: "start", c: M, s: 10.5 }) + tx(144, 68, "1 PB = R$ 3", { a: "start", w: 800, s: 14 });
-    s += tx(144, 104, "No bônus", { a: "start", c: M, s: 10.5 }) + tx(144, 120, "1 PB = R$ 1", { a: "start", w: 800, s: 14 });
+    s += tx(144, 52, "No pedido", { a: "start", c: M, s: 10.5 }) + tx(144, 68, "1 ponto = R$ 3", { a: "start", w: 800, s: 14 });
+    s += tx(144, 104, "No bônus", { a: "start", c: M, s: 10.5 }) + tx(144, 120, "1 ponto = R$ 1", { a: "start", w: 800, s: 14 });
     return svg(s);
   }
   function custos() {
@@ -341,7 +341,7 @@
     return barras([["Preço ao cliente final", 1, B, "R$ 100"], ["Custo do produto: 20% do preço", 0.2, L, "R$ 20"]]);
   }
   function bonif() {
-    return barras([["Pontos qualificáveis: contam para meta e título", 1, B, "100 PB"], ["Pontos bonificáveis: pagam bônus", 0.8, A, "80 PB"]]);
+    return barras([["Pontos qualificáveis: contam para meta e título", 1, B, "100 pontos"], ["Pontos bonificáveis: pagam bônus", 0.8, A, "80 pontos"]]);
   }
   function cresce() {
     var s = "";
@@ -352,15 +352,15 @@
   function ciclo() {
     var s = '<path d="M150 34a46 46 0 1 1-40 23" fill="none" stroke="' + A + '" stroke-width="3" marker-end="url(#sim-aj-seta)"/>';
     s += tx(150, 76, "12", { w: 800, s: 22 }) + tx(150, 94, "meses", { c: M, s: 11 });
-    s += tx(214, 64, "no aniversário,", { a: "start", c: M, s: 10.5 }) + tx(214, 80, "renova com", { a: "start", c: M, s: 10.5 }) + tx(214, 100, "80 PB", { a: "start", w: 800, s: 15, c: A });
+    s += tx(214, 64, "no aniversário,", { a: "start", c: M, s: 10.5 }) + tx(214, 80, "renova com", { a: "start", c: M, s: 10.5 }) + tx(214, 100, "80 pontos", { a: "start", w: 800, s: 15, c: A });
     return svg(s);
   }
   function separados() {
     var s = "";
     function cx(x, y, t, c) { return ret(x, y, 62, 32, { f: "rgba(255,255,255,.08)", s: c, r: 6 }) + tx(x + 31, y + 21, t, { w: 800, s: 12.5 }); }
-    s += cx(14, 22, "30 PB", LN) + tx(92, 43, "+", { s: 16, w: 700 }) + cx(104, 22, "35 PB", LN) + tx(184, 43, "→", { s: 16, c: M });
+    s += cx(14, 22, "30 pontos", LN) + tx(92, 43, "+", { s: 16, w: 700 }) + cx(104, 22, "35 pontos", LN) + tx(184, 43, "→", { s: 16, c: M });
     s += tx(202, 36, "pedidos separados", { a: "start", s: 10.5 }) + tx(202, 51, "não somam: 0 nível", { a: "start", s: 10.5, w: 700, c: L });
-    s += cx(14, 92, "65 PB", A) + tx(92, 113, "→", { s: 16, c: M }) + tx(110, 106, "uma compra única", { a: "start", s: 10.5 }) + tx(110, 121, "libera todos os níveis", { a: "start", s: 10.5, w: 700, c: V });
+    s += cx(14, 92, "65 pontos", A) + tx(92, 113, "→", { s: 16, c: M }) + tx(110, 106, "uma compra única", { a: "start", s: 10.5 }) + tx(110, 121, "libera todos os níveis", { a: "start", s: 10.5, w: 700, c: V });
     s += tx(160, 152, "vale a maior compra única do mês", { c: M, s: 10 });
     return svg(s);
   }
@@ -388,8 +388,8 @@
   var FIG = {
     arvore: function () { return arvore([["Nível 1", "10% = R$ 10"], ["Nível 2", "8% = R$ 8"], ["Nível 3", "7% = R$ 7"]]); },
     subida: subida, escada: escada, diferencial: diferencial, geracoes: geracoes,
-    conquistas: function () { return fundo("Fundo: 5% dos PB", ["Ouro", "Diamante", "Imperial"]); },
-    pool: function () { return fundo("Pool: 10% dos PB", ["regra de", "divisão", "própria"]); },
+    conquistas: function () { return fundo("Fundo: 5% dos pontos", ["Ouro", "Diamante", "Imperial"]); },
+    pool: function () { return fundo("Pool: 10% dos pontos", ["regra de", "divisão", "própria"]); },
     link: function () { return loja("25%", "R$ 45", "5%", "R$ 9"); },
     kit: kit, ativacao: ativacao, compressao: compressao, cenarios: cenarios, caixa: caixa,
     pedido100: function () { return pedido100(); }, bonus100: function () { return pedido100("bônus"); }, sobra100: function () { return pedido100("sobra"); },
@@ -404,46 +404,46 @@
   var E = {
     // -------- blocos do construtor
     "bloco.pontos": { g: REGRA, t: "Valor do ponto (PB)", fig: "pb", ver: ["economia.reaisPorPB", "economia.valorPB", "pbBonifSobreQual.recompra"],
-      p: ["O plano não fala em reais: fala em pontos. Kit, compra de ativação, meta de título e bônus são todos em PB. Este bloco diz quanto um ponto vale em dinheiro, por isso vem antes de tudo.",
+      p: ["O plano não fala em reais: fala em pontos. Kit, compra de ativação, meta de título e bônus são todos em pontos. Este bloco diz quanto um ponto vale em dinheiro, por isso vem antes de tudo.",
           "São dois valores: o que o consultor paga por ponto (vira faturamento) e quanto o ponto vale na conta dos bônus. A distância entre eles é o que sobra pra pagar produto, frete, impostos e a operação."],
-      ex: "No Plano SVD, 1 PB custa R$ 3 e vale R$ 1 nos bônus: um kit de 100 PB rende R$ 300, e um bônus de 10% sobre ele paga R$ 10 (3,3% do valor pago).",
+      ex: "No Plano SVD, 1 ponto custa R$ 3 e vale R$ 1 nos bônus: um kit de 100 pontos rende R$ 300, e um bônus de 10% sobre ele paga R$ 10 (3,3% do valor pago).",
       dica: "Se subir o valor do ponto nos bônus, todos os bônus sobem junto, sem mexer em nenhuma tabela." },
     "bloco.adesao": { g: REGRA, t: "Adesão (kit de entrada)", fig: "kit", ver: ["pb", "bonus.inicio.niveis"],
       p: ["É a primeira compra que a pessoa faz para entrar como revendedor. Você define o tamanho de cada kit em pontos (PB) e quantas pessoas escolhem cada um.",
           "O volume do kit é a base do bônus de início: kit maior paga mais bônus de indicação, mas pesa mais no bolso de quem entra."],
-      ex: "Com R$ 3 por PB, um kit de 100 PB custa R$ 300. Se o 1º nível do bônus de início é 50%, quem indicou recebe 50 PB = R$ 50." },
+      ex: "Com R$ 3 por ponto, um kit de 100 pontos custa R$ 300. Se o 1º nível do bônus de início é 50%, quem indicou recebe 50 pontos = R$ 50." },
     "bloco.ativacao": { g: REGRA, t: "Ativação mensal", fig: "ativacao", ver: ["compressao", "ativacao.diaCorte"],
       p: ["É a compra mínima que o revendedor faz no mês para continuar recebendo bônus da rede. Quem não compra fica inativo naquele mês.",
           "A maior compra única decide até que nível a pessoa recebe: a compra menor libera só os primeiros níveis; a maior libera todos. Dois pedidos pequenos não se somam."],
-      ex: "No Plano SVD: compra de 50 PB libera os 5 primeiros níveis; de 65 PB, os 10. Quem fez dois pedidos de 30 PB não libera nível nenhum." },
+      ex: "No Plano SVD: compra de 50 pontos libera os 5 primeiros níveis; de 65 pontos, os 10. Quem fez dois pedidos de 30 pontos não libera nível nenhum." },
     "bloco.inicio": { g: REGRA, t: "Bônus de início (indicação)", fig: "subida", ver: ["bonus.inicio.niveis", "bloco.adesao"],
       p: ["Pago uma vez, quando alguém novo entra na rede, sobre os pontos do kit. O 1º nível é quem indicou; os outros níveis são quem está acima dele.",
           "Com um nível só, vira o bônus de indicação direta. Muitos níveis com porcentagem alta deixam cada entrada cara para a empresa."],
-      ex: "Kit de 100 PB (R$ 300) no Plano SVD: quem indicou recebe 50% (R$ 50) e do 2º ao 10º nível cada um recebe de 3% a 5%. No total, até R$ 85." },
+      ex: "Kit de 100 pontos (R$ 300) no Plano SVD: quem indicou recebe 50% (R$ 50) e do 2º ao 10º nível cada um recebe de 3% a 5%. No total, até R$ 85." },
     "bloco.rede": { g: REGRA, t: "Unilevel (bônus sobre a rede)", fig: "arvore", ver: ["bonus.rede.niveis", "bloco.ativacao", "compressao"],
       p: ["Pago todo mês sobre as compras de ativação, recompra e renovação da rede, nível a nível, sem limite de quantas pessoas cada um indica.",
           "É o bônus da renda recorrente. Cada nível tem a sua porcentagem, e quem recebe precisa ter o nível liberado pela ativação do mês."],
-      ex: "Pedido de 100 PB no Plano SVD: o 1º nível acima recebe 10% (R$ 10), o 2º 8% (R$ 8)… até o 10º com 2%. Com todos ativos, o pedido paga até R$ 50." },
+      ex: "Pedido de 100 pontos no Plano SVD: o 1º nível acima recebe 10% (R$ 10), o 2º 8% (R$ 8)… até o 10º com 2%. Com todos ativos, o pedido paga até R$ 50." },
     "bloco.titulos": { g: REGRA, t: "Títulos (graduações)", fig: "escada", ver: ["titulos.meta", "vml", "bloco.carreira"],
       p: ["A escada de carreira: Bronze, Prata, Ouro… Cada título tem uma meta de volume no mês, que soma a compra da própria pessoa e a da rede dela.",
           "O título decide quem recebe carreira, liderança e conquistas. Metas baixas espalham títulos e aumentam o bônus pago; metas altas deixam os títulos raros."],
-      ex: "No Plano SVD, Bronze pede 2.500 PB no mês e Diamante, 40.000 PB. Cada linha conta no máximo o VML do título (no Bronze, 1.250 PB)." },
+      ex: "No Plano SVD, Bronze pede 2.500 pontos no mês e Diamante, 40.000 pontos. Cada linha conta no máximo o VML do título (no Bronze, 1.250 pontos)." },
     "bloco.carreira": { g: REGRA, t: "Bônus de carreira (diferencial)", fig: "diferencial", ver: ["titulos.taxa", "bloco.titulos"],
       p: ["Quem tem título maior ganha a diferença de taxa sobre o volume de quem está abaixo dele com título menor. Assim ninguém recebe duas vezes a mesma fatia.",
           "A taxa de cada título fica na tabela do bloco Títulos. Quanto maior a distância entre as taxas, mais vale subir de título."],
-      ex: "Num volume de 1.000 PB abaixo de uma Ouro (7%) que está abaixo de uma Diamante (12%): a Ouro recebe 7% (R$ 70) e a Diamante, a diferença de 5% (R$ 50)." },
+      ex: "Num volume de 1.000 pontos abaixo de uma Ouro (7%) que está abaixo de uma Diamante (12%): a Ouro recebe 7% (R$ 70) e a Diamante, a diferença de 5% (R$ 50)." },
     "bloco.lideranca": { g: REGRA, t: "Bônus de liderança (gerações)", fig: "geracoes", ver: ["bonus.lideranca.geracoes", "bonus.lideranca.tituloLider"],
       p: ["Paga ao líder uma porcentagem do volume dos outros líderes que se formaram abaixo dele, contando de líder em líder (gerações), e não de pessoa em pessoa.",
           "Incentiva a formar novos líderes em vez de segurar a rede. Geração não é nível: entre um líder e outro pode haver muita gente."],
-      ex: "No Plano SVD, líder é quem chegou a Ouro: recebe 3% do volume da 1ª geração, 1% da 2ª e 0,5% da 3ª e da 4ª. Com 10.000 PB na 1ª geração, são R$ 300." },
+      ex: "No Plano SVD, líder é quem chegou a Ouro: recebe 3% do volume da 1ª geração, 1% da 2ª e 0,5% da 3ª e da 4ª. Com 10.000 pontos na 1ª geração, são R$ 300." },
     "bloco.conquistas": { g: REGRA, t: "Fundo de conquistas", fig: "conquistas", ver: ["bonus.conquistas.fundo", "bonus.conquistas.tituloMinimo"],
       p: ["Uma fatia de todo o volume do mês vai para um fundo, dividido entre quem chegou aos títulos de cima.",
           "Se ninguém se qualificar no mês, o fundo fica retido com a empresa. É um prêmio de reconhecimento que cresce junto com a empresa."],
-      ex: "Fundo de 5% com 100.000 PB bonificáveis no mês: R$ 5.000 para dividir entre quem é Ouro ou acima." },
+      ex: "Fundo de 5% com 100.000 pontos bonificáveis no mês: R$ 5.000 para dividir entre quem é Ouro ou acima." },
     "bloco.pool": { g: REGRA, t: "Pool", fig: "pool", ver: ["bonus.pool.fundo"],
       p: ["Um fundo único que substitui carreira, liderança e conquistas: ligado, os três saem da conta e entra só o pool.",
           "O simulador mostra o tamanho do fundo, mas não a regra de divisão entre as pessoas; por isso não mostra renda individual."],
-      ex: "Pool de 10% com 100.000 PB bonificáveis no mês: R$ 10.000 para dividir." },
+      ex: "Pool de 10% com 100.000 pontos bonificáveis no mês: R$ 10.000 para dividir." },
     "bloco.link": { g: REGRA, t: "Comissão do link (loja do revendedor)", fig: "link", ver: ["bonus.link.taxa", "digital.base", "operacao.consumidores"],
       p: ["O cliente final compra pela loja online do revendedor, e o revendedor recebe uma comissão em reais sobre a venda.",
           "Não entra na base de pontos da rede, então não é contado duas vezes. É o que faz o revendedor ganhar vendendo, e não só trazendo gente."],
@@ -460,39 +460,39 @@
     // -------- campos dos blocos
     "adesao.opcoes.preco": { g: REGRA, t: "Preço do kit", fig: "kit", ver: ["adesao.opcoes.pb", "bloco.inicio"],
       p: ["Quanto o revendedor paga pelo kit para entrar. É o que entra no caixa da empresa.",
-          "Enquanto você não mexer, o preço acompanha os pontos (PB × preço de 1 PB). Digitou um valor, o kit passa a ter preço próprio: aí preço e PB são independentes."],
-      ex: "Kit de R$ 297 que paga 100 PB: entram R$ 297 no caixa, e o bônus de início é calculado sobre os 100 PB." },
+          "Enquanto você não mexer, o preço acompanha os pontos (PB × preço de 1 ponto). Digitou um valor, o kit passa a ter preço próprio: aí preço e PB são independentes."],
+      ex: "Kit de R$ 297 que paga 100 pontos: entram R$ 297 no caixa, e o bônus de início é calculado sobre os 100 pontos." },
     "adesao.promo.preco": { g: REGRA, t: "Preço do kit na campanha", fig: "kit", ver: ["adesao.promo.pb"],
-      p: ["Quanto custa a entrada durante a campanha. Entra no caixa; os PB da campanha são a base do bônus de início."],
-      ex: "Campanha de R$ 149 com 50 PB." },
+      p: ["Quanto custa a entrada durante a campanha. Entra no caixa; os pontos da campanha são a base do bônus de início."],
+      ex: "Campanha de R$ 149 com 50 pontos." },
     "adesao.opcoes.pb": { g: REGRA, t: "PB que o kit paga", fig: "kit", ver: ["adesao.opcoes.preco", "pb", "bloco.inicio"],
       p: ["Quantos pontos (PB) o kit gera. É sobre eles que o bônus de início é calculado: o que sai em bônus. O preço do kit (o que entra no caixa) é o campo ao lado."],
-      ex: "Kit de 100 PB com bônus de início de 50% no 1º nível: quem indicou recebe 50 PB = R$ 50 (com 1 PB = R$ 1 nos bônus)." },
+      ex: "Kit de 100 pontos com bônus de início de 50% no 1º nível: quem indicou recebe 50 pontos = R$ 50 (com 1 ponto = R$ 1 nos bônus)." },
     "adesao.opcoes.peso": { g: REGRA, t: "Quem escolhe este kit", fig: "kit",
       p: ["A parte das pessoas que entram que escolhe este kit. Se as porcentagens não somarem 100%, o simulador ajusta a proporção."],
-      ex: "Kit de 80 PB com 50% e kit de 100 PB com 50%: em 10 entradas, 5 de cada, média de 90 PB por entrada." },
+      ex: "Kit de 80 pontos com 50% e kit de 100 pontos com 50%: em 10 entradas, 5 de cada, média de 90 pontos por entrada." },
     "adesao.promo.ligada": { g: REGRA, t: "Campanha de entrada promocional", fig: "meses", ver: ["adesao.promo.pb"],
       p: ["Durante alguns meses, todo mundo entra com um kit menor e mais barato. Serve para acelerar a entrada no lançamento.",
           "Tem início e fim: depois volta ao kit normal. Nesses meses, o bônus de início é calculado sobre o kit da campanha."],
-      ex: "Campanha de 50 PB do mês 1 ao 3: a entrada custa R$ 150 e o bônus de início máximo cai para R$ 42,50 por entrada (50 PB × 85%)." },
+      ex: "Campanha de 50 pontos do mês 1 ao 3: a entrada custa R$ 150 e o bônus de início máximo cai para R$ 42,50 por entrada (50 pontos × 85%)." },
     "adesao.promo.pb": { g: REGRA, t: "PB da campanha", fig: "kit", ver: ["adesao.promo.ligada"],
       p: ["O volume do kit durante a campanha promocional."],
-      ex: "50 PB × R$ 3 = entrada de R$ 150 nos meses da campanha." },
+      ex: "50 pontos × R$ 3 = entrada de R$ 150 nos meses da campanha." },
     "adesao.promo.inicio": { g: REGRA, t: "Campanha: do mês", fig: "meses", ver: ["adesao.promo.ligada"],
       p: ["O mês da projeção em que a campanha começa (de 1 a 12)."],
       ex: "Do mês 1 até o mês 3: a campanha vale nos três primeiros meses da operação." },
     "adesao.promo.fim": { g: REGRA, t: "Campanha: até o mês", fig: "meses", ver: ["adesao.promo.ligada"],
       p: ["O último mês da campanha. No mês seguinte, a entrada volta ao kit normal."],
-      ex: "Até o mês 3: a partir do mês 4, quem entra compra o kit de 80 ou 100 PB." },
+      ex: "Até o mês 3: a partir do mês 4, quem entra compra o kit de 80 ou 100 pontos." },
     "ativacao.pbCinco": { g: REGRA, t: "Compra menor (ativação parcial)", fig: "ativacao", ver: ["ativacao.niveisCinco", "ativacao.pbDez"],
       p: ["A compra única mínima para ficar ativo no mês. Ela libera só os primeiros níveis do unilevel."],
-      ex: "50 PB (R$ 150): a pessoa recebe dos 5 primeiros níveis da rede, mas não do 6º ao 10º." },
+      ex: "50 pontos (R$ 150): a pessoa recebe dos 5 primeiros níveis da rede, mas não do 6º ao 10º." },
     "ativacao.niveisCinco": { g: REGRA, t: "Níveis que a compra menor libera", fig: "ativacao", ver: ["ativacao.pbCinco", "compressao"],
       p: ["Até que nível recebe quem fez só a compra menor no mês."],
-      ex: "Com 5, quem comprou 50 PB recebe do 1º ao 5º nível. Do 6º para baixo, a fatia dele sobe para o próximo ativo (com compressão) ou fica com a empresa." },
+      ex: "Com 5, quem comprou 50 pontos recebe do 1º ao 5º nível. Do 6º para baixo, a fatia dele sobe para o próximo ativo (com compressão) ou fica com a empresa." },
     "ativacao.pbDez": { g: REGRA, t: "Compra que libera todos os níveis", fig: "separados", ver: ["ativacao.pbCinco"],
       p: ["A compra única que libera a tabela inteira. Pedidos separados não se somam: vale a maior compra do mês."],
-      ex: "65 PB (R$ 195) libera os 10 níveis do Plano SVD. Dois pedidos de 30 e 35 PB não liberam." },
+      ex: "65 pontos (R$ 195) libera os 10 níveis do Plano SVD. Dois pedidos de 30 e 35 pontos não liberam." },
     "ativacao.diaCorte": { g: REGRA, t: "Dia de corte", fig: "corte",
       p: ["Até que dia do mês a compra conta para aquele mês. Depois do corte, ela vale para o mês seguinte.",
           "É regra de operação do sistema: não muda a conta da projeção, que é feita mês a mês."],
@@ -506,30 +506,30 @@
       ex: "Ligado: um revendedor que não comprou no mês não ganha o bônus de quem entrou na rede dele. Desligado: ganha igual, e a empresa paga mais." },
     "bonus.rede.exigeAtivacao": { g: REGRA, t: "Só recebe quem está ativo", fig: "ativacao", ver: ["bloco.ativacao", "compressao"],
       p: ["Ligado, só recebe o unilevel quem fez a ativação do mês, e só até o nível que a compra liberou. Desligado, recebe todo mundo acima, mesmo sem comprar."],
-      ex: "Ligado: quem comprou 50 PB recebe só dos 5 primeiros níveis; quem não comprou, nada. Desligado: todos recebem a tabela inteira." },
+      ex: "Ligado: quem comprou 50 pontos recebe só dos 5 primeiros níveis; quem não comprou, nada. Desligado: todos recebem a tabela inteira." },
     "bonus.inicio.niveis": { g: REGRA, t: "Níveis do bônus de início", fig: "subida", ver: ["bloco.inicio"],
       p: ["A porcentagem de cada nível acima de quem entrou. O 1º nível é quem indicou.",
           "A soma de todos os níveis é o máximo que uma entrada pode pagar em bônus."],
-      ex: "50 · 5 · 5 · 5 · 5 · 3 · 3 · 3 · 3 · 3 = 85%. Num kit de 100 PB, até R$ 85 em bônus." },
+      ex: "50 · 5 · 5 · 5 · 5 · 3 · 3 · 3 · 3 · 3 = 85%. Num kit de 100 pontos, até R$ 85 em bônus." },
     "bonus.rede.niveis": { g: REGRA, t: "Níveis do unilevel", fig: "arvore", ver: ["bloco.rede"],
       p: ["A porcentagem de cada nível sobre as compras do mês da rede. O 1º nível é quem indicou quem comprou.",
           "A soma dos níveis é o máximo que um pedido paga de unilevel."],
-      ex: "10 · 8 · 7 · 6 · 5 · 4 · 3 · 3 · 2 · 2 = 50%. Num pedido de 100 PB, até R$ 50 em bônus." },
+      ex: "10 · 8 · 7 · 6 · 5 · 4 · 3 · 3 · 2 · 2 = 50%. Num pedido de 100 pontos, até R$ 50 em bônus." },
     "bonus.lideranca.geracoes": { g: REGRA, t: "Gerações da liderança", fig: "geracoes", ver: ["bloco.lideranca", "bonus.lideranca.tituloLider"],
       p: ["A porcentagem de cada geração de líderes abaixo. 1ª geração: o primeiro líder em cada linha; 2ª: o próximo líder abaixo dele; e assim por diante."],
-      ex: "3 · 1 · 0,5 · 0,5: o líder ganha 3% do volume da 1ª geração e 1% da 2ª. Com 10.000 PB na 1ª geração, R$ 300." },
+      ex: "3 · 1 · 0,5 · 0,5: o líder ganha 3% do volume da 1ª geração e 1% da 2ª. Com 10.000 pontos na 1ª geração, R$ 300." },
     "bonus.lideranca.tituloLider": { g: REGRA, t: "Líder a partir do título", fig: "escada", ver: ["bloco.lideranca"],
       p: ["A partir de que título a pessoa conta como líder: passa a receber a liderança e a contar como geração para quem está acima."],
-      ex: "No Plano SVD, Ouro (10.000 PB no mês). Baixar para Prata faz mais gente receber e aumenta o bônus pago." },
+      ex: "No Plano SVD, Ouro (10.000 pontos no mês). Baixar para Prata faz mais gente receber e aumenta o bônus pago." },
     "bonus.conquistas.fundo": { g: REGRA, t: "Tamanho do fundo de conquistas", fig: "conquistas", ver: ["bloco.conquistas", "pbBonifSobreQual.recompra"],
       p: ["Quanto de todo o volume bonificável do mês vai para o fundo."],
-      ex: "5% de 100.000 PB = 5.000 PB = R$ 5.000 para dividir." },
+      ex: "5% de 100.000 pontos = 5.000 pontos = R$ 5.000 para dividir." },
     "bonus.conquistas.tituloMinimo": { g: REGRA, t: "Faixa inicial do fundo", fig: "conquistas", ver: ["bloco.conquistas"],
       p: ["O menor título que participa da divisão do fundo de conquistas."],
       ex: "Ouro: quem é Ouro, Esmeralda, Diamante… divide o fundo. Se ninguém chegou a Ouro no mês, o fundo fica retido." },
     "bonus.pool.fundo": { g: REGRA, t: "Tamanho do pool", fig: "pool", ver: ["bloco.pool"],
       p: ["Quanto do volume bonificável do mês vai para o pool, no lugar de carreira, liderança e conquistas."],
-      ex: "10% de 100.000 PB = R$ 10.000 por mês." },
+      ex: "10% de 100.000 pontos = R$ 10.000 por mês." },
     "bonus.link.taxa": { g: REGRA, t: "Comissão do revendedor no link", fig: "link", ver: ["digital.base", "digital.cupomTeto"],
       p: ["Quanto o revendedor ganha em cada venda feita pela loja dele."],
       ex: "25% numa venda de R$ 180 = R$ 45." },
@@ -548,12 +548,12 @@
     "bonus.prime.adesao": { g: REGRA, t: "Revendedores que assinam", fig: "assinatura",
       p: ["A parte dos revendedores ativos que paga a assinatura."],
       ex: "10% de 500 ativos = 50 assinantes × R$ 99 = R$ 4.950 por mês." },
-    "bonus.prime.pbQual": { g: REGRA, t: "PB qualificáveis da assinatura", fig: "bonif", ver: ["pb"],
+    "bonus.prime.pbQual": { g: REGRA, t: "pontos que contam pra meta da assinatura", fig: "bonif", ver: ["pb"],
       p: ["Quantos pontos cada assinatura soma para metas e títulos."],
-      ex: "30 PB por assinatura ajudam o assinante e a rede dele a bater a meta do título." },
-    "bonus.prime.pbBonif": { g: REGRA, t: "PB bonificáveis da assinatura", fig: "bonif", ver: ["pb"],
+      ex: "30 pontos por assinatura ajudam o assinante e a rede dele a bater a meta do título." },
+    "bonus.prime.pbBonif": { g: REGRA, t: "pontos que pagam bônus da assinatura", fig: "bonif", ver: ["pb"],
       p: ["Quantos pontos de cada assinatura pagam bônus na rede (unilevel, carreira, liderança e fundos)."],
-      ex: "20 PB: no 1º nível do unilevel do Plano SVD (10%), R$ 2 por assinatura." },
+      ex: "20 pontos: no 1º nível do unilevel do Plano SVD (10%), R$ 2 por assinatura." },
     "bonus.prime.margem": { g: REGRA, t: "Margem bruta da assinatura", fig: "assinatura",
       p: ["O que sobra do preço depois do custo dos benefícios (frete, brindes…)."],
       ex: "Margem de 70% em R$ 99: os benefícios custam R$ 29,70 por assinante." },
@@ -564,16 +564,16 @@
     // -------- tabela de titulos
     "titulos": { g: REGRA, t: "Tabela de títulos", fig: "escada", ver: ["titulos.meta", "vml", "titulos.taxa"],
       p: ["Cada linha é um título, do menor para o maior: nome, meta do mês, VML, linhas mínimas e taxa de carreira."],
-      ex: "Bronze com meta de 2.500 PB, VML de 1.250 e carreira de 4%; Diamante com meta de 40.000 PB e carreira de 12%." },
+      ex: "Bronze com meta de 2.500 pontos, VML de 1.250 e carreira de 4%; Diamante com meta de 40.000 pontos e carreira de 12%." },
     "titulos.nome": { g: REGRA, t: "Nome do título", fig: "escada",
       p: ["Como o título aparece para a rede. Só muda o nome, não a conta."],
       ex: "Bronze, Prata, Ouro… ou os nomes da sua marca." },
     "titulos.meta": { g: REGRA, t: "Meta do título (PB)", fig: "vml", ver: ["vml", "titulos.linhas"],
       p: ["O volume do mês que a pessoa precisa somar para ter o título: a compra dela mais a da rede, com cada linha contando no máximo o VML."],
-      ex: "Ouro pede 10.000 PB com VML de 4.000: três linhas de 4.000, 3.000 e 3.000 PB batem a meta; uma linha só de 10.000 PB, não." },
+      ex: "Ouro pede 10.000 pontos com VML de 4.000: três linhas de 4.000, 3.000 e 3.000 pontos batem a meta; uma linha só de 10.000 pontos, não." },
     "vml": { g: CONC, t: "VML (volume máximo por linha)", fig: "vml", ver: ["titulos.meta"],
       p: ["O máximo que uma única linha conta para a meta do título. Obriga a pessoa a ter volume em várias linhas, e não depender de uma só."],
-      ex: "Ouro com VML de 4.000: uma linha com 9.000 PB conta só 4.000 para a meta." },
+      ex: "Ouro com VML de 4.000: uma linha com 9.000 pontos conta só 4.000 para a meta." },
     "titulos.linhas": { g: REGRA, t: "Linhas mínimas", fig: "linhas", ver: ["vml"],
       p: ["Quantos indicados diretos diferentes precisam ter volume no mês para a pessoa ter o título. Zero = sem exigência."],
       ex: "Com 3, a pessoa precisa de volume em pelo menos 3 linhas diferentes." },
@@ -613,27 +613,27 @@
       ex: "70%: de 40 iniciais, uns 28 renovam ao longo do ano." },
     "operacao.pbRenovacao": { g: REDE, t: "PB da renovação", fig: "ciclo", ver: ["operacao.renovacao"],
       p: ["O volume da compra de renovação anual. Se for maior que a compra que libera todos os níveis, quem renova fica com a tabela toda liberada naquele mês."],
-      ex: "80 PB = R$ 240 por renovação." },
+      ex: "80 pontos = R$ 240 por renovação." },
 
     // -------- o que os revendedores compram
     "operacao.ativacaoDez": { g: REDE, t: "Revendedores com a compra maior", fig: "ativacao", ver: ["ativacao.pbDez", "operacao.pbMedioDez"],
       p: ["A parte dos revendedores que, no mês, faz uma compra única grande o bastante para liberar todos os níveis."],
-      ex: "45%: de 100 ativos, 45 compram 65 PB ou mais de uma vez." },
+      ex: "45%: de 100 ativos, 45 compram 65 pontos ou mais de uma vez." },
     "operacao.ativacaoCinco": { g: REDE, t: "Revendedores com a compra menor", fig: "ativacao", ver: ["ativacao.pbCinco", "operacao.pbMedioCinco"],
       p: ["A parte que compra o suficiente para ficar ativa, mas só libera os primeiros níveis."],
-      ex: "20%: de 100, 20 compram entre 50 e 64 PB. Com 45% na compra maior, os outros 35 não compram no mês e ficam inativos." },
+      ex: "20%: de 100, 20 compram entre 50 e 64 pontos. Com 45% na compra maior, os outros 35 não compram no mês e ficam inativos." },
     "operacao.pbMedioDez": { g: REDE, t: "PB médio da compra maior", fig: "ativacao",
       p: ["Quanto, em média, compra quem faz a compra maior do mês."],
-      ex: "70 PB = R$ 210 por pedido." },
+      ex: "70 pontos = R$ 210 por pedido." },
     "operacao.pbMedioCinco": { g: REDE, t: "PB médio da compra menor", fig: "ativacao",
       p: ["Quanto, em média, compra quem faz só a compra menor."],
-      ex: "55 PB = R$ 165 por pedido." },
+      ex: "55 pontos = R$ 165 por pedido." },
     "operacao.recompraExtra": { g: REDE, t: "Revendedores com pedido extra", fig: "separados", ver: ["operacao.pbRecompraExtra"],
       p: ["A parte que faz mais um pedido separado no mês. Soma volume e bônus, mas não libera nível: vale a maior compra única."],
-      ex: "25% com um pedido extra de 40 PB: numa rede de 100, são 25 pedidos a mais, ou 1.000 PB." },
+      ex: "25% com um pedido extra de 40 pontos: numa rede de 100, são 25 pedidos a mais, ou 1.000 pontos." },
     "operacao.pbRecompraExtra": { g: REDE, t: "PB do pedido extra", fig: "separados",
       p: ["O volume médio do pedido extra."],
-      ex: "40 PB = R$ 120 por pedido extra." },
+      ex: "40 pontos = R$ 120 por pedido extra." },
 
     // -------- clientes e vendas pelo link
     "operacao.consumidores": { g: REDE, t: "Clientes por revendedor", fig: "clientes", ver: ["operacao.pedidosConsumidor", "bloco.link"],
@@ -656,12 +656,12 @@
       ex: "Cupom de 10% num pedido de R$ 180: o cliente paga R$ 162." },
 
     // -------- produto e preco
-    "economia.reaisPorPB": { g: REGRA, t: "Preço de 1 PB no pedido", fig: "pb", ver: ["pb", "economia.valorPB"],
+    "economia.reaisPorPB": { g: REGRA, t: "Preço de 1 ponto no pedido", fig: "pb", ver: ["pb", "economia.valorPB"],
       p: ["Quanto a empresa recebe, em reais, por cada ponto (PB) que o revendedor compra. É o que transforma pontos em faturamento."],
-      ex: "R$ 3 por PB: um pedido de 100 PB rende R$ 300 de faturamento." },
+      ex: "R$ 3 por ponto: um pedido de 100 pontos rende R$ 300 de faturamento." },
     "economia.valorPB": { g: REGRA, t: "Valor do PB", fig: "pb", ver: ["pb", "economia.reaisPorPB"],
       p: ["Quanto vale, em reais, cada ponto de bônus. As porcentagens dos bônus são sobre pontos; este número transforma em dinheiro."],
-      ex: "R$ 1 por PB: 10% de um pedido de 100 PB = 10 PB = R$ 10. Como o pedido custou R$ 300, isso é 3,3% do valor pago." },
+      ex: "R$ 1 por ponto: 10% de um pedido de 100 pontos = 10 pontos = R$ 10. Como o pedido custou R$ 300, isso é 3,3% do valor pago." },
     "descontos.adesao": { g: REDE, t: "Desconto na adesão e renovação", fig: "desconto", ver: ["cmv"],
       p: ["Quanto o revendedor paga a menos que o cliente final no kit e na renovação. Entra na conta do custo do produto, que é medido sobre o preço ao cliente."],
       ex: "Desconto de 40% com custo do produto de 20% do preço ao cliente: o produto custa um terço do que o revendedor pagou (20 ÷ 60)." },
@@ -677,10 +677,10 @@
       ex: "Produto vendido a R$ 100 ao cliente, com custo de 20%: custa R$ 20." },
     "pbBonifSobreQual.adesao": { g: REGRA, t: "Pontos do kit que pagam bônus", fig: "bonif", ver: ["pb"],
       p: ["Quanto dos pontos do kit paga bônus. Os pontos qualificáveis contam para meta e título; os bonificáveis pagam bônus."],
-      ex: "100%: o kit de 100 PB paga bônus sobre os 100. Com 80%, sobre 80 PB." },
+      ex: "100%: o kit de 100 pontos paga bônus sobre os 100. Com 80%, sobre 80 pontos." },
     "pbBonifSobreQual.recompra": { g: REGRA, t: "Pontos das compras do mês que pagam bônus", fig: "bonif", ver: ["pb"],
       p: ["Quanto dos pontos das compras do mês (ativação, pedido extra e renovação) paga bônus."],
-      ex: "80%: um pedido de 100 PB conta 100 para o título, mas paga bônus sobre 80." },
+      ex: "80%: um pedido de 100 pontos conta 100 para o título, mas paga bônus sobre 80." },
 
     // -------- custos
     "operacao.impostos": { g: REDE, t: "Impostos", fig: "custos",
@@ -728,9 +728,9 @@
     "kpi.caixa": { g: RES, t: "Caixa no fim do ano", fig: "caixa", ver: ["operacao.investimento"],
       p: ["Começa negativo no investimento inicial e soma o resultado de cada mês. Positivo: o dinheiro investido já voltou."] },
     "teto-pedido": { g: RES, t: "O que um pedido distribui, no máximo", fig: "teto",
-      p: ["Se todo mundo acima estiver ativo e com título, quanto um pedido de 100 PB paga em bônus, somando todas as tabelas.",
+      p: ["Se todo mundo acima estiver ativo e com título, quanto um pedido de 100 pontos paga em bônus, somando todas as tabelas.",
           "Na prática sai menos: só recebe quem está ativo e qualificado. É o número para comparar com a margem do produto."],
-      ex: "Recompra de 100 PB (R$ 300) no Plano SVD: até R$ 75 em bônus, ou 25% do valor pago." },
+      ex: "Recompra de 100 pontos (R$ 300) no Plano SVD: até R$ 75 em bônus, ou 25% do valor pago." },
     "modelos": { g: REGRA, t: "Modelos de plano", fig: "modelos",
       p: ["Pontos de partida prontos. O Plano SVD vem completo; o Unilevel simples é mais enxuto; Do zero começa com tudo desligado.",
           "Trocar de modelo muda só as regras do plano. A rede e os custos continuam como estão."] },
@@ -745,8 +745,8 @@
       p: ["Começa negativo no investimento inicial e soma o resultado de cada mês. Positivo: o dinheiro investido já voltou."] },
     "pb": { g: CONC, t: "PB (pontos)", fig: "pb", ver: ["economia.reaisPorPB", "economia.valorPB"],
       p: ["O plano conta tudo em pontos (PB), não em reais. Cada produto vale um número de pontos; metas, títulos e bônus são calculados sobre eles.",
-          "Assim a empresa pode mudar o preço sem mudar o plano. Dois números convertem pontos em reais: o faturamento por PB e o valor pago por PB no bônus."],
-      ex: "Pedido de 100 PB: a empresa recebe R$ 300 (R$ 3 por PB). Um bônus de 10% vale 10 PB = R$ 10 (R$ 1 por PB)." }
+          "Assim a empresa pode mudar o preço sem mudar o plano. Dois números convertem pontos em reais: o faturamento por ponto e o valor pago por ponto no bônus."],
+      ex: "Pedido de 100 pontos: a empresa recebe R$ 300 (R$ 3 por ponto). Um bônus de 10% vale 10 pontos = R$ 10 (R$ 1 por ponto)." }
   };
   // a caixa de compressao e o VML aparecem com o caminho do campo
   E["ativacao.compressao"] = E.compressao;

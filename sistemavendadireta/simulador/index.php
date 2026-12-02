@@ -335,12 +335,12 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
 
       <div class="sim-card" id="calc-carreira" style="margin-top:14px">
         <h3>Veja o caminho até a sua próxima conquista</h3>
-        <p>Informe o seu volume e o de cada linha no mês. O título usa a meta de PB qualificados, e cada linha conta no máximo o VML do título.</p>
+        <p>Informe o seu volume e o de cada linha no mês. O título usa a meta de pontos do mês, e cada linha conta no máximo o VML do título.</p>
         <div class="sim-grid sim-g2" style="margin-top:12px">
           <div>
             <div class="sim-grid sim-g2">
-              <label class="sim-campo"><span>Seu volume pessoal<small>PB no mês</small></span><input id="c-pessoal" class="sim-in" type="number" min="0" step="any" value="100" /></label>
-              <label class="sim-campo"><span>Sua maior compra única<small>PB</small></span><input id="c-compra" class="sim-in" type="number" min="0" step="any" value="65" /></label>
+              <label class="sim-campo"><span>Seu volume pessoal<small>pontos no mês</small></span><input id="c-pessoal" class="sim-in" type="number" min="0" step="any" value="100" /></label>
+              <label class="sim-campo"><span>Sua maior compra única<small>pontos</small></span><input id="c-compra" class="sim-in" type="number" min="0" step="any" value="65" /></label>
             </div>
             <div id="c-linhas" class="sim-grid sim-g2" style="margin-top:10px"></div>
             <div class="nao-imprime" style="display:flex;gap:8px;margin-top:10px">
@@ -383,7 +383,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       </div>
       <div class="sim-card" style="margin-top:14px">
         <h3>Mês a mês, no cenário escolhido</h3>
-        <p>Cada bônus aparece na base certa (PB ou reais) e só uma vez: fundos e comissões não se somam em dobro.</p>
+        <p>Cada bônus aparece na base certa (pontos ou reais) e só uma vez: fundos e comissões não se somam em dobro.</p>
         <div class="sim-tabela-wrap" style="margin-top:10px" id="t-dre"></div>
       </div>
       <div class="sim-passo-nav nao-imprime"><button type="button" class="sim-btn" data-ir="operacao"><span aria-hidden="true">&larr;</span> Rede e custos</button><button type="button" class="sim-btn forte" data-salvar>Salvar em Meus planos</button></div>
