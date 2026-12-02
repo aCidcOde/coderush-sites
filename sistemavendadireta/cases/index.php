@@ -108,6 +108,41 @@ $seoLdGraph = [
 
   </script>
   <?php include __DIR__ . '/../inc/analytics.php'; ?>
+  <style>
+    /* lateral de clientes (02/12/2026): acompanha a rolagem, o case da vez colorido e
+       os outros em preto e branco; clique leva direto pro case. Classes proprias: o
+       Tailwind do site e pre-compilado. */
+    .cs-grade { display: block; }
+    .cs-lado { position: sticky; top: var(--cs-topo, 74px); z-index: 30; margin: 0 -16px; padding: 8px 16px; background: rgba(0, 63, 145, .96); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255, 255, 255, .12); }
+    .cs-lado p { display: none; }
+    .cs-lado ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cs-lado ul::-webkit-scrollbar { display: none; }
+    .cs-lado li.sep { display: none; }
+    .cs-lado a { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; text-decoration: none; color: rgba(255, 255, 255, .7); border-radius: 12px; padding: 4px; transition: background .2s, color .2s; }
+    .cs-lado .tile { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; background: #fff; overflow: hidden; transition: filter .25s, opacity .25s, box-shadow .25s; }
+    .cs-lado .tile.escuro { background: #0f172a; }
+    .cs-lado .tile img { max-width: 36px; max-height: 30px; width: auto; height: auto; object-fit: contain; }
+    .cs-lado .tile b { font: 800 .8rem/1 Montserrat, system-ui, sans-serif; color: #0f172a; }
+    .cs-lado .nome { display: none; font-size: .86rem; font-weight: 600; line-height: 1.25; }
+    .cs-lado.rolando a:not(.ativo) .tile { filter: grayscale(1); opacity: .45; }
+    .cs-lado a.ativo { color: #fff; background: rgba(255, 255, 255, .12); }
+    .cs-lado a.ativo .tile { box-shadow: 0 0 0 2px #fcd34d; }
+    .cs-lado a:hover .tile { filter: none; opacity: 1; }
+    .cs-lado a:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+    .cs-casos > section { scroll-margin-top: calc(var(--cs-topo, 74px) + 76px); }
+    @media (min-width: 1024px) {
+      .cs-grade { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+      .cs-lado { top: calc(var(--cs-topo, 100px) + 16px); margin: 24px 0 0; padding: 12px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 20px; background: rgba(255, 255, 255, .05); max-height: calc(100vh - var(--cs-topo, 100px) - 32px); overflow-y: auto; }
+      .cs-lado p { display: block; margin: 2px 6px 10px; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: rgba(255, 255, 255, .6); }
+      .cs-lado ul { display: grid; gap: 2px; overflow: visible; }
+      .cs-lado li.sep { display: block; margin: 10px 6px 4px; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: rgba(255, 255, 255, .6); }
+      .cs-lado a { padding: 5px 8px 5px 5px; }
+      .cs-lado .tile { width: 40px; height: 40px; flex-basis: 40px; }
+      .cs-lado .nome { display: block; }
+      .cs-casos > section { scroll-margin-top: calc(var(--cs-topo, 100px) + 16px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .cs-lado a, .cs-lado .tile { transition: none; } }
+  </style>
 </head>
 <body class="bg-brand text-white antialiased font-[var(--font-body)] site-optimized">
   <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-brand">
@@ -170,6 +205,35 @@ $seoLdGraph = [
       </div>
     </section>
 
+    <?php
+    // um item da lateral: logo pequeno (ou iniciais) + nome
+    $itemLado = static function (array $case): string {
+        $nome = htmlspecialchars($case['name'], ENT_QUOTES, 'UTF-8');
+        $slug = htmlspecialchars($case['slug'], ENT_QUOTES, 'UTF-8');
+        $escuro = ($case['logoBg'] ?? '') === 'escuro' ? ' escuro' : '';
+        if (!empty($case['logoFallback'])) {
+            $arq = (!empty($case['logo']) && is_file(__DIR__ . '/../' . $case['logo'])) ? $case['logo'] : $case['logoFallback'];
+            $marca = '<img src="../' . htmlspecialchars($arq, ENT_QUOTES, 'UTF-8') . '" alt="" loading="lazy" decoding="async" />';
+        } else {
+            $ini = mb_strtoupper(mb_substr(preg_replace('/[^\p{L}\p{N} ]/u', '', $case['name']), 0, 1));
+            $marca = '<b>' . htmlspecialchars($ini, ENT_QUOTES, 'UTF-8') . '</b>';
+        }
+        return '<li><a href="#' . $slug . '" data-case="' . $slug . '" title="' . $nome . '"><span class="tile' . $escuro . '">' . $marca
+            . '</span><span class="nome">' . $nome . '</span></a></li>';
+    };
+    ?>
+    <div class="cs-grade">
+      <nav class="cs-lado" aria-label="Clientes">
+        <p>Clientes</p>
+        <ul>
+          <?php foreach ($clientCases as $case) { echo $itemLado($case); } ?>
+          <?php if (!empty($devCases)): ?>
+          <li class="sep" aria-hidden="true">Em desenvolvimento</li>
+          <?php foreach ($devCases as $case) { echo $itemLado($case); } ?>
+          <?php endif; ?>
+        </ul>
+      </nav>
+      <div class="cs-casos">
     <?php foreach ($clientCases as $case): ?>
 <?php include __DIR__ . '/../inc/case-card.php'; ?>
     <?php endforeach; ?>
@@ -189,6 +253,8 @@ $seoLdGraph = [
 <?php include __DIR__ . '/../inc/case-card.php'; ?>
       <?php endforeach; ?>
     <?php endif; ?>
+      </div>
+    </div>
 
     <section class="py-10">
       <div class="rounded-[30px] border border-white/30 bg-white/[0.08] p-6 text-center sm:p-8">
@@ -250,6 +316,49 @@ $seoLdGraph = [
     <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-base leading-none">W</span>
     <span class="sm:hidden">WhatsApp</span>
   </a>
+  <script>
+    (function () {
+      var lado = document.querySelector(".cs-lado");
+      if (!lado || !("IntersectionObserver" in window)) return;
+      var header = document.querySelector("header.sticky");
+      function topo() { document.documentElement.style.setProperty("--cs-topo", (header ? header.offsetHeight : 74) + "px"); }
+      topo(); window.addEventListener("resize", topo);
+      var links = {}, ativo = null, lista = lado.querySelector("ul");
+      lado.querySelectorAll("a[data-case]").forEach(function (a) { links[a.getAttribute("data-case")] = a; });
+      function marcar(slug) {
+        if (slug === ativo) return;
+        ativo = slug;
+        lado.classList.toggle("rolando", !!slug);
+        Object.keys(links).forEach(function (k) {
+          links[k].classList.toggle("ativo", k === slug);
+          if (k === slug) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+        });
+        var a = slug && links[slug];
+        if (!a) return;
+        // mantem o da vez visivel dentro da lateral (sem rolar a pagina)
+        if (getComputedStyle(lista).display === "flex") lista.scrollLeft = a.offsetLeft - lista.clientWidth / 2 + a.offsetWidth / 2;
+        else if (a.offsetTop < lado.scrollTop || a.offsetTop + a.offsetHeight > lado.scrollTop + lado.clientHeight) lado.scrollTop = a.offsetTop - lado.clientHeight / 2;
+      }
+      var vis = {};
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { vis[e.target.id] = e.isIntersecting; });
+        var da = Object.keys(links).filter(function (k) { return vis[k]; })[0] || null;
+        marcar(da);
+      }, { rootMargin: "-35% 0px -60% 0px" });
+      Object.keys(links).forEach(function (k) { var sec = document.getElementById(k); if (sec) io.observe(sec); });
+      lado.addEventListener("click", function (ev) {
+        var a = ev.target.closest && ev.target.closest("a[data-case]");
+        if (!a) return;
+        var sec = document.getElementById(a.getAttribute("data-case"));
+        if (!sec) return;
+        ev.preventDefault();
+        var suave = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        sec.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+        history.replaceState(null, "", "#" + a.getAttribute("data-case"));
+        if (typeof window.gtag === "function") window.gtag("event", "cases_lateral", { case: a.getAttribute("data-case") });
+      });
+    })();
+  </script>
   <?php $zapOrigem = 'cases'; include __DIR__ . '/../inc/zap-tracking.php'; ?>
 </body>
 </html>
