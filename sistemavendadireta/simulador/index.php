@@ -176,7 +176,13 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
              explicacao breve.. pode ser botao maior" e "pode deixar o card em
              12/12 embaixo do topo" — largura toda, fora da grade do topo */ ?>
     <div class="sim-cenarios nao-imprime">
-      <p class="sim-cenarios-tit">Cenário da projeção<span data-ajuda-slot="cenarios" data-rot="Cenários"></span></p>
+      <div class="sim-cenarios-cab">
+        <p class="sim-cenarios-tit">Cenário da projeção<span data-ajuda-slot="cenarios" data-rot="Cenários"></span></p>
+        <button type="button" class="sim-cen-config" data-cen-config aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          Ajustar cenários
+        </button>
+      </div>
       <div class="sim-cenarios-op" role="group" aria-label="Cenário da projeção">
         <button type="button" data-cenario="conservador" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>
@@ -262,11 +268,6 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       <div class="sim-montar">
         <div>
           <div id="p-grupos" class="sim-grid sim-g2"></div>
-          <div class="sim-card" style="margin-top:14px">
-            <h3>O que muda nos cenários conservador e expansão</h3>
-            <p>Multiplicadores e pontos aplicados sobre o cenário base.</p>
-            <div class="sim-tabela-wrap" style="margin-top:10px" id="p-cenarios"></div>
-          </div>
         </div>
         <aside class="sim-resumo nao-imprime" aria-label="Prévia da rede">
           <div class="sim-card">
@@ -436,6 +437,26 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       </div>
     </section>
   </main>
+
+  <?php /* Ajustar os cenarios (02/12/2026): era um quadro no passo 2; o usuario pediu
+           "uma engrenagem la em cima no cenario... e poe uma modal la, explicando" */ ?>
+  <div id="sim-cen-dlg" class="sim sim-dlg nao-imprime" hidden role="dialog" aria-modal="true" aria-labelledby="sim-cen-t">
+    <div class="caixa larga">
+      <button type="button" class="x" data-cen-fechar aria-label="Fechar">&times;</button>
+      <p class="selo">Cenários</p>
+      <h2 id="sim-cen-t">Ajustar os cenários</h2>
+      <p class="sub">O <strong>Base</strong> usa os números que você colocou em Rede e custos. O <strong>Conservador</strong> e a <strong>Expansão</strong> partem dele, pra você ver o que acontece se a rede andar pior ou melhor que o esperado.</p>
+      <ul class="sim-cen-como">
+        <li><b>× 0,6</b> multiplica o número do Base: fica 60% dele.</li>
+        <li><b>−10</b> tira 10 pontos de uma porcentagem: 60% vira 50%.</li>
+      </ul>
+      <div id="p-cenarios"></div>
+      <div class="sim-passo-nav">
+        <button type="button" class="sim-btn" data-cen-padrao>Voltar ao padrão</button>
+        <button type="button" class="sim-btn forte" data-cen-fechar>Pronto</button>
+      </div>
+    </div>
+  </div>
 
   <div class="sim sim-rodape nao-imprime">
     <div>
