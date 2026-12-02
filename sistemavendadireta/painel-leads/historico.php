@@ -21,6 +21,17 @@ Campos:
 return [
     [
         'data' => '2026-12-02',
+        'area' => 'painel',
+        'titulo' => 'Lead mostra o que a pessoa fez no simulador: zap, compartilhar, IA e comparar',
+        'porque' => 'Usuário: "põe gatilhos pra gente saber o comportamento do cliente quando clica no zap, quando '
+            . 'compartilha com alguém, quando usa IA, quando compara".',
+        'efeito' => 'Cada gatilho grava no lead (leads.eventos, /lead-evento.php, casado pelo WhatsApp do cadastro) '
+            . 'com o link do plano da hora, e vai pro GA4 (simulador_zap, simw_compartilhar, simulador_link, '
+            . 'simw_comparar, simulador_ia). O card do lead ganha uma etiqueta por tipo e a linha do tempo das 5 '
+            . 'últimas ações, com "abrir o plano".',
+    ],
+    [
+        'data' => '2026-12-02',
         'area' => 'site',
         'titulo' => 'Simulador "IA friendly": montar o plano com ChatGPT ou Claude, e o lead mostra quem levou pra IA',
         'porque' => 'Usuário: "ve se tem como pôr um botão pra abrir o simulador junto com uma IA... faça ele IA friendly", '

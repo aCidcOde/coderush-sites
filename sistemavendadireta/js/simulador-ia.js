@@ -39,16 +39,39 @@
       '<span class="sia-cta-seta" aria-hidden="true">&rarr;</span></button>';
   }
 
-  // o lead ja deu nome e WhatsApp no cadastro do simulador (inc/zap-gate.php)
-  function registrar(destino) {
+  // ---------------------------------------------- comportamento no lead
+  // Usuario, 02/12: "poe gatilhos pra gente saber o comportamento do cliente
+  // quando clica no zap, quando compartilha, quando usa IA, quando compara".
+  // O lead ja deu nome e WhatsApp no cadastro do simulador (inc/zap-gate.php);
+  // o evento vai pro /lead-evento.php (nosso servidor) com o link do plano.
+  // A pagina diz o modo e como montar o link: SVDLEAD.modo / SVDLEAD.plano().
+  var LEAD = raiz.SVDLEAD = raiz.SVDLEAD || { modo: "", plano: null };
+  LEAD.evento = function (tipo, o) {
+    o = o || {};
     var c = null;
     try { c = JSON.parse(localStorage.getItem("svd-lead-contato") || "null"); } catch (e) {}
     if (!c || !c.whatsapp) return;
+    var plano = o.plano;
+    if (plano == null && typeof LEAD.plano === "function") { try { plano = LEAD.plano() || ""; } catch (e) { plano = ""; } }
     var fd = new FormData();
-    fd.append("evento", "ia"); fd.append("whatsapp", c.whatsapp); fd.append("destino", destino);
-    fd.append("modo", (atual && atual.modo) || ""); fd.append("plano", (atual && atual.link) || "");
+    fd.append("evento", tipo); fd.append("whatsapp", c.whatsapp);
+    fd.append("destino", o.destino || ""); fd.append("modo", o.modo || LEAD.modo || "");
+    fd.append("plano", plano || ""); if (o.qtd != null) fd.append("qtd", String(o.qtd));
     try { if (!(navigator.sendBeacon && navigator.sendBeacon("/lead-evento.php", fd))) fetch("/lead-evento.php", { method: "POST", body: fd, keepalive: true }); } catch (e) {}
+  };
+  // link de WhatsApp: o inc/zap-gate.php segura o click no window (para a
+  // propagacao), entao o gatilho vai no pointerdown / Enter, que vem antes
+  var ultimoZap = 0;
+  function zap(ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="wa.me"]') : null;
+    if (!a || Date.now() - ultimoZap < 1500) return;
+    ultimoZap = Date.now();
+    LEAD.evento("zap", { destino: a.classList.contains("wz-zap-flutua") ? "flutuante" : "botao" });
+    evento("simulador_zap", { modo: LEAD.modo || "" });
   }
+  window.addEventListener("pointerdown", zap, true);
+  window.addEventListener("keydown", function (ev) { if (ev.key === "Enter") zap(ev); }, true);
+  function registrar(destino) { LEAD.evento("ia", { destino: destino, modo: atual && atual.modo, plano: (atual && atual.link) || "" }); }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {

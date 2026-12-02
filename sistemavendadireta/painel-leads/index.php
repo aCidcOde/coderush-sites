@@ -576,7 +576,10 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .card-meta { font-size: 11px; color: var(--text-soft); margin-top: 5px; line-height: 1.6; }
     .card-meta b { color: rgba(255,255,255,.75); font-weight: 600; }
     .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-    .mini-tag.tag-ia { background: rgba(196,181,253,.2); color: #c4b5fd; }
+    .mini-tag.tag-ev { background: rgba(196,181,253,.2); color: #c4b5fd; }
+    .mini-tag.tag-ev-zap { background: rgba(37,211,102,.18); color: #86efac; }
+    .mini-tag.tag-ev-compartilhar { background: rgba(125,211,252,.18); color: #7dd3fc; }
+    .mini-tag.tag-ev-comparar { background: rgba(252,211,77,.18); color: #fde68a; }
     .card-ia { list-style: none; margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: rgba(196,181,253,.1); font-size: 11px; color: rgba(255,255,255,.75); display: grid; gap: 2px; }
     .card-ia b { color: #c4b5fd; }
     .card-ia a { color: #c4b5fd; }
@@ -1320,15 +1323,27 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <?php
                   // 02/12/2026: "salva isso no lead pra gente saber que ele levou a conversa
                   // pra IA" — eventos gravados pelo /lead-evento.php (botao Usar IA do simulador)
-                  $eventosIa = array_values(array_filter((array) json_decode((string) ($lead['eventos'] ?? ''), true), static fn ($ev) => is_array($ev) && ($ev['tipo'] ?? '') === 'ia'));
-                  if ($eventosIa): ?><span class="mini-tag tag-ia">levou pra IA<?= count($eventosIa) > 1 ? ' ×' . count($eventosIa) : '' ?></span><?php endif; ?>
+                  // 02/12/2026: + "gatilhos [...] quando clica no zap, quando compartilha,
+                  // quando usa IA, quando compara" — uma etiqueta por tipo e a linha do tempo
+                  $eventosLead = array_values(array_filter((array) json_decode((string) ($lead['eventos'] ?? ''), true), static fn ($ev) => is_array($ev) && isset($ev['tipo'])));
+                  $rotTipo = ['ia' => 'levou pra IA', 'zap' => 'chamou no zap', 'compartilhar' => 'compartilhou o plano', 'comparar' => 'comparou planos'];
+                  $qtdTipo = array_count_values(array_map(static fn ($ev) => (string) $ev['tipo'], $eventosLead));
+                  foreach ($rotTipo as $tipoEv => $rotEv):
+                      if (!empty($qtdTipo[$tipoEv])): ?><span class="mini-tag tag-ev tag-ev-<?= e($tipoEv) ?>"><?= e($rotEv) ?><?= $qtdTipo[$tipoEv] > 1 ? ' ×' . (int) $qtdTipo[$tipoEv] : '' ?></span><?php endif;
+                  endforeach; ?>
                 </div>
-                <?php if ($eventosIa): ?>
+                <?php if ($eventosLead): ?>
                 <ul class="card-ia">
-                  <?php foreach (array_slice(array_reverse($eventosIa), 0, 3) as $ev):
-                      $nomeIa = ['chatgpt' => 'ChatGPT', 'claude' => 'Claude', 'copiar' => 'outra IA'][$ev['destino'] ?? ''] ?? 'IA';
-                      $modoIa = ['guiado' => 'guiado', 'avancado' => 'avançado', 'escolha' => 'antes de escolher o modo'][$ev['modo'] ?? ''] ?? ''; ?>
-                  <li><?= e(brDateTime($ev['em'] ?? null)) ?> · <b><?= e($nomeIa) ?></b><?= $modoIa !== '' ? ' · ' . e($modoIa) : '' ?><?php if (!empty($ev['plano'])): ?> · <a href="<?= e($ev['plano']) ?>" target="_blank" rel="noopener">abrir o plano</a><?php endif; ?></li>
+                  <?php foreach (array_slice(array_reverse($eventosLead), 0, 5) as $ev):
+                      $tipoEv = (string) $ev['tipo'];
+                      $destEv = (string) ($ev['destino'] ?? '');
+                      if ($tipoEv === 'ia') { $txtEv = 'levou pra IA: ' . (['chatgpt' => 'ChatGPT', 'claude' => 'Claude', 'copiar' => 'outra IA (copiou o texto)'][$destEv] ?? 'IA'); }
+                      elseif ($tipoEv === 'zap') { $txtEv = 'chamou no WhatsApp'; }
+                      elseif ($tipoEv === 'compartilhar') { $txtEv = 'compartilhou o plano' . (['celular' => ' pelo celular', 'copiar' => ' (copiou o link)', 'whatsapp' => ' pelo WhatsApp'][$destEv] ?? ''); }
+                      elseif ($tipoEv === 'comparar') { $txtEv = 'comparou ' . (int) ($ev['qtd'] ?? 0) . ' planos'; }
+                      else { continue; }
+                      $modoEv = ['guiado' => 'guiado', 'avancado' => 'avançado', 'escolha' => 'antes de escolher o modo'][$ev['modo'] ?? ''] ?? ''; ?>
+                  <li><?= e(brDateTime($ev['em'] ?? null)) ?> · <b><?= e($txtEv) ?></b><?= $modoEv !== '' ? ' · ' . e($modoEv) : '' ?><?php if (!empty($ev['plano'])): ?> · <a href="<?= e($ev['plano']) ?>" target="_blank" rel="noopener">abrir o plano</a><?php endif; ?></li>
                   <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>

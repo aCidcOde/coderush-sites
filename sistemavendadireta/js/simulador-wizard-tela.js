@@ -761,9 +761,10 @@
       menu.hidden = !abrir; b.setAttribute("aria-expanded", String(abrir));
       if (abrir) { var pri = menu.querySelector("button"); if (pri) pri.focus(); }
     } else if (acao === "compartilhar") {
-      var url = linkCurto(p);
+      var url = linkCurto(p), celular = !!(navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent));
       evento("simw_compartilhar");
-      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+      if (window.SVDLEAD && window.SVDLEAD.evento) window.SVDLEAD.evento("compartilhar", { destino: celular ? "celular" : "copiar" });
+      if (celular) {
         navigator.share({ title: "Plano " + p.nome, text: "Olha o plano que montei no simulador do Sistema Venda Direta:", url: url }).catch(function () {});
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () { aviso("Link copiado. Quem abrir vê este mesmo plano."); },
@@ -819,6 +820,7 @@
       }
     } else if (acao === "comparar") {
       evento("simw_comparar", { planos: estado.planos.filter(completo).length });
+      if (window.SVDLEAD && window.SVDLEAD.evento) window.SVDLEAD.evento("comparar", { qtd: estado.planos.filter(completo).length, plano: "" });
       ir("comparar");
     } else if (acao === "inicio") {
       ir("inicio");
@@ -893,6 +895,15 @@
     t.className = "wz-toast"; t.setAttribute("role", "status"); t.textContent = txt;
     document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 3500);
+  }
+
+  // gatilhos no lead (js/simulador-ia.js): modo e o link legivel do plano da hora
+  if (window.SVDLEAD) {
+    window.SVDLEAD.modo = "guiado";
+    window.SVDLEAD.plano = function () {
+      var pp = planoAtual();
+      return pp && completo(pp) ? location.origin + "/simulador/guiado/?" + W.paraParametros(pp.resp) : "";
+    };
   }
 
   carregar();

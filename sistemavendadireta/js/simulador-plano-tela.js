@@ -1393,6 +1393,8 @@
 
   function iniciar() {
     carregar();
+    // gatilhos no lead (js/simulador-ia.js): modo e o link legivel do plano da hora
+    if (window.SVDLEAD) { window.SVDLEAD.modo = "avancado"; window.SVDLEAD.plano = function () { return linkLegivel(); }; }
     // selects de mes
     $$(".sim-mes").forEach(function (s) {
       s.innerHTML = Array.apply(null, Array(12)).map(function (_, i) { return '<option value="' + (i + 1) + '"' + (i === 11 ? " selected" : "") + ">Mês " + (i + 1) + "</option>"; }).join("");
@@ -1471,6 +1473,7 @@
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { aviso("Link copiado: abre esta simulação com estes parâmetros."); },
         function () { window.prompt("Copie o link da simulação:", url); });
       evento("simulador_link");
+      if (window.SVDLEAD && window.SVDLEAD.evento) window.SVDLEAD.evento("compartilhar", { destino: "copiar" });
     });
     $("#btn-restaurar").addEventListener("click", function () {
       estado.cfg = SIM.normalizar(SIM.planoPadrao()); estado.cenario = "base"; estado.abertos = {};
