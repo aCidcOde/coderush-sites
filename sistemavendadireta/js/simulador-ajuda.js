@@ -403,6 +403,11 @@
   var REGRA = "Regra do plano", REDE = "Sua rede e a operação", RES = "Resultado", CONC = "Conceito";
   var E = {
     // -------- blocos do construtor
+    "bloco.pontos": { g: REGRA, t: "Valor do ponto (PB)", fig: "pb", ver: ["economia.reaisPorPB", "economia.valorPB", "pbBonifSobreQual.recompra"],
+      p: ["O plano não fala em reais: fala em pontos. Kit, compra de ativação, meta de título e bônus são todos em PB. Este bloco diz quanto um ponto vale em dinheiro, por isso vem antes de tudo.",
+          "São dois valores: o que o consultor paga por ponto (vira faturamento) e quanto o ponto vale na conta dos bônus. A distância entre eles é o que sobra pra pagar produto, frete, impostos e a operação."],
+      ex: "No Plano SVD, 1 PB custa R$ 3 e vale R$ 1 nos bônus: um kit de 100 PB rende R$ 300, e um bônus de 10% sobre ele paga R$ 10 (3,3% do valor pago).",
+      dica: "Se subir o valor do ponto nos bônus, todos os bônus sobem junto, sem mexer em nenhuma tabela." },
     "bloco.adesao": { g: REGRA, t: "Adesão (kit de entrada)", fig: "kit", ver: ["pb", "bonus.inicio.niveis"],
       p: ["É a primeira compra que a pessoa faz para entrar como revendedor. Você define o tamanho de cada kit em pontos (PB) e quantas pessoas escolhem cada um.",
           "O volume do kit é a base do bônus de início: kit maior paga mais bônus de indicação, mas pesa mais no bolso de quem entra."],
@@ -644,10 +649,10 @@
       ex: "Cupom de 10% num pedido de R$ 180: o cliente paga R$ 162." },
 
     // -------- produto e preco
-    "economia.reaisPorPB": { g: REDE, t: "Faturamento por PB", fig: "pb", ver: ["pb", "economia.valorPB"],
+    "economia.reaisPorPB": { g: REGRA, t: "Quanto o consultor paga por 1 PB", fig: "pb", ver: ["pb", "economia.valorPB"],
       p: ["Quanto a empresa recebe, em reais, por cada ponto (PB) que o revendedor compra. É o que transforma pontos em faturamento."],
       ex: "R$ 3 por PB: um pedido de 100 PB rende R$ 300 de faturamento." },
-    "economia.valorPB": { g: REDE, t: "Valor pago por PB no bônus", fig: "pb", ver: ["pb", "economia.reaisPorPB"],
+    "economia.valorPB": { g: REGRA, t: "Quanto 1 PB vale nos bônus", fig: "pb", ver: ["pb", "economia.reaisPorPB"],
       p: ["Quanto vale, em reais, cada ponto de bônus. As porcentagens dos bônus são sobre pontos; este número transforma em dinheiro."],
       ex: "R$ 1 por PB: 10% de um pedido de 100 PB = 10 PB = R$ 10. Como o pedido custou R$ 300, isso é 3,3% do valor pago." },
     "descontos.adesao": { g: REDE, t: "Desconto na adesão e renovação", fig: "desconto", ver: ["cmv"],
@@ -663,10 +668,10 @@
       p: ["Quanto custa produzir ou comprar o produto, em porcentagem do preço ao cliente final.",
           "Depende do segmento: cosméticos costumam ficar perto de 20%; alimentos e moda, mais."],
       ex: "Produto vendido a R$ 100 ao cliente, com custo de 20%: custa R$ 20." },
-    "pbBonifSobreQual.adesao": { g: REDE, t: "PB bonificáveis na adesão", fig: "bonif", ver: ["pb"],
+    "pbBonifSobreQual.adesao": { g: REGRA, t: "Pontos do kit que pagam bônus", fig: "bonif", ver: ["pb"],
       p: ["Quanto dos pontos do kit paga bônus. Os pontos qualificáveis contam para meta e título; os bonificáveis pagam bônus."],
       ex: "100%: o kit de 100 PB paga bônus sobre os 100. Com 80%, sobre 80 PB." },
-    "pbBonifSobreQual.recompra": { g: REDE, t: "PB bonificáveis na recompra", fig: "bonif", ver: ["pb"],
+    "pbBonifSobreQual.recompra": { g: REGRA, t: "Pontos das compras do mês que pagam bônus", fig: "bonif", ver: ["pb"],
       p: ["Quanto dos pontos das compras do mês (ativação, pedido extra e renovação) paga bônus."],
       ex: "80%: um pedido de 100 PB conta 100 para o título, mas paga bônus sobre 80." },
 

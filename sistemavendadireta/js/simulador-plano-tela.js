@@ -818,6 +818,22 @@
       '<span class="sim-aviso" style="margin:0">Até ' + LIM.titulos + " títulos, do menor para o maior. VML é o máximo que uma única linha conta para a meta; linhas é o mínimo de linhas com volume.</span></div>";
   }
   var BLOCOS = [
+    // 02/12/2026: o ponto e a regua de tudo (kits, ativacao, metas e base dos
+    // bonus) — vem antes de qualquer regra, aberto
+    { grupo: "Pontos (PB)", itens: [
+      { k: "pontos", tit: "Valor do ponto (PB)", abertoPadrao: true,
+        svd: "No Plano SVD: 1 PB custa R$ 3,00 no pedido e vale R$ 1,00 nos bônus, e todos os pontos pagam bônus.",
+        desc: "Tudo no plano é medido em pontos (PB): o tamanho dos kits, a compra de ativação, as metas dos títulos e a base dos bônus. Aqui você diz quanto vale um ponto em dinheiro.",
+        ficha: function (c) { return "1 PB = " + brl2(c.economia.reaisPorPB) + " no pedido · " + brl2(c.economia.valorPB) + " nos bônus"; },
+        corpo: function () {
+          return '<div class="sim-grid sim-g2">' +
+            campo("economia.reaisPorPB", "Quanto o consultor paga por 1 PB", { un: "R$", step: 0.01, min: 0.01, ajuda: "É o que vira faturamento: kit de 100 PB = 100 × este valor." }) +
+            campo("economia.valorPB", "Quanto 1 PB vale nos bônus", { un: "R$", step: 0.01, min: 0, ajuda: "As porcentagens dos bônus incidem sobre os pontos convertidos por este valor." }) +
+            campo("pbBonifSobreQual.adesao", "Pontos do kit que pagam bônus", { un: "%", min: 0, max: 100 }) +
+            campo("pbBonifSobreQual.recompra", "Pontos das compras do mês que pagam bônus", { un: "%", min: 0, max: 100, ajuda: "Ativação, pedido extra e renovação." }) +
+            '</div><p class="sim-pontos-ex" id="pl-pontos-ex"></p>';
+        } }
+    ] },
     { grupo: "Entrada e ativação", itens: [
       { k: "adesao", tit: "Adesão (kit de entrada)", svd: "No Plano SVD: kits de 80 ou 100 PB, meio a meio.",
         desc: "O que o consultor compra para entrar. O volume do kit é a base do bônus de início.",
@@ -898,7 +914,7 @@
   }
   function nomePadrao(k) { return SIM.nomeBonus(Object.assign({}, estado.cfg, { nomes: {} }), k); }
   function htmlBloco(b) {
-    var c = estado.cfg, ligado = blocoLigado(b), aberto = !!estado.abertos[b.k];
+    var c = estado.cfg, ligado = blocoLigado(b), aberto = estado.abertos[b.k] !== undefined ? !!estado.abertos[b.k] : !!b.abertoPadrao;
     var apagado = !ligado || trocadoPeloPool(b.k, c);
     var chave = b.liga
       ? '<label class="sim-switch"><input type="checkbox" role="switch" data-path="' + b.liga + '" data-estrutural="1"' + (ligado ? " checked" : "") + ' aria-label="' + esc(b.tit) + ' no meu plano"><span aria-hidden="true"></span></label>'
@@ -1043,15 +1059,11 @@
         ["operacao.consumidorInteligente", "Clientes como consumidor inteligente", { un: "%" }],
         ["operacao.usoCupom", "Pedidos com cupom", { un: "%" }],
         ["operacao.cupomMedio", "Cupom médio", { un: "%", ajuda: "Limitado ao teto do cupom." }]]],
-      ["Produto e preço", [
-        ["economia.reaisPorPB", "Faturamento qualificado por PB", { un: "R$", step: 0.01 }],
-        ["economia.valorPB", "Valor pago por PB", { un: "R$", step: 0.01 }],
+      ["Produto e custo", [
         ["descontos.adesao", "Desconto na adesão e renovação", { un: "%" }],
         ["descontos.recompra", "Desconto na recompra (12 meses)", { un: "%" }],
         ["descontos.consumidorInteligente", "Desconto do consumidor inteligente", { un: "%" }],
-        ["cmv", "Custo do produto", { un: "% do preço ao cliente" }],
-        ["pbBonifSobreQual.adesao", "PB bonificáveis na adesão", { un: "% dos qualificáveis" }],
-        ["pbBonifSobreQual.recompra", "PB bonificáveis na recompra", { un: "% dos qualificáveis" }]]],
+        ["cmv", "Custo do produto", { un: "% do preço ao cliente" }]]],
       ["Custos da empresa", [
         ["operacao.impostos", "Impostos", { un: "% do faturamento" }],
         ["operacao.freteValor", "Frete subsidiado por pedido", { un: "R$" }],
@@ -1066,7 +1078,7 @@
     $("#p-grupos").innerHTML = gruposRede().map(function (g) {
       return '<div class="sim-card"><h3>' + g[0] + '</h3><div class="sim-grid sim-g2" style="margin-top:12px">' +
         g[1].map(function (f) { return campo(f[0], f[1], f[2]); }).join("") + "</div>" +
-        (g[0] === "Produto e preço" ? '<p class="sim-aviso" id="p-margens"></p>' : "") + "</div>";
+        (g[0] === "Produto e custo" ? '<p class="sim-aviso" id="p-margens"></p><p class="sim-aviso">O valor do ponto (PB) fica no passo 1, Regras do plano.</p>' : "") + "</div>";
     }).join("");
     var cfg = estado.cfg, chaves = Object.keys(cfg.cenarios.conservador);
     var h = '<table class="sim-tabela" style="min-width:560px"><thead><tr><th>Premissa</th><th>Conservador</th><th>Base</th><th>Expansão</th></tr></thead><tbody>';
@@ -1127,9 +1139,19 @@
   }
 
   // --------------------------------------------------------------- geral
+  function renderPontos() {
+    var el = $("#pl-pontos-ex"), c = estado.cfg;
+    if (!el) return;
+    var E = c.economia, pago = 100 * E.reaisPorPB;
+    var baseR = 100 * c.pbBonifSobreQual.recompra / 100 * E.valorPB, baseA = 100 * c.pbBonifSobreQual.adesao / 100 * E.valorPB;
+    el.innerHTML = "Num pedido de <strong>100 PB</strong> o consultor paga <strong>" + brl2(pago) + "</strong> e os bônus são calculados sobre <strong>" + brl2(baseR) +
+      "</strong>" + (Math.abs(baseA - baseR) > 0.005 ? " (no kit, " + brl2(baseA) + ")" : "") + ". Um nível de 10% paga <strong>" + brl2(baseR * 0.1) + "</strong>" +
+      (pago > 0 ? ", " + pct(baseR * 0.1 / pago * 100) + " do que o consultor pagou." : ".");
+  }
   function atualizar() {
     calcular();
     salvarRascunho();
+    renderPontos();
     renderHero(); renderRede(); renderSaude(); renderValoresBonus(); renderMargens(); renderRodape(); atualizarCta(); renderCarreira();
     renderFichas(); renderResumoPlano(); renderOperacao();
   }
@@ -1199,7 +1221,7 @@
       var t = ev.target.closest("button");
       if (!t) return;
       if (t.dataset.blocoAbre) {
-        var k = t.dataset.blocoAbre, ab = !estado.abertos[k];
+        var k = t.dataset.blocoAbre, ab = t.getAttribute("aria-expanded") !== "true";
         estado.abertos[k] = ab; t.setAttribute("aria-expanded", String(ab)); $("#bc-" + k).hidden = !ab;
         if (ab) evento("simulador_bloco", { bloco: k });
       } else if (t.dataset.acao) acaoLista(t);
