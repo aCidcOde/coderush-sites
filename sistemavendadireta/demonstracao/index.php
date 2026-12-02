@@ -91,7 +91,7 @@ $cssVersion = (string) @filemtime(__DIR__ . '/../css/site-tailwind.css');
       <noscript><p class="mt-4 text-sm text-white/80">Para abrir a demonstração, ative o JavaScript ou fale com a gente pelo WhatsApp (11) 99456-6726.</p></noscript>
     </div>
     <?php require_once __DIR__ . '/../inc/telas-sistema.php';
-    echo telasSistema(['loja-topo', 'escritorio-inicio', 'admin-visao-geral'], '../', [
+    echo telasSistema(['loja-produtos', 'escritorio-inicio', 'admin-visao-geral'], '../', [
         'ancora' => 'o-que-voce-vai-ver',
         'titulo' => 'O que você vai ver',
         'sub' => 'Estas são telas da própria demonstração. Clique pra ampliar.',

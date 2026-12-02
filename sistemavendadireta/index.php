@@ -554,7 +554,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
     </section>
 
     <?php require_once __DIR__ . '/inc/telas-sistema.php';
-    echo telasSistema(['escritorio-inicio', 'escritorio-rede', 'escritorio-graduacao', 'escritorio-bonus', 'escritorio-links', 'loja-topo', 'admin-visao-geral', 'admin-relatorios', 'admin-plano'], '', [
+    echo telasSistema(['escritorio-inicio', 'escritorio-rede', 'escritorio-graduacao', 'escritorio-bonus', 'escritorio-links', 'loja-produtos', 'admin-visao-geral', 'admin-relatorios', 'admin-plano'], '', [
         'ancora' => 'por-dentro',
         'titulo' => 'O sistema por dentro',
         'sub' => 'Telas reais: o que o consultor vê no escritório, a loja dele e o painel da empresa. Clique pra ampliar.',

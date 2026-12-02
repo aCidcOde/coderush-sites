@@ -390,7 +390,7 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
     </section>
 
     <?php require_once __DIR__ . '/../inc/telas-sistema.php';
-    echo telasSistema(['loja-topo', 'escritorio-inicio', 'escritorio-links', 'admin-visao-geral', 'admin-relatorios', 'escritorio-bonus'], '../', [
+    echo telasSistema(['loja-produtos', 'escritorio-inicio', 'escritorio-links', 'admin-visao-geral', 'admin-relatorios', 'escritorio-bonus'], '../', [
         'ancora' => 'por-dentro',
         'titulo' => 'Veja as telas antes de fechar',
         'sub' => 'A loja do consultor, o escritório e o painel da empresa, como ficam no ar. Clique pra ampliar.',

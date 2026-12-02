@@ -23,7 +23,7 @@ const TELAS_SISTEMA = [
     'admin-visao-geral' => ['Painel administrativo', 'Vendas dos consultores, loja, centros de distribuição e consultores ativos, com pedidos x bônus pagos.'],
     'admin-relatorios' => ['Central de relatórios', 'Relatórios organizados pela pergunta que respondem: plano, vendas, rede e financeiro.'],
     'admin-plano' => ['Plano de compensação', 'As regras do plano no painel: graduações, metas por linha, pool e bônus.'],
-    'loja-topo' => ['Loja do consultor', 'Cada consultor tem a própria loja: o cliente compra e a venda entra na rede de quem indicou.'],
+    'loja-produtos' => ['Loja do consultor', 'Vitrine com foto, preço e compra em um clique: o pedido do cliente entra na rede de quem indicou.'],
 ];
 
 function telasSistema(array $chaves, string $base = '', array $opc = []): string
