@@ -404,9 +404,12 @@ function promoLink(string $origem = 'blog'): string
         $campanha = 'organico-blog';
     }
 
-    return $destino . '?utm_source=' . $fonte . '&utm_medium=' . $meio
-        . '&utm_campaign=' . $campanha
-        . '&utm_content=' . rawurlencode($origem);
+    // 02/12/2026: link interno sem UTM (regra de 26/11, ver inc/analytics.php).
+    // A faixa ainda mandava ?utm_source=site&utm_medium=interno&utm_campaign=... e
+    // isso sobrescrevia a campanha de quem veio do anuncio. O clique segue medido
+    // pelo evento cta_interno. $fonte, $meio e $campanha ficam so de referencia.
+    unset($fonte, $meio, $campanha);
+    return $destino;
 }
 
 /**
