@@ -445,11 +445,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       <button type="button" class="x" data-cen-fechar aria-label="Fechar">&times;</button>
       <p class="selo">Cenários</p>
       <h2 id="sim-cen-t">Ajustar os cenários</h2>
-      <p class="sub">O <strong>Base</strong> usa os números que você colocou em Rede e custos. O <strong>Conservador</strong> e a <strong>Expansão</strong> partem dele, pra você ver o que acontece se a rede andar pior ou melhor que o esperado.</p>
-      <ul class="sim-cen-como">
-        <li><b>× 0,6</b> multiplica o número do Base: fica 60% dele.</li>
-        <li><b>−10</b> tira 10 pontos de uma porcentagem: 60% vira 50%.</li>
-      </ul>
+      <p class="sub">O <strong>Base</strong> são os números que você colocou em Rede e custos. Diga como cada um fica se a rede andar <strong>pior</strong> (Conservador) ou <strong>melhor</strong> (Expansão) que o esperado.</p>
       <div id="p-cenarios"></div>
       <div class="sim-passo-nav">
         <button type="button" class="sim-btn" data-cen-padrao>Voltar ao padrão</button>

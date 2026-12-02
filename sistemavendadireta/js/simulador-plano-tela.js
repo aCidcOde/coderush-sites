@@ -1228,38 +1228,46 @@
   }
   // --------------------------------------------- ajustar os cenarios (modal)
   var MULTIPLICA_OP = { novosCadastros: 1, crescimentoCadastros: 1, consumidores: 1 };
-  function valorOp(k, v) {
-    if (k === "novosCadastros") return int(v) + " por mês";
-    if (k === "consumidores") return fDec.format(v) + " por consultor";
-    if (k === "pedidosConsumidor") return fDec.format(v) + " por mês";
-    if (k === "crescimentoCadastros") return pct(v) + " ao mês";
-    return pct(v);
+  // unidade de cada premissa, igual no Base e nos cenarios
+  var UN_CEN = { novosCadastros: ["por mês", 0], crescimentoCadastros: ["% ao mês", 1], consumidores: ["por consultor", 1], pedidosConsumidor: ["por mês", 2] };
+  function unCen(k) { return UN_CEN[k] || ["%", 1]; }
+  function fmtCen(k, v) { return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: unCen(k)[1] }).format(+v || 0); }
+  function campoCen(k, rot, valor, c) {
+    var u = unCen(k)[0];
+    return '<span class="sim-cen-campo' + (c ? "" : " fixo") + '">' +
+      (c ? '<input class="sim-in" type="text" inputmode="decimal" autocomplete="off" data-cen="' + c + "|" + k + '" value="' + fmtCen(k, valor) + '" aria-label="' + rot + ": " + esc(rotuloOp(k)) + ", em " + u + '">'
+         : '<output aria-label="Base: ' + esc(rotuloOp(k)) + '">' + fmtCen(k, valor) + "</output>") +
+      "<i>" + u + "</i></span>";
   }
   function montarCenarios() {
     var el = $("#p-cenarios"), cfg = estado.cfg;
     if (!el) return;
-    var chaves = Object.keys(cfg.cenarios.conservador), base = cfg.operacao;
-    el.innerHTML = chaves.map(function (k) {
-      var mult = !!MULTIPLICA_OP[k];
-      function cel(c, rot) {
-        return '<label class="cel"><span class="rot">' + rot + "</span>" +
-          '<span class="entra">' + (mult ? '<span class="op" aria-hidden="true">×</span>' : "") +
-          '<input class="sim-in" type="number" step="any" data-path="cenarios.' + c + "." + k + '" value="' + cfg.cenarios[c][k] + '" aria-label="' + rot + ": " + esc(rotuloOp(k)) + '"></span>' +
-          '<small data-cen-prev="' + c + "|" + k + '"></small></label>';
-      }
-      return '<div class="sim-cen-linha"><div class="nome"><strong>' + esc(rotuloOp(k)) + ajudaQ("cenarios.conservador." + k, rotuloOp(k)) + "</strong><small>" +
-        (mult ? "multiplica o número do Base" : "soma ou tira pontos da porcentagem do Base") + "</small></div>" +
-        cel("conservador", "Conservador") +
-        '<div class="cel base"><span class="rot">Base</span><strong>' + valorOp(k, base[k]) + "</strong></div>" +
-        cel("expansao", "Expansão") + "</div>";
-    }).join("");
-    renderCenariosPrevia();
+    var ops = { conservador: SIM.operacaoDoCenario(cfg, "conservador"), expansao: SIM.operacaoDoCenario(cfg, "expansao") };
+    el.innerHTML = Object.keys(cfg.cenarios.conservador).map(function (k) {
+      return '<div class="sim-cen-linha"><div class="nome"><strong>' + esc(rotuloOp(k)) + ajudaQ("cenarios.conservador." + k, rotuloOp(k)) + "</strong></div>" +
+        '<label class="cel"><span class="rot">Conservador</span>' + campoCen(k, "Conservador", ops.conservador[k], "conservador") + "</label>" +
+        '<div class="cel base"><span class="rot">Base</span>' + campoCen(k, "Base", cfg.operacao[k]) + "</div>" +
+        '<label class="cel"><span class="rot">Expansão</span>' + campoCen(k, "Expansão", ops.expansao[k], "expansao") + "</label></div>";
+    }).join("") + '<p class="sim-aviso">O Base muda em Rede e custos; os cenários acompanham na mesma proporção.</p>';
+  }
+  // valor digitado -> fator (multiplica) ou diferenca (porcentagem) sobre o Base
+  function aoMudarCenario(el) {
+    var p = el.dataset.cen.split("|"), c = p[0], k = p[1], base = +estado.cfg.operacao[k];
+    var v = parseFloat(String(el.value).replace(/\./g, "").replace(",", "."));
+    if (!isFinite(v)) return;
+    if (MULTIPLICA_OP[k]) { if (!base) return; estado.cfg.cenarios[c][k] = Math.round(v / base * 10000) / 10000; }
+    else estado.cfg.cenarios[c][k] = Math.round((v - base) * 100) / 100;
+    marcarUso(); agendar();
   }
   function renderCenariosPrevia() {
-    var cfg = estado.cfg, ops = { conservador: SIM.operacaoDoCenario(cfg, "conservador"), expansao: SIM.operacaoDoCenario(cfg, "expansao") };
-    $$("[data-cen-prev]").forEach(function (s) {
-      var p = s.dataset.cenPrev.split("|");
-      s.textContent = "= " + valorOp(p[1], ops[p[0]][p[1]]);
+    // campo que a pessoa nao esta editando segue o Base (mudou em Rede e custos)
+    var cfg = estado.cfg, d = $("#sim-cen-dlg");
+    if (!d || d.hidden) return;
+    var ops = { conservador: SIM.operacaoDoCenario(cfg, "conservador"), expansao: SIM.operacaoDoCenario(cfg, "expansao") };
+    $$("[data-cen]").forEach(function (el) {
+      if (el === document.activeElement) return;
+      var p = el.dataset.cen.split("|");
+      el.value = fmtCen(p[1], ops[p[0]][p[1]]);
     });
   }
   var focoCen = null;
@@ -1452,6 +1460,9 @@
       }
     });
     $("#sim-cen-dlg").addEventListener("keydown", function (ev) { if (ev.key === "Escape") fecharCenarios(); });
+    $("#sim-cen-dlg").addEventListener("input", function (ev) { if (ev.target.dataset && ev.target.dataset.cen) aoMudarCenario(ev.target); });
+    // saiu do campo: mostra o valor como o simulador entendeu (limite 0-100% etc.)
+    $("#sim-cen-dlg").addEventListener("focusout", function (ev) { if (ev.target.dataset && ev.target.dataset.cen) setTimeout(renderCenariosPrevia, 150); });
     // outra aba salvou um plano no guiado: atualiza a contagem
     window.addEventListener("storage", function (ev) { if (ev.key === CHAVE_GUIADO || ev.key === CHAVE_SALVOS) contarPlanos(); });
     $("#btn-link").addEventListener("click", function () {
