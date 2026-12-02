@@ -42,8 +42,9 @@ Digital; opcional = Carreira, Lideranca, Conquistas (ligados no modelo) e Prime
 (desligado); em estudo = Pool, sem distribuicao individual — o simulador mostra
 so o fundo, com o aviso "regra de distribuicao individual em configuracao".
 
-Calculo roda no browser: sem servidor, sem lead capturado a forca. Indexavel de
-proposito. O link do WhatsApp leva o link da simulacao; a origem da visita (UTM,
+Calculo roda no browser, sem servidor. Indexavel de proposito. Desde 02/12/2026
+abre so depois do cadastro (nome + WhatsApp, inc/zap-gate.php) — usuario: "botao
+simulador do menu nao ta pegando dados"; o conteudo segue no HTML pro Google. O link do WhatsApp leva o link da simulacao; a origem da visita (UTM,
 gclid) segue pelo svd-attribution do inc/analytics.php, lido pelo zap-gate.
 */
 
@@ -53,7 +54,7 @@ $seoBase = 'https://sistemavendadireta.com.br';
 $seoUrl = $seoBase . '/simulador/';
 $seoTitle = 'Simulador de plano de marketing multinível | Plano SVD';
 $seoDescription = 'Monte e simule o seu plano de marketing multinível: unilevel, binário, carreira e vendas '
-    . 'pelo link, 12 meses em três cenários. Parte do Plano SVD. Sem cadastro.';
+    . 'pelo link, 12 meses em três cenários. Parte do Plano SVD.';
 
 $demoHref = demoLink('simulador');
 $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $arq);
@@ -115,6 +116,12 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <link rel="stylesheet" href="../css/styles.css?v=<?= $v('css/styles.css') ?>" />
   <link rel="stylesheet" href="../css/simulador.css?v=<?= $v('css/simulador.css') ?>" />
   <?php include __DIR__ . '/../inc/analytics.php'; ?>
+  <?php /* cadastro antes do simulador (02/12/2026): trava ANTES de pintar, pra o
+           simulador usavel nao piscar; quem destrava e o inc/zap-gate.php */ ?>
+  <style>
+    html.zg-sim-travado main.sim, html.zg-sim-travado .sim-rodape{filter:blur(6px);pointer-events:none;user-select:none}
+  </style>
+  <script>try{if(sessionStorage.getItem("svd-sim-liberado")!=="1"){document.documentElement.classList.add("zg-sim-travado")}}catch(e){}</script>
 </head>
 <body class="bg-brand text-white antialiased font-[var(--font-body)] site-optimized">
 
@@ -139,7 +146,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
 
     <section class="sim-hero">
       <div>
-        <span class="sim-selo nao-imprime">Plano SVD · simulador sem cadastro</span>
+        <span class="sim-selo nao-imprime">Plano SVD · simulador</span>
         <h1>Monte o <em>seu plano</em> e veja a rede crescer</h1>
         <p class="lead">
           Comece pelo Plano SVD, já preenchido e funcionando, ou por um modelo unilevel, binário ou do zero.

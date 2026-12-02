@@ -20,6 +20,19 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-02',
+        'area' => 'site',
+        'titulo' => 'Simulador passa pelo cadastro (nome + WhatsApp), como a demonstração',
+        'porque' => 'O /simulador/ abria livre desde 26/11 ("sem lead capturado à força") e o menu levava '
+            . 'direto pra ele. Usuário: "botão simulador do menu não tá pegando dados". A regra de 23/11 '
+            . 'vale pra ele também: quem não deixa contato não tem interesse.',
+        'efeito' => 'Link pro simulador abre a caixa sempre (preenchida pra quem já se identificou; mesmos dados '
+            . 'não geram lead novo). Chegar direto no /simulador/ (Google, link copiado) abre a caixa com o '
+            . 'simulador borrado atrás e o botão "Liberar o simulador". Canal "simulador" no lead, '
+            . 'generate_lead com metodo=simulador, evento simulador_gate_aberto. As calculadoras de faixa '
+            . 'das páginas de produto seguem livres.',
+    ],
+    [
         'data' => '2026-11-30',
         'area' => 'ads',
         'titulo' => 'Pausa de "plataforma (de) venda direta", +25 negativas, localização só por presença',

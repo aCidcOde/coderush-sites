@@ -70,6 +70,19 @@ usuario ver o painel abrir direto no navegador dele, que tinha o cadastro de
 teste de 23/11): a caixa aparece sempre, preenchida, e abre com um clique. Dados
 iguais aos guardados nao geram lead novo. O WhatsApp mantem o atalho.
 
+O SIMULADOR TAMBEM PASSA PELO CADASTRO — 02/12/2026.
+
+Ate aqui o /simulador/ era livre de proposito ("sem lead capturado a forca",
+26/11). Usuario, 02/12: "botao simulador do menu nao ta pegando dados". Mesma
+regra da demonstracao: link pro simulador abre a caixa SEMPRE (preenchida pra
+quem ja se identificou, um clique), canal "simulador", evento
+simulador_gate_aberto e generate_lead com metodo=simulador. Chegar direto no
+/simulador/ (Google, link copiado, clique do meio) abre a caixa na chegada, com
+o simulador borrado atras e um botao "Liberar o simulador" se a pessoa fechar.
+Liberou uma vez, a aba segue liberada (sessionStorage svd-sim-liberado) — sem
+isso, o clique no menu pediria os dados e a chegada na pagina pediria de novo.
+As calculadoras de faixa das paginas de produto continuam livres.
+
 Uso, antes do </body> (o inc/zap-tracking.php ja inclui):
     <?php $zapOrigem = 'pagina-x'; include __DIR__ . '/inc/zap-gate.php'; ?>
 */
@@ -100,7 +113,10 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
   #zg .zg-p{font-size:12px;line-height:1.45;color:rgba(255,255,255,.62);margin:12px 0 0;text-align:center}
   #zg .zg-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:36px;cursor:pointer;padding:0}
   #zg .zg-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  #zg-liberar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9998;border:0;border-radius:999px;background:#fbbf24;color:#0a2a66;font:700 15px/1 Roboto,system-ui,sans-serif;padding:16px 26px;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.4);text-transform:uppercase;letter-spacing:.04em}
+  #zg-liberar[hidden]{display:none}
 </style>
+<button type="button" id="zg-liberar" hidden>Liberar o simulador</button>
 <div id="zg" hidden role="dialog" aria-modal="true" aria-labelledby="zg-t">
   <div class="zg-caixa">
     <button type="button" class="zg-x" data-zg-fechar aria-label="Fechar">&times;</button>
@@ -142,8 +158,11 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
     // apontam pra /demonstracao/ (DEMO_URL em inc/promo.php); o seletor ainda
     // pega link direto pro painel, caso algum volte a aparecer.
     var DEMO = "https://painel.sistemavendadireta.com.br/primeiros-passos?utm_source=site&utm_medium=cadastro&utm_campaign=demo";
-    var SELETOR = 'a[href*="wa.me"], a[href*="/demonstracao/"], a[href*="painel.sistemavendadireta.com.br/primeiros-passos"]';
+    var SELETOR = 'a[href*="wa.me"], a[href*="/demonstracao/"], a[href*="painel.sistemavendadireta.com.br/primeiros-passos"], a[href*="simulador/"]';
     var NA_PAGINA_DEMO = /^\/demonstracao\//.test(window.location.pathname);
+    var NA_PAGINA_SIM = /^\/simulador\//.test(window.location.pathname);
+    var SIM_LIBERADO = "svd-sim-liberado";
+    var botaoLiberar = document.getElementById("zg-liberar");
     var TEXTOS = {
       whatsapp: {
         t: "Antes de abrir o WhatsApp",
@@ -154,10 +173,30 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
         t: "Antes de abrir a demonstração",
         s: "Deixe seu nome e WhatsApp e a demonstração abre na hora. Se quiser ver o sistema com o seu plano, a equipe te chama.",
         b: "Abrir a demonstração"
+      },
+      simulador: {
+        t: "Antes de abrir o simulador",
+        s: "Deixe seu nome e WhatsApp e o simulador abre na hora. Se quiser, a equipe revisa com você o plano que montar.",
+        b: "Abrir o simulador"
       }
     };
 
-    function tipoDe(a) { return /wa\.me/.test(a.href) ? "whatsapp" : "demo"; }
+    function tipoDe(a) {
+      if (/wa\.me/.test(a.href)) { return "whatsapp"; }
+      return /\/simulador\//.test(a.pathname || a.href) ? "simulador" : "demo";
+    }
+
+    function simLiberado() {
+      try { return window.sessionStorage.getItem(SIM_LIBERADO) === "1"; } catch (e) { return false; }
+    }
+
+    // o <head> do /simulador/ ja poe a classe antes de pintar (sem piscar o
+    // simulador usavel); aqui so tira, e mostra o botao quando a caixa fecha
+    function destravarSimulador() {
+      try { window.sessionStorage.setItem(SIM_LIBERADO, "1"); } catch (e) {}
+      document.documentElement.classList.remove("zg-sim-travado");
+      botaoLiberar.hidden = true;
+    }
 
     function digitos(v) { return (v || "").replace(/\D+/g, ""); }
 
@@ -273,14 +312,15 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       document.getElementById("zg-s").textContent = tx.s;
       var botao = document.getElementById("zg-b");
       botao.textContent = tx.b;
-      botao.classList.toggle("demo", tipo === "demo");
+      botao.classList.toggle("demo", tipo !== "whatsapp");
+      botaoLiberar.hidden = true;
       focoAntes = document.activeElement;
       preencher();
       caixa.hidden = false;
       document.documentElement.style.overflow = "hidden";
       var alvo = !campoNome.value ? campoNome : (!campoTel.value ? campoTel : campoEmail);
       setTimeout(function () { try { alvo.focus(); } catch (e) {} }, 30);
-      evento(tipo === "demo" ? "demo_gate_aberto" : "whatsapp_gate_aberto", { page: ORIGEM });
+      evento(tipo + "_gate_aberto", { page: ORIGEM });
     }
 
     // Segue pro destino de quem ja se identificou (ou acabou de se identificar).
@@ -291,6 +331,12 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
     // pagina so existe pra levar ate la.
     function seguir(link, tipo, nome) {
       var novaAba = link ? link.target === "_blank" : !NA_PAGINA_DEMO;
+      if (tipo === "simulador") {
+        evento("simulador_aberto", { page: ORIGEM });
+        destravarSimulador();
+        if (link && !NA_PAGINA_SIM) { abrirLink(link.href, novaAba); }
+        return;
+      }
       if (tipo === "demo") {
         evento("demo_click", { page: window.location.pathname, link_url: DEMO.split("?")[0] });
         abrirLink(DEMO, novaAba, NA_PAGINA_DEMO);
@@ -304,6 +350,8 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       caixa.hidden = true;
       document.documentElement.style.overflow = "";
       pendente = null;
+      // fechou sem liberar: o simulador fica borrado, com o botao pra reabrir
+      if (document.documentElement.classList.contains("zg-sim-travado")) { botaoLiberar.hidden = false; }
       if (focoAntes && focoAntes.focus) { try { focoAntes.focus(); } catch (e) {} }
     }
 
@@ -314,6 +362,8 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
     window.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest(SELETOR) : null;
       if (!a || ev.defaultPrevented) { return; }
+      // ja dentro do simulador (ou com ele liberado nesta aba), link pro simulador e navegacao normal
+      if (/\/simulador\//.test(a.pathname || "") && (NA_PAGINA_SIM || simLiberado())) { return; }
       ev.preventDefault();
       ev.stopImmediatePropagation();
       var tipo = tipoDe(a);
@@ -321,7 +371,7 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       // vem preenchida e abre com um clique (usuario, 27/11: "ainda ta acessando
       // sem pedir dados"). O WhatsApp segue passando direto pra quem ja se identificou.
       var quem = identificado();
-      if (quem && tipo !== "demo") {
+      if (quem && tipo === "whatsapp") {
         seguir(a, tipo, quem.nome);
         return;
       }
@@ -335,7 +385,14 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       if (NA_PAGINA_DEMO || new URLSearchParams(window.location.search).get("abrir") === "demo") {
         setTimeout(function () { abrirGate(null, "demo"); }, NA_PAGINA_DEMO ? 0 : 300);
       }
+      if (NA_PAGINA_SIM) {
+        if (simLiberado()) { destravarSimulador(); } else {
+          document.documentElement.classList.add("zg-sim-travado");
+          setTimeout(function () { abrirGate(null, "simulador"); }, 0);
+        }
+      }
     } catch (e) {}
+    botaoLiberar.addEventListener("click", function () { abrirGate(null, "simulador"); });
 
     // Quem manda o formulario da pagina ja se identificou: guarda aqui, no envio.
     // O js/scripts.js apaga o "svd-contact-lead" da sessao assim que a pagina volta
@@ -395,7 +452,10 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       fd.append("origem", ORIGEM);
       fd.append("canal", tipo);
       fd.append("resposta", "json");
-      if (tipo === "demo") {
+      if (tipo === "simulador") {
+        fd.append("servico", "Simulador — cadastro antes de abrir");
+        fd.append("mensagem", "Abriu o simulador de plano pela página " + ORIGEM + " [ref " + ref + "]. Retornar pelo WhatsApp informado e oferecer revisar o plano que ele montou.");
+      } else if (tipo === "demo") {
         fd.append("servico", "Demonstração — cadastro antes de abrir");
         fd.append("mensagem", "Abriu a demonstração pela página " + ORIGEM + " [ref " + ref + "]. Retornar pelo WhatsApp informado e oferecer mostrar o sistema com o plano dele.");
       } else {
