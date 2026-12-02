@@ -389,6 +389,13 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
       </p>
     </section>
 
+    <?php require_once __DIR__ . '/../inc/telas-sistema.php';
+    echo telasSistema(['loja-topo', 'escritorio-inicio', 'escritorio-links', 'admin-visao-geral', 'admin-relatorios', 'escritorio-bonus'], '../', [
+        'ancora' => 'por-dentro',
+        'titulo' => 'Veja as telas antes de fechar',
+        'sub' => 'A loja do consultor, o escritório e o painel da empresa, como ficam no ar. Clique pra ampliar.',
+    ]); ?>
+
     <?php /* 23/11/2026: substitui "Implantacao assistida por IA", que falava de
              como A GENTE usa IA (170 SKUs, 900 chaves de traducao de uma implantacao
              so). Quem compra quer saber o que a rede DELE ganha. Texto alinhado com

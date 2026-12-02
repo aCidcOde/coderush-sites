@@ -273,6 +273,13 @@ $faq = [
       </div>
     </section>
 
+    <?php require_once __DIR__ . '/../inc/telas-sistema.php';
+    echo telasSistema(['escritorio-rede', 'escritorio-graduacao', 'escritorio-bonus', 'admin-plano'], '../', [
+        'ancora' => 'por-dentro',
+        'titulo' => 'O sistema MMN por dentro',
+        'sub' => 'Rede em níveis, carreira com meta por linha, bônus por tipo e o plano de compensação configurado no painel. Clique pra ampliar.',
+    ]); ?>
+
     <section class="border-t border-white/15 py-10">
       <h2 class="font-[var(--font-heading)] text-2xl font-bold sm:text-[30px]">Sistemas MMN rodando hoje</h2>
       <div class="mt-2 h-1 w-[72px] rounded-full bg-amber-300"></div>

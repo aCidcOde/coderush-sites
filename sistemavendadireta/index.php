@@ -324,6 +324,14 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
   <link rel="stylesheet" href="css/styles.css?v=<?= filemtime(__DIR__ . '/css/styles.css') ?>" />
   <style>
     /* selo "Novo" do simulador guiado (02/12/2026) */
+    .sis-hero{position:relative;width:100%;max-width:600px;margin:0 auto;padding:0 0 0 22px}
+    .sis-desk{display:block;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35);outline:1px solid rgba(255,255,255,.15)}
+    .sis-pontos{display:flex;gap:5px;padding:8px 10px;background:#e8edf5}.sis-pontos i{width:9px;height:9px;border-radius:50%;background:#c3ccd9}
+    .sis-desk img{display:block;width:100%;height:auto}
+    .sis-cel{position:absolute;left:0;bottom:-22px;width:29%;border-radius:22px;overflow:hidden;border:6px solid #0b1220;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+    .sis-cel img{display:block;width:100%;height:auto;aspect-ratio:390/600;object-fit:cover;object-position:top}
+    .sis-hero figcaption{margin:34px 0 0;text-align:right;font-size:.75rem;color:rgba(255,255,255,.6)}
+    @media (max-width:640px){.sis-hero{padding-left:14px}.sis-cel{width:32%;border-width:4px;border-radius:16px}}
     .svd-novo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#fbbf24;color:#004AAD;font:800 10px/1 Roboto,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px}
     .svd-novo::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:svd-pulso 1.6s ease-in-out infinite}
     @keyframes svd-pulso{50%{opacity:.25}}
@@ -424,9 +432,15 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
         </div>
         <p class="text-sm text-white/70">Loja, escritório virtual e painel administrativo. Só nome e WhatsApp, e abre na hora.</p>
       </div>
-      <div class="mx-auto w-full max-w-[520px] rounded-2xl bg-brand-soft/25 p-2 ring-1 ring-white/15">
-        <div class="lottie-box h-[220px] w-full sm:h-[300px]" data-lottie-src="imagens/lottie-hero.json" aria-label="Animação demonstrativa do sistema"></div>
-      </div>
+      <?php /* 02/12/2026: a animacao generica deu lugar a tela real (demo): painel da
+               empresa no computador e o escritorio do consultor no celular */ ?>
+      <figure class="sis-hero">
+        <span class="sis-desk"><span class="sis-pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <img src="imagens/sistema/admin-visao-geral-800.webp" srcset="imagens/sistema/admin-visao-geral-800.webp 800w, imagens/sistema/admin-visao-geral.webp 1600w" sizes="(min-width: 1024px) 560px, 92vw"
+            alt="Painel administrativo do Sistema Venda Direta: vendas, centros de distribuição, consultores ativos e pedidos x bônus pagos" width="1600" height="1000" fetchpriority="high" decoding="async" /></span>
+        <span class="sis-cel"><img src="imagens/sistema/celular-escritorio.webp" alt="Escritório do consultor no celular: pontos do mês, título e saldo" width="480" height="861" decoding="async" /></span>
+        <figcaption>Painel da empresa e escritório do consultor no celular (tela real da demonstração).</figcaption>
+      </figure>
     </section>
 
     <?php
@@ -538,6 +552,13 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
         </article>
       </div>
     </section>
+
+    <?php require_once __DIR__ . '/inc/telas-sistema.php';
+    echo telasSistema(['escritorio-inicio', 'escritorio-rede', 'escritorio-graduacao', 'escritorio-bonus', 'escritorio-links', 'loja-topo', 'admin-visao-geral', 'admin-relatorios', 'admin-plano'], '', [
+        'ancora' => 'por-dentro',
+        'titulo' => 'O sistema por dentro',
+        'sub' => 'Telas reais: o que o consultor vê no escritório, a loja dele e o painel da empresa. Clique pra ampliar.',
+    ]); ?>
 
     <?php /*
      * ASSISTENTE DE IA NO ESCRITORIO — 16/11/2026.
