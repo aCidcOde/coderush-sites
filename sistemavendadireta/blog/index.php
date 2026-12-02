@@ -91,6 +91,18 @@ Pagina indice do blog com listagem de todos os posts locais do projeto.
 
       <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
 <!-- BLOG-INDEX-CARDS:START -->
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" data-blog-image="imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg" data-blog-slug="escolher-fornecedor-sistema-marketing-multinivel" data-blog-date="2026-12-02">
+  <div class="relative" style="background:#040c1e url('../imagens/posts/fundos/escolher-fornecedor-sistema-marketing-multinivel.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">02/12/2026</span>
+      <h2 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" class="hover:underline">Como escolher o fornecedor de sistema de marketing multinível</a></h2>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">Dicas práticas para escolher o melhor sistema de venda direta para sua empresa.</p>
+  </div>
+</article>
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/11/26/novas-notas-fiscais-ibs-cbs-integracao-sistema/" data-blog-image="imagens/posts/novas-notas-fiscais-ibs-cbs-integracao-sistema.jpg" data-blog-slug="novas-notas-fiscais-ibs-cbs-integracao-sistema" data-blog-date="2026-11-26">
   <div class="relative" style="background:#040c1e url('../imagens/posts/fundos/novas-notas-fiscais-ibs-cbs-integracao-sistema.webp') center/cover no-repeat">
     <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">

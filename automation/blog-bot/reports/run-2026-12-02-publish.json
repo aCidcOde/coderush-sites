@@ -1,0 +1,84 @@
+{
+  "mode": "publish",
+  "date": "2026-12-02",
+  "timezone": "America/Sao_Paulo",
+  "focus": "php",
+  "startedAt": "2026-12-02T07:24:49.372Z",
+  "aiProvider": "openrouter",
+  "sites": [
+    {
+      "siteId": "coderush",
+      "skipped": true,
+      "reason": "site disabled"
+    },
+    {
+      "siteId": "codafacil",
+      "skipped": true,
+      "reason": "site disabled"
+    },
+    {
+      "siteId": "fluxointeligenteia",
+      "skipped": true,
+      "reason": "site disabled"
+    },
+    {
+      "siteId": "sistemavendadireta",
+      "ok": true,
+      "aiUsed": true,
+      "aiProvider": "openrouter",
+      "warning": null,
+      "temasLivres": 10,
+      "angle": "vendas diretas",
+      "theme": "como escolher o fornecedor de sistema de MMN: o que comparar antes de contratar",
+      "research": {
+        "used": 0,
+        "skipped": false,
+        "errors": []
+      },
+      "outputPath": "automation/blog-bot/out/sistemavendadireta/2026-12-02/escolher-fornecedor-sistema-marketing-multinivel.json",
+      "markdownPath": "automation/blog-bot/out/sistemavendadireta/2026-12-02/escolher-fornecedor-sistema-marketing-multinivel.md",
+      "publishResult": {
+        "target": "files",
+        "postPath": "sistemavendadireta/2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/index.php",
+        "homeUpdated": true,
+        "blogUpdated": true,
+        "sitemapUpdated": true,
+        "robotsUpdated": false,
+        "coverSource": "local-tipografica",
+        "coverAlt": "Como escolher o fornecedor de sistema de marketing multinível",
+        "coverLeakage": null
+      },
+      "lint": {
+        "ok": true,
+        "skipped": false,
+        "targets": [
+          "sistemavendadireta/index.php",
+          "sistemavendadireta/blog/index.php",
+          "sistemavendadireta/2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/index.php"
+        ]
+      }
+    },
+    {
+      "siteId": "emergency",
+      "skipped": true,
+      "reason": "site disabled"
+    },
+    {
+      "siteId": "bfrintelligence",
+      "skipped": true,
+      "reason": "site disabled"
+    }
+  ],
+  "duplications": [],
+  "relatedRefresh": {
+    "touched": 23,
+    "unchanged": 131,
+    "errors": [],
+    "totalCards": 144,
+    "totalFiles": 154
+  },
+  "fallbackCount": 0,
+  "allFallback": false,
+  "finishedAt": "2026-12-02T07:25:04.119Z",
+  "ok": true
+}

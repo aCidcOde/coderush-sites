@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Como escolher o fornecedor de sistema de marketing multinível</title>
+  <meta name="description" content="Atualização semanal de php para Sistema Venda Direta, com foco em como escolher o fornecedor de sistema de MMN: o que comparar antes de contratar." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://sistemavendadireta.com.br/2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" />
+  <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg" />
+  <link rel="alternate icon" href="../../../../favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../../apple-touch-icon.png" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Como escolher o fornecedor de sistema de marketing multinível" />
+  <meta property="og:description" content="Atualização semanal de php para Sistema Venda Direta, com foco em como escolher o fornecedor de sistema de MMN: o que comparar antes de contratar." />
+  <meta property="og:url" content="https://sistemavendadireta.com.br/2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" />
+  <meta property="og:image" content="https://sistemavendadireta.com.br/imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg" />
+  <meta property="og:site_name" content="Sistema Venda Direta" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Como escolher o fornecedor de sistema de marketing multinível" />
+  <meta name="twitter:description" content="Atualização semanal de php para Sistema Venda Direta, com foco em como escolher o fornecedor de sistema de MMN: o que comparar antes de contratar." />
+  <meta name="twitter:image" content="https://sistemavendadireta.com.br/imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg" />
+  <link rel="stylesheet" href="../../../../css/site-tailwind.css" />
+  <link rel="stylesheet" href="../../../../css/styles.css" />
+  <link rel="stylesheet" href="../../../../css/site-optimizations.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Como escolher o fornecedor de sistema de marketing multinível | Sistema Venda Direta",
+  "description": "Atualização semanal de php para Sistema Venda Direta, com foco em como escolher o fornecedor de sistema de MMN: o que comparar antes de contratar.",
+  "datePublished": "2026-12-02T09:00:00-03:00",
+  "dateModified": "2026-12-02T09:00:00-03:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://sistemavendadireta.com.br/2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/"
+  },
+  "image": [
+    "https://sistemavendadireta.com.br/imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg"
+  ],
+  "author": {
+    "@type": "Organization",
+    "name": "Sistema Venda Direta"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Sistema Venda Direta"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quais são as principais funcionalidades de um sistema de MMN?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As principais funcionalidades incluem gestão de comissionamento, integração com plataformas de pagamento, CRM para gestão de leads e suporte à logística."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como a IA pode ajudar em um sistema de venda direta?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A IA pode otimizar processos, prever comportamentos de compra e melhorar o suporte ao distribuidor, proporcionando uma experiência mais eficiente."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Qual a importância do suporte técnico?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Um suporte técnico eficaz é essencial para resolver problemas rapidamente e garantir que a operação funcione sem interrupções."
+      }
+    }
+  ]
+}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4107EVTE0Q"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4107EVTE0Q');
+    // cta_interno: clique pra pagina de produto. Os links internos nao levam UTM
+    // (26/11/2026) — UTM interno reescrevia a origem do lead que veio do anuncio.
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a || a.host !== location.host) return;
+      var d = (a.pathname.match(/^\/(sistema-mmn|sistema-venda-direta|simulador|cases|blog)\//) || [])[1];
+      if (d && a.pathname !== location.pathname) gtag("event", "cta_interno", { page: location.pathname, destino: d });
+    });
+  </script>
+</head>
+<body class="min-h-screen bg-brand text-white antialiased">
+  <header class="border-b border-white/10 bg-brand/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <a href="../../../../" class="text-lg font-semibold tracking-tight text-white">Sistema Venda Direta</a>
+      <nav class="hidden items-center gap-5 md:flex">
+          <a href="../../../../" class="text-sm text-white/85 hover:text-white">Site principal</a>
+          <a href="../../../../inteligencia-artificial/" class="text-sm text-white/85 hover:text-white">IA para MMN</a>
+          <a href="../../../../wordpress/" class="text-sm text-white/85 hover:text-white">WordPress</a>
+          <a href="../../../../blog/" class="text-sm text-white/85 hover:text-white">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+    <a href="../../../../" class="inline-flex rounded-full border border-white/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/85 hover:bg-white/10">
+      Voltar para o site principal
+    </a>
+
+    <article class="mt-5 overflow-hidden rounded-3xl border border-white/15 bg-white/5">
+      <header class="relative overflow-hidden" style="background:#040c1e url('../../../../imagens/posts/fundos/escolher-fornecedor-sistema-marketing-multinivel.webp') center/cover no-repeat">
+        <div class="pointer-events-none absolute inset-0" style="background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.25) 65%,rgba(4,12,30,0) 100%)" aria-hidden="true"></div>
+        <div class="relative p-5 sm:p-8 lg:p-10" style="min-height:260px;display:flex;flex-direction:column;justify-content:flex-end">
+          <span class="block h-1 w-12 rounded-full bg-white" aria-hidden="true"></span>
+          <p class="mt-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/85 sm:text-xs">Escolhendo Fornecedores • 02/12/2026</p>
+          <h1 class="mt-2 text-2xl font-semibold leading-tight text-white sm:text-3xl lg:text-4xl">Como escolher o fornecedor de sistema de marketing multinível</h1>
+          <p class="mt-3 max-w-3xl text-sm leading-6 text-white/90 sm:text-base sm:leading-7">Dicas práticas para escolher o melhor sistema de venda direta para sua empresa.</p>
+        </div>
+      </header>
+      <div class="p-5 sm:p-8">
+      <aside class="mt-6 rounded-2xl border-l-4 border-white bg-white/[0.04] p-5 sm:p-6">
+        <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-white">O que comparar ao escolher um fornecedor de sistema de MMN?</h3>
+        <p class="mt-2 text-base leading-7 text-white/90 sm:text-lg">Compare a integração com sistemas de pagamento, logística e comissionamento. Avalie também a aplicação de IA no suporte aos distribuidores e a flexibilidade do software para atender às suas necessidades específicas.</p>
+      </aside>
+      <section class="mt-6">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">Em resumo</p>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-3">
+        <li class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm leading-6 text-white/90">Avalie integrações essenciais para sua operação</li>
+        <li class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm leading-6 text-white/90">Considere a aplicação de IA no suporte</li>
+        <li class="rounded-xl border border-white/10 bg-white/5 p-4 text-sm leading-6 text-white/90">Verifique a flexibilidade do software</li>
+        </ul>
+      </section>
+      <section class="mt-8">
+        <h2 class="text-xl font-semibold text-white sm:text-2xl">Entendendo suas necessidades</h2>
+        <p class="mt-3 text-sm leading-7 text-white/85 sm:text-base">Antes de escolher um fornecedor de sistema de marketing multinível, é fundamental entender as necessidades específicas da sua operação. Cada empresa possui características únicas, e um sistema deve se alinhar a essas particularidades. Considere o volume de vendas, a diversidade de produtos e a estrutura de comissionamento.</p>
+      </section>
+      <figure class="tela-produto mt-8 overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+        <img src="../../../../imagens/posts/telas/admin-estoque.webp" alt="Tela de gerenciamento de estoque com produtos, quantidades e código do ERP" class="block w-full" style="height:auto" width="1200" height="750" loading="lazy" decoding="async" />
+        <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">Estoque com o código do ERP amarrado a cada produto — a base da integração fiscal e logística. <a href="/demonstracao/?de=blog-escolher-fornecedor-sistema-marketing-multinivel" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
+      </figure>
+      <section class="mt-8">
+        <h2 class="text-xl font-semibold text-white sm:text-2xl">Critérios para comparação</h2>
+        <ul class="mt-4 space-y-2 text-sm leading-7 text-white/85 sm:text-base">
+        <li class="flex gap-3">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true"></span>
+          <span>Integração com sistemas de pagamento e logística</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true"></span>
+          <span>Flexibilidade para personalização do software</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true"></span>
+          <span>Funcionalidades de CRM voltadas para venda direta</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true"></span>
+          <span>Suporte técnico e treinamento oferecidos</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true"></span>
+          <span>Aplicação de IA para otimização de processos</span>
+        </li>
+        </ul>
+      </section>
+      <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Já estruturamos isso em várias operações. Se faz sentido para o seu cenário, vale uma conversa sobre como o software pode se adaptar às suas necessidades. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+      </aside>
+      <section class="mt-8">
+        <h2 class="text-xl font-semibold text-white sm:text-2xl">A importância das integrações</h2>
+        <p class="mt-3 text-sm leading-7 text-white/85 sm:text-base">A integração com sistemas de pagamento e logística é um dos pontos mais críticos. Um bom sistema de venda direta deve facilitar os processos, garantindo que as comissões sejam calculadas de forma precisa e que os produtos cheguem ao cliente de maneira eficiente. A falta de uma boa integração pode levar a atrasos e insatisfação dos distribuidores.</p>
+      </section>
+      <figure class="tela-produto mt-8 overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+        <img src="../../../../imagens/posts/telas/consultor-rede.webp" alt="Tela da rede do consultor com resumo de ativos e inativos e distribuição por nível" class="block w-full" style="height:auto" width="1200" height="750" loading="lazy" decoding="async" />
+        <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">A rede do consultor: ativos, inativos e quantas pessoas em cada nível. <a href="/demonstracao/?de=blog-escolher-fornecedor-sistema-marketing-multinivel" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
+      </figure>
+      <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
+        A escolha do fornecedor certo pode impactar diretamente seus resultados. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+      </p>
+      <section class="mt-8">
+        <h2 class="text-xl font-semibold text-white sm:text-2xl">Evite armadilhas comuns</h2>
+        <p class="mt-3 text-sm leading-7 text-white/85 sm:text-base">Cuidado com fornecedores que prometem soluções muito baratas ou que não oferecem suporte contínuo. A falta de um bom atendimento pode ser um grande desafio a longo prazo. Também evite sistemas que não se adaptam às mudanças do mercado ou que não possuem funcionalidades de comissionamento robustas.</p>
+      </section>
+      <section class="mt-10">
+        <h2 class="text-xl font-semibold text-white sm:text-2xl">Perguntas frequentes</h2>
+        <details class="mt-3 rounded-xl border border-white/10 bg-white/5 p-4">
+          <summary class="cursor-pointer text-base font-semibold text-white">Quais são as principais funcionalidades de um sistema de MMN?</summary>
+          <p class="mt-2 text-sm leading-6 text-white/85">As principais funcionalidades incluem gestão de comissionamento, integração com plataformas de pagamento, CRM para gestão de leads e suporte à logística.</p>
+        </details>
+        <details class="mt-3 rounded-xl border border-white/10 bg-white/5 p-4">
+          <summary class="cursor-pointer text-base font-semibold text-white">Como a IA pode ajudar em um sistema de venda direta?</summary>
+          <p class="mt-2 text-sm leading-6 text-white/85">A IA pode otimizar processos, prever comportamentos de compra e melhorar o suporte ao distribuidor, proporcionando uma experiência mais eficiente.</p>
+        </details>
+        <details class="mt-3 rounded-xl border border-white/10 bg-white/5 p-4">
+          <summary class="cursor-pointer text-base font-semibold text-white">Qual a importância do suporte técnico?</summary>
+          <p class="mt-2 text-sm leading-6 text-white/85">Um suporte técnico eficaz é essencial para resolver problemas rapidamente e garantir que a operação funcione sem interrupções.</p>
+        </details>
+      </section>
+      </div>
+    </article>
+
+
+    <?php /* Faixa da promocao vigente. Some sozinha quando PROMO_DEADLINE passa,
+             virando convite neutro — nenhum post fica anunciando oferta vencida.
+             Voltou ao template em 30/09/2026: os 7 posts mais recentes tinham
+             saido SEM ela, e sao justamente os mais lidos. */ ?>
+    <?php require_once __DIR__ . '/../../../../inc/promo.php'; echo promoStrip('escolher-fornecedor-sistema-marketing-multinivel'); ?>
+
+    <section class="mt-8 rounded-2xl border border-white/15 bg-white/5 p-5">
+      <h2 class="text-xl font-semibold text-white">Precisa de um sistema de marketing multinível pronto para operar?</h2>
+      <p class="mt-3 text-sm leading-7 text-white/85 sm:text-base">O Sistema Venda Direta já roda no Brasil, Paraguai e Bolívia: rede binária e unilevel, escritório do consultor, loja virtual e financeiro integrados, parametrizados para o seu plano.</p>
+      <a href="../../../../sistema-mmn/" class="mt-4 inline-flex rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.2em] text-white hover:bg-white/10">
+        Conhecer o sistema MMN
+      </a>
+      <p class="mt-4 text-sm text-white/70">
+        Veja também:
+        <a href="../../../../sistema-mmn/" class="underline decoration-white/40 underline-offset-4 hover:text-white">Sistema MMN por dentro</a> · <a href="../../../../simulador/" class="underline decoration-white/40 underline-offset-4 hover:text-white">Simular o plano de comissões</a> · <a href="../../../../cases/" class="underline decoration-white/40 underline-offset-4 hover:text-white">Operações que já usam</a>
+      </p>
+    </section>
+
+    <section class="mt-6 flex items-center justify-center">
+      <a href="../../../../blog/" class="inline-flex rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.2em] text-white hover:bg-white/10">
+        Veja mais no blog
+      </a>
+    </section>
+
+    <!-- BLOG-LEIA-TAMBEM START -->
+<section class="mt-8 rounded-2xl border border-white/15 bg-white/5 p-5">
+  <div class="flex items-end justify-between gap-4">
+    <h2 class="text-2xl font-semibold text-white">Leia também sobre PHP e Laravel</h2>
+    <a href="../../../../blog/" class="text-sm font-semibold text-white/85 hover:text-white">Ver todos os artigos do SVD</a>
+  </div>
+  <div class="mt-5 grid gap-4 md:grid-cols-3">
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/api-sistema-venda-direta-integracao.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">26/11/2026</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/11/26/api-sistema-venda-direta-integracao/" class="hover:underline">API do sistema de venda direta: o que perguntar antes de integrar</a></h3>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">ERP, gateway, transportadora e nota fiscal só conversam com o sistema de venda direta por API. Veja o que a API precisa ter, as perguntas que evitam retrabal...</p>
+  </div>
+</article>
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/diferenca-venda-direta-marketing-multinivel.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">22/09/2026</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/09/22/diferenca-venda-direta-marketing-multinivel/" class="hover:underline">Diferença entre Venda Direta e Marketing Multinível</a></h3>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">Venda direta se concentra na comercialização de produtos diretamente ao consumidor, enquanto o marketing multinível envolve a construção de uma rede</p>
+  </div>
+</article>
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/integrar-sistemas-venda-direta-erp-fiscal.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">22/11/2026</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/11/22/integrar-sistemas-venda-direta-erp-fiscal/" class="hover:underline">Como integrar sistemas de venda direta com ERP fiscal?</a></h3>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">Entenda como integrar seu sistema de venda direta com ERPs como TOTVS e Bling para otimizar processos fiscais.</p>
+  </div>
+</article>
+  </div>
+</section>
+<!-- BLOG-LEIA-TAMBEM END -->
+    <!-- BLOG-CROSS-SITE START -->
+<!-- BLOG-CROSS-SITE END -->
+  </main>
+
+  <footer class="border-t border-white/15 bg-brand-dark/40">
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div class="grid gap-8 md:grid-cols-3">
+        <div>
+          <h2 class="text-xl font-semibold text-white">Sistema Venda Direta</h2>
+          <p class="mt-3 max-w-sm text-sm leading-7 text-white/80">A Sistema Venda Direta desenvolve soluções para operação comercial, vendas diretas e evolução tecnológica com IA aplicada.</p>
+          <p class="mt-3 text-sm text-white/80">Telefone: <a href="tel:+5511994566726" class="font-semibold hover:underline">11 99456-6726</a></p>
+        <p class="mt-3 text-sm text-white/80">Email: <a href="mailto:contato@sistemavendadireta.com.br" class="font-semibold hover:underline">contato@sistemavendadireta.com.br</a></p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-white">Navegacao</h3>
+          <nav class="mt-4 grid gap-2 text-sm text-white/85" aria-label="Mapa do site">
+            <a href="../../../../" class="hover:underline">Site principal</a>
+            <a href="../../../../inteligencia-artificial/" class="hover:underline">IA para MMN</a>
+            <a href="../../../../wordpress/" class="hover:underline">WordPress</a>
+            <a href="../../../../blog/" class="hover:underline">Blog</a>
+          </nav>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-white">Próximo passo</h3>
+          <p class="mt-3 text-sm leading-7 text-white/80">Resposta humana, sem fila generica. Fale com o time comercial do site.</p>
+          <a href="../../../../sistema-mmn/" class="mt-4 inline-flex rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.2em] text-white hover:bg-white/10">
+            Conhecer o sistema MMN
+          </a>
+        </div>
+      </div>
+      <div class="mt-8 border-t border-white/10 pt-4 text-xs text-white/45">© Sistema Venda Direta - Todos os direitos reservados.</div>
+    </div>
+  </footer>
+</body>
+</html>
