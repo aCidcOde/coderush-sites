@@ -21,6 +21,18 @@ Campos:
 return [
     [
         'data' => '2026-12-02',
+        'area' => 'site',
+        'titulo' => 'Fotos reais do sistema no site (home, Sistema MMN, promoção e demonstração)',
+        'porque' => 'Usuário: "acessa a demo e tira várias fotos pra pôr no site, não tem foto do sistema, analisa o que '
+            . 'pôr em cada lugar". O site só tinha ícones e uma animação genérica no topo.',
+        'efeito' => '9 telas da demonstração (escritório, rede, graduação, bônus, links, loja, painel, relatórios, plano) '
+            . '+ escritório no celular. Home: topo com painel + celular e galeria "O sistema por dentro"; '
+            . '/sistema-mmn/, /sistema-venda-direta/ e /demonstracao/ com as telas do assunto. Clique amplia; GA4 '
+            . 'telas_sistema. Nome da conta demo trocado e listas com nomes cortadas. ATENÇÃO: a própria demo mostra '
+            . 'nomes e empresas que parecem reais (rede, qualificação) e produtos do cliente no painel.',
+    ],
+    [
+        'data' => '2026-12-02',
         'area' => 'painel',
         'titulo' => 'Lead mostra o que a pessoa fez no simulador: zap, compartilhar, IA e comparar',
         'porque' => 'Usuário: "põe gatilhos pra gente saber o comportamento do cliente quando clica no zap, quando '

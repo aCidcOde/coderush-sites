@@ -330,7 +330,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
     .sis-desk img{display:block;width:100%;height:auto}
     .sis-cel{position:absolute;left:0;bottom:-22px;width:29%;border-radius:22px;overflow:hidden;border:6px solid #0b1220;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45)}
     .sis-cel img{display:block;width:100%;height:auto;aspect-ratio:390/600;object-fit:cover;object-position:top}
-    .sis-hero figcaption{margin:34px 0 0;text-align:right;font-size:.75rem;color:rgba(255,255,255,.6)}
+    .sis-hero figcaption{margin:30px 0 0;padding-left:34%;text-align:right;font-size:.75rem;line-height:1.4;color:rgba(255,255,255,.6)}
     @media (max-width:640px){.sis-hero{padding-left:14px}.sis-cel{width:32%;border-width:4px;border-radius:16px}}
     .svd-novo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#fbbf24;color:#004AAD;font:800 10px/1 Roboto,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px}
     .svd-novo::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:svd-pulso 1.6s ease-in-out infinite}
