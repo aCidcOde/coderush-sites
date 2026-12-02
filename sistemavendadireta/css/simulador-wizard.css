@@ -64,11 +64,32 @@
 .wz-salvos-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .wz-salvos h2 { font-size: 1.2rem; }
 .wz-salvos ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
-.wz-salvo { width: 100%; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nome seta" "info seta"; gap: 2px 12px; align-items: center; text-align: left; background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 16px; padding: 14px 16px; color: var(--wz-texto); cursor: pointer; font: inherit; }
-.wz-salvo:hover { background: var(--wz-card-2); }
-.wz-salvo-nome { grid-area: nome; font-weight: 700; }
-.wz-salvo-info { grid-area: info; color: var(--wz-mudo); font-size: .85rem; }
-.wz-salvo .wz-ic { grid-area: seta; color: var(--wz-acento); }
+/* cartao de plano salvo (02/12/2026): situacao, previa dos R$ 100, numeros, apagar */
+.wz-salvos ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.wz-salvo-card { position: relative; }
+.wz-salvo { width: 100%; height: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 18px; padding: 16px 52px 16px 16px; color: var(--wz-texto); cursor: pointer; font: inherit; transition: background .15s, border-color .15s; }
+.wz-salvo:hover { background: var(--wz-card-2); border-color: rgba(252, 211, 77, .45); }
+.wz-salvo > .wz-ic { position: absolute; right: 16px; bottom: 16px; color: var(--wz-acento); }
+.wz-salvo-st { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; }
+.wz-salvo-st .wz-ic { width: 24px; height: 24px; }
+.cor-ok .wz-salvo-st { background: rgba(25, 158, 112, .2); color: var(--wz-ok); }
+.cor-alerta .wz-salvo-st { background: rgba(250, 178, 25, .16); color: var(--wz-alerta); }
+.cor-erro .wz-salvo-st { background: rgba(208, 59, 59, .2); color: var(--wz-erro); }
+.wz-salvo-corpo { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.wz-salvo-nome { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+.wz-salvo-ver { font-size: .82rem; font-weight: 700; margin-top: -3px; }
+.cor-ok .wz-salvo-ver { color: var(--wz-ok); }
+.cor-alerta .wz-salvo-ver { color: var(--wz-alerta); }
+.cor-erro .wz-salvo-ver { color: var(--wz-erro); }
+.wz-salvo-barra { display: flex; gap: 2px; height: 9px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.wz-salvo-barra i { display: block; height: 100%; }
+.wz-salvo-legenda { font-size: .7rem; color: var(--wz-mudo); margin-top: -3px; }
+.wz-salvo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wz-chip { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--wz-texto-2); }
+.wz-chip .wz-ic { width: 14px; height: 14px; color: var(--wz-acento); }
+.wz-salvo-apagar { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--wz-mudo); cursor: pointer; }
+.wz-salvo-apagar .wz-ic { width: 18px; height: 18px; }
+.wz-salvo-apagar:hover { color: #fca5a5; background: rgba(208, 59, 59, .16); border-color: rgba(252, 165, 165, .35); }
 
 /* pergunta */
 .wz-q-grade { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }

@@ -197,6 +197,35 @@
   }
 
   // ......................................................................... inicio
+  // cartao de um plano salvo: situacao (icone e cor), previa dos R$ 100 e numeros
+  function cartaoPlano(p) {
+    var r = calc(p, "base").r, ver = VEREDITO[r.situacao] || VEREDITO.paga;
+    var seg = W.PERGUNTAS[0].opcoes.filter(function (o) { return o.v === p.resp.segmento; })[0];
+    var barra = FATIAS.map(function (f) {
+      var v = Math.max(0, r.por100[f.k]);
+      return v > 0 ? '<i style="flex:' + v.toFixed(2) + " 1 0;background:" + f.cor + '"></i>' : "";
+    }).join("");
+    function chip(ic, txt) { return '<span class="wz-chip">' + icone(ic) + txt + "</span>"; }
+    return '<li class="wz-salvo-card cor-' + ver.cor + '">' +
+      '<button type="button" class="wz-salvo" data-acao="abrir" data-id="' + p.id + '" aria-label="Abrir ' + esc(p.nome) + ": " + esc(ver.curto) + '">' +
+        '<span class="wz-salvo-st" aria-hidden="true">' + icone(ver.ic) + "</span>" +
+        '<span class="wz-salvo-corpo">' +
+          '<span class="wz-salvo-nome">' + esc(p.nome) + "</span>" +
+          '<span class="wz-salvo-ver">' + esc(ver.curto) + "</span>" +
+          '<span class="wz-salvo-barra" aria-hidden="true">' + barra + "</span>" +
+          '<span class="wz-salvo-legenda">a cada R$ 100 vendidos</span>' +
+          '<span class="wz-salvo-chips">' +
+            chip("presente", "R$ " + Math.round(r.por100.bonus) + " pra rede") +
+            chip("cofre", "R$ " + Math.round(r.por100.sobra) + " de sobra") +
+            chip("calendario", r.retorno ? "volta no mês " + r.retorno : "não volta em 12 meses") +
+            (seg ? chip(seg.icone, esc(seg.rot)) : "") +
+          "</span>" +
+        "</span>" + icone("seta") +
+      "</button>" +
+      '<button type="button" class="wz-salvo-apagar" data-acao="remover" data-ficar="1" data-id="' + p.id + '" aria-label="Apagar o plano ' + esc(p.nome) + '" title="Apagar">' + icone("lixo") + "</button>" +
+    "</li>";
+  }
+
   function telaInicio() {
     var salvos = estado.planos.filter(completo);
     var lista = salvos.length ? (
@@ -204,13 +233,7 @@
         '<div class="wz-salvos-topo"><h2 id="wz-salvos-t">Seus planos</h2>' +
         (salvos.length > 1 ? '<button type="button" class="wz-btn" data-acao="comparar">' + icone("comparar") + "Comparar os " + salvos.length + "</button>" : "") +
         "</div><ul>" +
-        salvos.map(function (p) {
-          var r = calc(p, "base").r;
-          return '<li><button type="button" class="wz-salvo" data-acao="abrir" data-id="' + p.id + '">' +
-            '<span class="wz-salvo-nome">' + esc(p.nome) + "</span>" +
-            '<span class="wz-salvo-info">R$ ' + Math.round(r.por100.bonus) + " pra rede · R$ " + Math.round(r.por100.sobra) +
-            " de sobra · " + (r.retorno ? "volta no mês " + r.retorno : "não volta em 12 meses") + "</span>" + icone("seta") + "</button></li>";
-        }).join("") + "</ul></section>") : "";
+        salvos.map(cartaoPlano).join("") + "</ul></section>") : "";
     return (
       '<section class="wz-inicio">' +
         '<span class="wz-selo">Simulador guiado · Plano de bônus</span>' +
@@ -865,11 +888,16 @@
       estado.atual = b.getAttribute("data-id"); gravar();
       ir("resultado");
     } else if (acao === "remover") {
-      var id = b.getAttribute("data-id");
+      var id = b.getAttribute("data-id"), alvo = estado.planos.filter(function (x) { return x.id === id; })[0];
+      // usuario, 02/12: "faltou opcao de poder apagar, com confirm"
+      if (!alvo || !window.confirm("Apagar o plano “" + alvo.nome + "”? Não dá pra desfazer.")) return;
       estado.planos = estado.planos.filter(function (x) { return x.id !== id; });
       if (estado.atual === id) estado.atual = (estado.planos[estado.planos.length - 1] || {}).id || null;
       gravar();
-      ir(estado.planos.filter(completo).length ? "comparar" : "inicio");
+      evento("simw_apagar");
+      aviso("Plano apagado.");
+      if (b.hasAttribute("data-ficar")) render();
+      else ir(estado.planos.filter(completo).length ? "comparar" : "inicio");
     }
   });
 
