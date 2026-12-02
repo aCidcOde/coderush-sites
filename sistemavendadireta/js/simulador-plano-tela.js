@@ -60,7 +60,9 @@
 
   var estado = { cfg: null, cenario: "base", mes: 12, aba: "plano", res: {}, usou: false, origem: "padrao", abertos: {} };
   function nome(k) { return SIM.nomeBonus(estado.cfg, k); }
-  function marcarUso() { if (!estado.usou) { estado.usou = true; evento("simulador_plano_uso"); } }
+  function marcarUso() { estado.sujo = true; if (!estado.usou) { estado.usou = true; evento("simulador_plano_uso"); } }
+  // "?" de ajuda ao lado do rotulo (js/simulador-ajuda.js; sem ele, nada aparece)
+  function ajudaQ(chave, rot) { return window.SIMAJUDA && window.SIMAJUDA.botao ? window.SIMAJUDA.botao(chave, rot) : ""; }
 
   // ------------------------------------------------------ carregar / salvar
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -77,7 +79,7 @@
   function carregar() {
     var cfg = null;
     var m = location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/);
-    if (m) { try { cfg = abrirPacote(JSON.parse(b64dec(m[1]))); estado.origem = "link"; } catch (e) { cfg = null; } }
+    if (m) { try { cfg = abrirPacote(JSON.parse(b64dec(m[1]))); estado.origem = "link"; estado.origemTipo = "p"; } catch (e) { cfg = null; } }
     // link curto do simulador guiado (#w=, 02/12/2026): so as respostas; o
     // SIMW (js/simulador-wizard.js) remonta o plano igual ao guiado
     var w = location.hash.match(/[#&]w=([^&]+)/);
@@ -85,7 +87,7 @@
       try {
         var resp = window.SIMW.decodificar(w[1]);
         if (resp) {
-          cfg = window.SIMW.montarPlano(resp); estado.origem = "link";
+          cfg = window.SIMW.montarPlano(resp); estado.origem = "link"; estado.origemTipo = "w";
           var k = location.hash.match(/[#&]k=(conservador|base|expansao)/);
           if (k) estado.cenario = k[1];
         }
@@ -94,11 +96,136 @@
     if (!cfg) {
       try {
         var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
-        if (s && s.v) { cfg = abrirPacote(s); estado.origem = "salvo"; }
+        // rascunho automatico (02/12/2026): F5 volta com o que estava na tela
+        if (s && s.v) { cfg = abrirPacote(s); estado.origem = s.d && Object.keys(s.d).length ? "salvo" : "padrao"; estado.salvoId = s.salvoId || null; }
       } catch (e) { cfg = null; }
     }
     estado.cfg = SIM.normalizar(cfg || SIM.planoPadrao());
   }
+  function salvarRascunho() {
+    try { var p = pacote(); p.salvoId = estado.salvoId || null; localStorage.setItem(CHAVE, JSON.stringify(p)); } catch (e) {}
+  }
+
+  // ------------------------------------------- meus planos: carregar e salvar
+  // Usuario, 02/12: "no avancado ele pode tb carregar um que ja tinha feito, pra
+  // refinar o plano". Lista os planos completos do guiado (svd-sim-planos, que o
+  // SIMW remonta igual ao "ajuste fino") e os salvos aqui (svd-sim-avancados).
+  var CHAVE_GUIADO = "svd-sim-planos", CHAVE_SALVOS = "svd-sim-avancados", MAX_SALVOS = 10;
+  function lerJson(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function planosGuiados() {
+    var s = lerJson(CHAVE_GUIADO), W = window.SIMW;
+    if (!s || !Array.isArray(s.planos) || !W) return [];
+    return s.planos.filter(function (p) { return p && p.resp && W.PERGUNTAS.every(function (q) { return p.resp[q.id] !== undefined; }); });
+  }
+  function salvos() { var s = lerJson(CHAVE_SALVOS); return s && Array.isArray(s.planos) ? s.planos.filter(function (x) { return x && x.id && x.pacote; }) : []; }
+  function gravarSalvos(l) { try { localStorage.setItem(CHAVE_SALVOS, JSON.stringify({ planos: l.slice(0, MAX_SALVOS) })); return true; } catch (e) { return false; } }
+  function resumoGuiado(p) {
+    var W = window.SIMW, r = W.completar(p.resp);
+    var seg = W.PERGUNTAS[0].opcoes.filter(function (o) { return o.v === r.segmento; })[0];
+    return [seg ? seg.rot : "", r.modelo === "svd" ? "bônus completo" : "bônus simples", "teto de " + fDec.format(r.generosidade) + "%"].filter(Boolean).join(" · ");
+  }
+  function quando(iso) {
+    try { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  function contarPlanos() {
+    var g = planosGuiados().length, s = salvos().length, n = g + s, b = $("#btn-carregar-n"), d = $("#sim-carregar-dica");
+    if (b) { b.hidden = !n; b.textContent = n; }
+    if (d) {
+      d.hidden = !n;
+      d.innerHTML = !n ? "" : (g ? "Já fez um plano no modo guiado? " : "Você tem " + s + (s === 1 ? " plano salvo. " : " planos salvos. ")) +
+        '<button type="button" class="sim-link" data-carregar>' + (g ? "Carregar e refinar aqui" : "Carregar") + " (" + n + ")</button>";
+    }
+  }
+  function dialogoPlanos() {
+    var d = $("#sim-planos");
+    if (d) return d;
+    d = document.createElement("div");
+    d.id = "sim-planos"; d.className = "sim sim-dlg nao-imprime"; d.hidden = true;
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "sim-planos-t");
+    d.innerHTML = '<div class="caixa"><button type="button" class="x" data-dlg-fechar aria-label="Fechar">&times;</button>' +
+      '<p class="selo">Meus planos</p><h2 id="sim-planos-t">Carregar um plano</h2>' +
+      '<p class="sub">Abra um plano que você já fez pra refinar aqui. O plano da tela é trocado pelo escolhido.</p>' +
+      '<div id="sim-planos-lista"></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d || (ev.target.closest && ev.target.closest("[data-dlg-fechar]"))) { fecharPlanos(); return; }
+      var b = ev.target.closest ? ev.target.closest("button") : null;
+      if (!b) return;
+      if (b.dataset.abrirGuiado) abrirGuiado(b.dataset.abrirGuiado);
+      else if (b.dataset.abrirSalvo) abrirSalvo(b.dataset.abrirSalvo);
+      else if (b.dataset.apagarSalvo) apagarSalvo(b.dataset.apagarSalvo);
+    });
+    d.addEventListener("keydown", function (ev) { if (ev.key === "Escape") fecharPlanos(); });
+    return d;
+  }
+  var focoAntes = null;
+  function abrirPlanos() {
+    var d = dialogoPlanos(), g = planosGuiados(), s = salvos(), h = "";
+    function item(nomeP, sub, attr, extra) {
+      return '<li><div class="info"><strong>' + esc(nomeP) + "</strong><span>" + esc(sub) + '</span></div><div class="acoes">' + extra +
+        '<button type="button" class="sim-btn forte" ' + attr + ">Abrir</button></div></li>";
+    }
+    if (g.length) h += '<p class="sim-grupo-tit">Feitos no modo guiado</p><ul class="lista">' + g.map(function (p) {
+      return item(p.nome || "Plano sem nome", resumoGuiado(p), 'data-abrir-guiado="' + esc(p.id) + '"', "");
+    }).join("") + "</ul>";
+    if (s.length) h += '<p class="sim-grupo-tit">Salvos aqui no avançado</p><ul class="lista">' + s.map(function (p) {
+      return item(p.nome, "salvo em " + quando(p.quando) + (p.id === estado.salvoId ? " · aberto agora" : ""), 'data-abrir-salvo="' + esc(p.id) + '"',
+        '<button type="button" class="sim-mini" data-apagar-salvo="' + esc(p.id) + '" aria-label="Apagar ' + esc(p.nome) + '">Apagar</button>');
+    }).join("") + "</ul>";
+    if (!h) h = '<p class="vazio">Nenhum plano salvo ainda. <a href="guiado/">Faça um no modo guiado</a> (10 perguntas) ou monte aqui e toque em <strong>Salvar</strong>.</p>';
+    $("#sim-planos-lista").innerHTML = h;
+    focoAntes = document.activeElement;
+    d.hidden = false; document.documentElement.classList.add("sim-dlg-aberto");
+    var f = d.querySelector("[data-abrir-guiado], [data-abrir-salvo], a, .x");
+    if (f) f.focus();
+    evento("simulador_carregar_aberto", { guiados: g.length, salvos: s.length });
+  }
+  function fecharPlanos() {
+    var d = $("#sim-planos");
+    if (!d || d.hidden) return;
+    d.hidden = true; document.documentElement.classList.remove("sim-dlg-aberto");
+    if (focoAntes && focoAntes.focus) try { focoAntes.focus(); } catch (e) {}
+  }
+  function podeTrocar() {
+    return !estado.sujo || window.confirm("Trocar o plano da tela pelo escolhido? As mudanças que você não salvou se perdem.");
+  }
+  function trocarPara(cfg, salvoId, msg, de) {
+    estado.cfg = SIM.normalizar(cfg); estado.salvoId = salvoId; estado.abertos = {}; estado.sujo = false;
+    fecharPlanos(); montarTudo(); salvarRascunho(); contarPlanos(); irPara("plano");
+    aviso(msg); evento("simulador_carregar", { de: de });
+  }
+  function abrirGuiado(id) {
+    var p = planosGuiados().filter(function (x) { return String(x.id) === id; })[0];
+    if (!p || !podeTrocar()) return;
+    estado.cenario = "base";
+    trocarPara(window.SIMW.montarPlano(p.resp), null, "“" + (p.nome || "Plano") + "” carregado do modo guiado. Agora refine as regras.", "guiado");
+  }
+  function abrirSalvo(id) {
+    var p = salvos().filter(function (x) { return x.id === id; })[0];
+    if (!p || !podeTrocar()) return;
+    var cfg;
+    try { cfg = abrirPacote(p.pacote); } catch (e) { aviso("Não deu pra abrir esse plano."); return; }
+    trocarPara(cfg, p.id, "“" + p.nome + "” carregado.", "avancado");
+  }
+  function apagarSalvo(id) {
+    var l = salvos(), p = l.filter(function (x) { return x.id === id; })[0];
+    if (!p || !window.confirm("Apagar “" + p.nome + "” dos seus planos?")) return;
+    gravarSalvos(l.filter(function (x) { return x.id !== id; }));
+    if (estado.salvoId === id) { estado.salvoId = null; salvarRascunho(); }
+    contarPlanos(); abrirPlanos();
+  }
+  function salvarPlano() {
+    var c = estado.cfg, l = salvos();
+    var nomeP = (c.nomePlano || "").trim() || (c.empresa || "").trim() || "Meu plano";
+    var it = { id: estado.salvoId || "a" + Date.now().toString(36), nome: nomeP, quando: new Date().toISOString(), pacote: pacote() };
+    l = l.filter(function (x) { return x.id !== it.id; });
+    l.unshift(it);
+    if (!gravarSalvos(l)) { aviso("Não deu para salvar neste navegador. Use o link."); return; }
+    estado.salvoId = it.id; estado.sujo = false; salvarRascunho(); contarPlanos();
+    aviso("Salvo em Meus planos: " + nomeP + ". Abra de novo pelo Carregar.");
+    evento("simulador_salvar");
+  }
+
   function linkCompartilhavel() { return location.origin + location.pathname + "#p=" + b64enc(JSON.stringify(pacote())); }
   function aviso(txt) {
     var t = document.createElement("div");
@@ -123,19 +250,19 @@
     var un = opc.un ? "<small>" + esc(opc.un) + "</small>" : "";
     var est = opc.estrutural ? ' data-estrutural="' + opc.estrutural + '"' : "";
     if (opc.tipo === "check") {
-      return '<div><label class="sim-check"><input type="checkbox" data-path="' + path + '"' + est + (v ? " checked" : "") + "> " + esc(rotulo) + "</label>" + ajuda + "</div>";
+      return '<div><label class="sim-check"><input type="checkbox" data-path="' + path + '"' + est + (v ? " checked" : "") + "> " + esc(rotulo) + ajudaQ(path, rotulo) + "</label>" + ajuda + "</div>";
     }
     if (opc.tipo === "select") {
-      return '<label class="sim-campo"><span>' + esc(rotulo) + un + '</span><select class="sim-in" data-path="' + path + '"' + est +
+      return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + un + '</span><select class="sim-in" data-path="' + path + '"' + est +
         (opc.texto ? ' data-texto="1"' : "") + ">" + opc.opcoes.map(function (o) {
           return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>";
         }).join("") + "</select>" + ajuda + "</label>";
     }
     if (opc.tipo === "texto") {
-      return '<label class="sim-campo"><span>' + esc(rotulo) + '</span><input class="sim-in" data-texto="1" data-path="' + path + '"' + est + ' value="' + esc(v) + '" maxlength="' + (opc.max || 80) + '"' +
+      return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + '</span><input class="sim-in" data-texto="1" data-path="' + path + '"' + est + ' value="' + esc(v) + '" maxlength="' + (opc.max || 80) + '"' +
         (opc.placeholder ? ' placeholder="' + esc(opc.placeholder) + '"' : "") + ">" + ajuda + "</label>";
     }
-    return '<label class="sim-campo"><span>' + esc(rotulo) + un + '</span><input class="sim-in" type="number" inputmode="decimal" data-path="' + path + '" value="' + esc(v) + '"' +
+    return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + un + '</span><input class="sim-in" type="number" inputmode="decimal" data-path="' + path + '" value="' + esc(v) + '"' +
       (opc.min != null ? ' min="' + opc.min + '"' : "") + (opc.max != null ? ' max="' + opc.max + '"' : "") + ' step="' + (opc.step || "any") + '">' + ajuda + "</label>";
   }
   // tabela de niveis ou geracoes, com botoes de por e tirar
@@ -147,7 +274,7 @@
       '<div class="sim-mini-acoes">' +
       '<button type="button" class="sim-mini" data-acao="mais" data-lista="' + path + '"' + (arr.length >= max ? " disabled" : "") + ">+ " + rot.toLowerCase() + "</button>" +
       '<button type="button" class="sim-mini" data-acao="menos" data-lista="' + path + '"' + (arr.length <= 1 ? " disabled" : "") + ">− " + rot.toLowerCase() + "</button>" +
-      '<span data-soma="' + path + '" data-rot="' + rot.toLowerCase() + "|" + plural + '"></span></div>';
+      '<span data-soma="' + path + '" data-rot="' + rot.toLowerCase() + "|" + plural + '"></span>' + ajudaQ(path, "Tabela de " + plural) + "</div>";
   }
   function renderSomas() {
     $$("[data-soma]").forEach(function (el) {
@@ -781,7 +908,7 @@
       '<div class="cab">' + chave +
       '<button type="button" class="abre" data-bloco-abre="' + b.k + '" aria-expanded="' + aberto + '" aria-controls="bc-' + b.k + '">' +
       '<span class="tit">' + (COR[b.k] ? '<span class="sim-cor" style="background:' + COR[b.k] + '"></span>' : "") + esc(b.tit) + apelido + "</span>" +
-      '<span class="sub" data-ficha="' + b.k + '">' + fichaTexto(b) + "</span></button></div>" +
+      '<span class="sub" data-ficha="' + b.k + '">' + fichaTexto(b) + "</span></button>" + ajudaQ("bloco." + b.k, b.tit) + "</div>" +
       '<div class="corpo" id="bc-' + b.k + '"' + (aberto ? "" : " hidden") + ">" +
       '<p class="desc">' + b.desc + ' <span class="svd">' + b.svd + "</span></p>" +
       (b.bonus ? '<div class="sim-grid sim-g3">' + campo("nomes." + b.k, "Nome no seu plano", { tipo: "texto", max: 40, placeholder: nomePadrao(b.k), estrutural: "change" }) + "</div>" : "") +
@@ -1002,6 +1129,7 @@
   // --------------------------------------------------------------- geral
   function atualizar() {
     calcular();
+    salvarRascunho();
     renderHero(); renderRede(); renderSaude(); renderValoresBonus(); renderMargens(); renderRodape(); atualizarCta(); renderCarreira();
     renderFichas(); renderResumoPlano(); renderOperacao();
   }
@@ -1013,8 +1141,11 @@
     });
     montarModelos(); montarPlano(); montarBonus(); montarPremissas(); renderTitulosEmpresa(); atualizar();
   }
+  var ABAS = ["plano", "operacao", "saude", "rede", "bonus", "verificacoes"];
   function abrirAba(a) {
+    if (ABAS.indexOf(a) < 0) a = "plano";
     estado.aba = a;
+    try { sessionStorage.setItem("svd-sim-aba", a); } catch (e) {}
     $$(".sim-abas [role=tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.aba === a)); });
     $$(".sim-painel").forEach(function (p) { p.hidden = p.id !== "aba-" + a; });
     if (a === "operacao") montarPremissas();
@@ -1091,10 +1222,13 @@
     $("#c-menos").addEventListener("click", function () { var ls = $$("#c-linhas label"); if (ls.length > 1) { ls[ls.length - 1].remove(); renderCarreira(); } });
     $("#calc-carreira").addEventListener("input", renderCarreira);
 
-    $("#btn-salvar").addEventListener("click", function () {
-      try { localStorage.setItem(CHAVE, JSON.stringify(pacote())); aviso("Simulação salva neste navegador."); evento("simulador_salvar"); }
-      catch (e) { aviso("Não deu para salvar neste navegador. Use o link."); }
+    document.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest("[data-salvar], [data-carregar]") : null;
+      if (!t) return;
+      if (t.hasAttribute("data-salvar")) salvarPlano(); else abrirPlanos();
     });
+    // outra aba salvou um plano no guiado: atualiza a contagem
+    window.addEventListener("storage", function (ev) { if (ev.key === CHAVE_GUIADO || ev.key === CHAVE_SALVOS) contarPlanos(); });
     $("#btn-link").addEventListener("click", function () {
       var url = linkCompartilhavel();
       history.replaceState(null, "", url);
@@ -1129,11 +1263,20 @@
     });
     $$(".sim-cta-zap").forEach(function (a) { a.addEventListener("mousedown", atualizarCta); a.addEventListener("focus", atualizarCta); });
 
+    // vagas fixas do "?" na pagina (KPIs, cenarios, rodape)
+    $$("[data-ajuda-slot]").forEach(function (s) { s.outerHTML = ajudaQ(s.dataset.ajudaSlot, s.dataset.rot || ""); });
     montarTudo();
     renderVerificacoes();
-    abrirAba(estado.origem === "link" ? "rede" : "plano");
-    if (estado.origem === "link") aviso("Simulação aberta a partir do link compartilhado.");
-    else if (estado.origem === "salvo") aviso("Sua simulação salva foi carregada.");
+    contarPlanos();
+    var abaSalva = null;
+    try { abaSalva = sessionStorage.getItem("svd-sim-aba"); } catch (e) {}
+    abrirAba(estado.origemTipo === "p" ? "saude" : estado.origemTipo === "w" ? "plano" : abaSalva || "plano");
+    if (estado.origem === "link") {
+      aviso(estado.origemTipo === "w" ? "Plano do modo guiado aberto. Agora ajuste as regras." : "Simulação aberta a partir do link compartilhado.");
+      // o rascunho ja tem o plano do link: sem o hash, F5 volta com as mudancas
+      try { sessionStorage.setItem("svd-sim-modo", "avancado"); } catch (e) {}
+      history.replaceState(null, "", location.pathname + (location.search || "?modo=avancado"));
+    } else if (estado.origem === "salvo") aviso("Continuando de onde você parou.");
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

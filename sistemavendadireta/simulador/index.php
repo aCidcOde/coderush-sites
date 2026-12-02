@@ -115,6 +115,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <link rel="stylesheet" href="../css/site-optimizations.css?v=<?= $v('css/site-optimizations.css') ?>" />
   <link rel="stylesheet" href="../css/styles.css?v=<?= $v('css/styles.css') ?>" />
   <link rel="stylesheet" href="../css/simulador.css?v=<?= $v('css/simulador.css') ?>" />
+  <?php if (is_file(__DIR__ . '/../css/simulador-ajuda.css')): ?><link rel="stylesheet" href="../css/simulador-ajuda.css?v=<?= $v('css/simulador-ajuda.css') ?>" /><?php endif; ?>
   <?php include __DIR__ . '/../inc/analytics.php'; ?>
   <?php /* cadastro antes do simulador (02/12/2026): trava ANTES de pintar, pra o
            simulador usavel nao piscar; quem destrava e o inc/zap-gate.php */ ?>
@@ -158,19 +159,21 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
           <label for="sim-empresa">Nome da sua empresa</label>
           <input id="sim-empresa" class="sim-in" style="max-width:320px" data-path="empresa" data-texto="1" maxlength="80" placeholder="Ex.: Minha Marca Cosméticos" autocomplete="organization" />
         </div>
+        <p class="sim-carregar-dica nao-imprime" id="sim-carregar-dica" hidden></p>
         <div class="nao-imprime" style="margin-top:14px">
           <div class="sim-seg" role="group" aria-label="Cenário da projeção">
             <button type="button" data-cenario="conservador" aria-pressed="false">Conservador</button>
             <button type="button" data-cenario="base" aria-pressed="true">Base</button>
             <button type="button" data-cenario="expansao" aria-pressed="false">Expansão</button>
           </div>
+          <span data-ajuda-slot="cenarios" data-rot="Cenários"></span>
         </div>
       </div>
       <div class="sim-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-        <div class="sim-kpi"><div class="rot">Consultores ativos no mês 12</div><div class="val" id="k-ativos">—</div><div class="sub" id="k-ativos-sub"></div></div>
-        <div class="sim-kpi"><div class="rot">Faturamento no mês 12</div><div class="val" id="k-fat">—</div><div class="sub" id="k-fat-sub"></div></div>
-        <div class="sim-kpi"><div class="rot">Bônus projetados no ano</div><div class="val" id="k-bonus">—</div><div class="sub" id="k-bonus-sub"></div></div>
-        <div class="sim-kpi"><div class="rot">Caixa no fim do ano</div><div class="val" id="k-caixa">—</div><div class="sub" id="k-caixa-sub"></div></div>
+        <div class="sim-kpi"><div class="rot">Consultores ativos no mês 12<span data-ajuda-slot="kpi.ativos" data-rot="Consultores ativos"></span></div><div class="val" id="k-ativos">—</div><div class="sub" id="k-ativos-sub"></div></div>
+        <div class="sim-kpi"><div class="rot">Faturamento no mês 12<span data-ajuda-slot="kpi.faturamento" data-rot="Faturamento"></span></div><div class="val" id="k-fat">—</div><div class="sub" id="k-fat-sub"></div></div>
+        <div class="sim-kpi"><div class="rot">Bônus projetados no ano<span data-ajuda-slot="kpi.bonus" data-rot="Bônus projetados"></span></div><div class="val" id="k-bonus">—</div><div class="sub" id="k-bonus-sub"></div></div>
+        <div class="sim-kpi"><div class="rot">Caixa no fim do ano<span data-ajuda-slot="kpi.caixa" data-rot="Caixa no fim do ano"></span></div><div class="val" id="k-caixa">—</div><div class="sub" id="k-caixa-sub"></div></div>
       </div>
     </section>
     <p class="sim-aviso" style="margin:0 0 18px">
@@ -178,29 +181,36 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       O cálculo roda no seu navegador e nada é enviado.
     </p>
 
+    <?php /* 02/12/2026, usuario: "arruma isso ta confuso tudo junto". As 6 abas
+             lado a lado ("Monte" e "Veja" misturados) viram 3 passos em ordem e,
+             separado, o que e aprofundamento. */ ?>
     <nav class="sim-abas" aria-label="Partes do simulador">
-      <div role="tablist">
-        <span class="sim-abas-rot" aria-hidden="true">Monte</span>
-        <button type="button" role="tab" data-aba="plano" aria-selected="true">Seu plano</button>
-        <button type="button" role="tab" data-aba="operacao" aria-selected="false">Sua rede</button>
-        <span class="sim-abas-rot" aria-hidden="true">Veja</span>
-        <button type="button" role="tab" data-aba="rede" aria-selected="false">Potencial da rede</button>
-        <button type="button" role="tab" data-aba="saude" aria-selected="false">Saúde da operação</button>
-        <button type="button" role="tab" data-aba="bonus" aria-selected="false">Bônus em detalhe</button>
-        <button type="button" role="tab" data-aba="verificacoes" aria-selected="false">Verificações</button>
+      <div class="sim-passos" role="tablist" aria-label="Passos">
+        <button type="button" role="tab" data-aba="plano" aria-selected="true"><span class="n">1</span><span class="t">Regras<span class="lg"> do plano</span></span></button>
+        <span class="seta" aria-hidden="true"></span>
+        <button type="button" role="tab" data-aba="operacao" aria-selected="false"><span class="n">2</span><span class="t">Rede<span class="lg"> e custos</span></span></button>
+        <span class="seta" aria-hidden="true"></span>
+        <button type="button" role="tab" data-aba="saude" aria-selected="false"><span class="n">3</span><span class="t">Resultado</span></button>
+      </div>
+      <div class="sim-mais" role="tablist" aria-label="Mais detalhes">
+        <span class="sim-abas-rot" aria-hidden="true">Mais detalhes</span>
+        <button type="button" role="tab" data-aba="rede" aria-selected="false">Crescimento<span class="lg"> da rede</span></button>
+        <button type="button" role="tab" data-aba="bonus" aria-selected="false">Cada bônus</button>
+        <button type="button" role="tab" data-aba="verificacoes" aria-selected="false">Conferência<span class="lg"> do cálculo</span></button>
       </div>
     </nav>
 
     <!-- SEU PLANO -->
-    <section id="aba-plano" class="sim-painel sim-sec" role="tabpanel" aria-label="Seu plano">
+    <section id="aba-plano" class="sim-painel sim-sec" role="tabpanel" aria-label="Passo 1: regras do plano">
       <header>
         <div>
-          <h2>Monte o seu plano</h2>
+          <p class="sim-passo-de">Passo 1 de 3</p>
+          <h2>Regras do plano</h2>
           <div class="sim-barra"></div>
           <p>Escolha um modelo para começar e ajuste bloco a bloco: ligue o que o seu plano paga, desligue o que não paga e mude níveis, títulos e porcentagens. A projeção recalcula a cada mudança.</p>
         </div>
       </header>
-      <p class="sim-grupo-tit nao-imprime">Comece de um modelo</p>
+      <p class="sim-grupo-tit nao-imprime">Comece de um modelo<span data-ajuda-slot="modelos" data-rot="Modelos de plano"></span></p>
       <div class="sim-modelos nao-imprime" id="pl-modelos" role="group" aria-label="Modelos de plano"></div>
       <div class="sim-montar">
         <div id="pl-blocos" class="nao-imprime"></div>
@@ -209,7 +219,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
             <p class="rot">Seu plano agora</p>
             <h3 id="pl-nome" style="margin-top:6px">Plano SVD</h3>
             <p class="sim-aviso" id="pl-base" style="margin-top:4px"></p>
-            <p class="sim-grupo-tit" style="margin:16px 0 0">O que um pedido distribui, no máximo</p>
+            <p class="sim-grupo-tit" style="margin:16px 0 0">O que um pedido distribui, no máximo<span data-ajuda-slot="teto-pedido" data-rot="O que um pedido distribui"></span></p>
             <div class="sim-teto" id="pl-teto"></div>
             <p class="sim-grupo-tit" style="margin:16px 0 0">O que o plano tem</p>
             <ul class="sim-ficha" id="pl-ficha"></ul>
@@ -217,16 +227,18 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
             <label class="sim-campo nao-imprime" style="margin-top:14px"><span>Nome do plano</span><input class="sim-in" data-path="nomePlano" data-texto="1" maxlength="60" /></label>
           </div>
           <div id="pl-result" class="sim-veredito mini"></div>
-          <button type="button" class="sim-btn forte nao-imprime" data-ir="rede">Ver a rede crescer</button>
+          <button type="button" class="sim-btn forte nao-imprime sim-so-lado" data-ir="operacao">Continuar: rede e custos</button>
         </aside>
       </div>
+      <div class="sim-passo-nav nao-imprime"><span></span><button type="button" class="sim-btn forte" data-ir="operacao">Continuar: rede e custos <span aria-hidden="true">&rarr;</span></button></div>
     </section>
 
     <!-- SUA REDE -->
-    <section id="aba-operacao" class="sim-painel sim-sec" role="tabpanel" aria-label="Sua rede" hidden>
+    <section id="aba-operacao" class="sim-painel sim-sec" role="tabpanel" aria-label="Passo 2: rede e custos" hidden>
       <header>
         <div>
-          <h2>Sua rede e a operação</h2>
+          <p class="sim-passo-de">Passo 2 de 3</p>
+          <h2>Rede e custos</h2>
           <div class="sim-barra"></div>
           <p>Como a rede começa e cresce, o que consultores e clientes compram, o preço do produto e quanto custa operar. São os números do cenário base; o conservador e o de expansão saem deles.</p>
         </div>
@@ -252,16 +264,18 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
             <div class="sim-graf sim-arvore" id="g-arvore-op" style="margin-top:10px"></div>
             <p class="sim-aviso">Uma linha fundadora, ilustrada.</p>
           </div>
-          <button type="button" class="sim-btn forte" data-ir="rede">Ver o potencial da rede</button>
+          <button type="button" class="sim-btn forte sim-so-lado" data-ir="saude">Ver o resultado</button>
         </aside>
       </div>
+      <div class="sim-passo-nav nao-imprime"><button type="button" class="sim-btn" data-ir="plano"><span aria-hidden="true">&larr;</span> Regras do plano</button><button type="button" class="sim-btn forte" data-ir="saude">Ver o resultado <span aria-hidden="true">&rarr;</span></button></div>
     </section>
 
     <!-- POTENCIAL DA REDE -->
-    <section id="aba-rede" class="sim-painel sim-sec" role="tabpanel" aria-label="Potencial da rede" hidden>
+    <section id="aba-rede" class="sim-painel sim-sec" role="tabpanel" aria-label="Crescimento da rede" hidden>
       <header>
         <div>
-          <h2>Potencial da rede da <span class="sim-nome-empresa">sua empresa</span></h2>
+          <p class="sim-passo-de">Mais detalhes</p>
+          <h2>Crescimento da rede da <span class="sim-nome-empresa">sua empresa</span></h2>
           <div class="sim-barra"></div>
           <p>Veja a rede crescer, quem já chega a um título e de onde vem cada bônus. Escolha o mês para ver a fotografia daquele momento.</p>
         </div>
@@ -319,13 +333,15 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
           <div id="c-saida"></div>
         </div>
       </div>
+      <div class="sim-passo-nav nao-imprime"><button type="button" class="sim-btn" data-ir="saude"><span aria-hidden="true">&larr;</span> Voltar ao resultado</button><span></span></div>
     </section>
 
     <!-- SAUDE DA OPERACAO -->
-    <section id="aba-saude" class="sim-painel sim-sec" role="tabpanel" aria-label="Saúde da operação" hidden>
+    <section id="aba-saude" class="sim-painel sim-sec" role="tabpanel" aria-label="Passo 3: resultado" hidden>
       <header>
         <div>
-          <h2>Saúde da operação</h2>
+          <p class="sim-passo-de">Passo 3 de 3</p>
+          <h2>Resultado: o plano fecha a conta?</h2>
           <div class="sim-barra"></div>
           <p>O lado da empresa: faturamento pelo valor pago, custo do produto, bônus projetados, custos e caixa. É aqui que se vê se o plano fecha a conta.</p>
         </div>
@@ -353,32 +369,37 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         <p>Cada bônus aparece na base certa (PB ou reais) e só uma vez: fundos e comissões não se somam em dobro.</p>
         <div class="sim-tabela-wrap" style="margin-top:10px" id="t-dre"></div>
       </div>
+      <div class="sim-passo-nav nao-imprime"><button type="button" class="sim-btn" data-ir="operacao"><span aria-hidden="true">&larr;</span> Rede e custos</button><button type="button" class="sim-btn forte" data-salvar>Salvar em Meus planos</button></div>
     </section>
 
     <!-- BONUS -->
-    <section id="aba-bonus" class="sim-painel sim-sec" role="tabpanel" aria-label="Bônus do plano" hidden>
+    <section id="aba-bonus" class="sim-painel sim-sec" role="tabpanel" aria-label="Cada bônus em detalhe" hidden>
       <header>
         <div>
-          <h2>Os bônus em detalhe</h2>
+          <p class="sim-passo-de">Mais detalhes</p>
+          <h2>Cada bônus em detalhe</h2>
           <div class="sim-barra"></div>
-          <p>Abra cada bônus para ver a fórmula, os requisitos e o efeito de mudar uma variável. As regras se mudam na aba Seu plano. <strong>Potencial</strong> é a tabela cheia; <strong>elegível</strong>, o que tem quem receba na rede; <strong>projetado</strong>, o que sai do caixa.</p>
+          <p>Abra cada bônus para ver a fórmula, os requisitos e o efeito de mudar uma variável. As regras se mudam no passo 1, Regras do plano. <strong>Potencial</strong> é a tabela cheia; <strong>elegível</strong>, o que tem quem receba na rede; <strong>projetado</strong>, o que sai do caixa.</p>
         </div>
         <label class="sim-campo nao-imprime" style="min-width:150px"><span>Valores do</span><select class="sim-in sim-mes" aria-label="Mês dos valores"></select></label>
       </header>
       <div id="b-lista" class="sim-grid"></div>
+      <div class="sim-passo-nav nao-imprime"><button type="button" class="sim-btn" data-ir="saude"><span aria-hidden="true">&larr;</span> Voltar ao resultado</button><span></span></div>
     </section>
 
     <!-- VERIFICACOES -->
-    <section id="aba-verificacoes" class="sim-painel sim-sec sim-verif" role="tabpanel" aria-label="Verificações" hidden>
+    <section id="aba-verificacoes" class="sim-painel sim-sec sim-verif" role="tabpanel" aria-label="Conferência do cálculo" hidden>
       <header>
         <div>
-          <h2>Verificações do cálculo</h2>
+          <p class="sim-passo-de">Mais detalhes</p>
+          <h2>Conferência do cálculo</h2>
           <div class="sim-barra"></div>
           <p>Casos simples, conferidos no seu navegador contra as regras do Plano SVD original e dos blocos do construtor, para você confiar nos números.</p>
         </div>
       </header>
       <p id="v-resumo" style="font-weight:700"></p>
       <ul id="v-lista" style="margin-top:8px"></ul>
+      <div class="sim-passo-nav nao-imprime"><button type="button" class="sim-btn" data-ir="saude"><span aria-hidden="true">&larr;</span> Voltar ao resultado</button><span></span></div>
     </section>
 
     <section class="sim-sec nao-imprime">
@@ -403,11 +424,12 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <div class="sim sim-rodape nao-imprime">
     <div>
       <div class="item"><span>Cenário</span><strong id="f-cenario">Base</strong></div>
-      <div class="item"><span>Bônus no mês 12</span><strong id="f-payout">—</strong></div>
-      <div class="item opc"><span>Sobra no mês 12</span><strong id="f-sobra">—</strong></div>
-      <div class="item"><span>Caixa em 12 meses</span><strong id="f-caixa">—</strong></div>
+      <div class="item"><span>Bônus no mês 12<span data-ajuda-slot="rodape.payout" data-rot="Bônus no mês 12"></span></span><strong id="f-payout">—</strong></div>
+      <div class="item opc"><span>Sobra no mês 12<span data-ajuda-slot="rodape.sobra" data-rot="Sobra no mês 12"></span></span><strong id="f-sobra">—</strong></div>
+      <div class="item"><span>Caixa em 12 meses<span data-ajuda-slot="rodape.caixa" data-rot="Caixa em 12 meses"></span></span><strong id="f-caixa">—</strong></div>
       <div class="acoes">
-        <button type="button" class="sim-btn" id="btn-salvar">Salvar</button>
+        <button type="button" class="sim-btn" id="btn-carregar" data-carregar>Carregar<span class="sim-conta" id="btn-carregar-n" hidden></span></button>
+        <button type="button" class="sim-btn" id="btn-salvar" data-salvar>Salvar</button>
         <button type="button" class="sim-btn" id="btn-link">Copiar link</button>
         <button type="button" class="sim-btn forte" id="btn-pdf">PDF</button>
       </div>
@@ -500,6 +522,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   </script>
   <script src="../js/simulador-plano.js?v=<?= $v('js/simulador-plano.js') ?>"></script>
   <script src="../js/simulador-wizard.js?v=<?= $v('js/simulador-wizard.js') ?>"></script>
+  <?php if (is_file(__DIR__ . '/../js/simulador-ajuda.js')): ?><script src="../js/simulador-ajuda.js?v=<?= $v('js/simulador-ajuda.js') ?>"></script><?php endif; ?>
   <script src="../js/simulador-plano-tela.js?v=<?= $v('js/simulador-plano-tela.js') ?>"></script>
   <?php $zapOrigem = 'simulador'; include __DIR__ . '/../inc/zap-tracking.php'; ?>
 </body>
