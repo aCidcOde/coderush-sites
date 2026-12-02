@@ -62,14 +62,10 @@
         ] },
       // usuario, 02/12: "pode ser kit ou pedido minimo" — no motor e a mesma
       // coisa (adesao em PB), so muda como o dono do plano chama
-      { id: "kit", titulo: "Quanto o revendedor paga pra entrar?",
-        ajuda: "Pode ser um kit de entrada ou um pedido mínimo de produtos pra começar a vender.",
-        opcoes: [
-          { v: 150, rot: "R$ 150", desc: "entrada pequena", icone: "pacote" },
-          { v: 300, rot: "R$ 300", desc: "entrada média", icone: "pacote" },
-          { v: 500, rot: "R$ 500", desc: "entrada grande", icone: "pacote" },
-          { v: 1000, rot: "R$ 1.000", desc: "entrada completa", icone: "pacote" }
-        ] },
+      // e virou slider (usuario: "kd o seletor de preco nessa fase?")
+      { id: "kit", tipo: "faixa", formato: "reais", titulo: "Quanto o revendedor paga pra entrar?",
+        ajuda: "Pode ser um kit de entrada ou um pedido mínimo de produtos pra começar a vender. Arraste pra escolher.",
+        min: 50, max: 2000, passo: 10, icone: "pacote", opcoes: [] },
       // usuario, 02/12: "poe uma select pra ele selecionar de 10 a 500 reais por
       // mes... vai mostrando de acordo que ele vai arrastando o slider"
       { id: "minimo", tipo: "faixa", titulo: "Quanto o revendedor compra por mês pra continuar ativo?",
@@ -171,6 +167,7 @@
       // binario e "me sugira" sairam da pergunta (02/12): plano salvo assim vira o simples
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
+      r.kit = Math.max(50, Math.min(2000, Math.round(+r.kit / 10) * 10 || PADRAO.kit));
       return r;
     }
 
@@ -387,14 +384,14 @@
         });
         var resp = {
           segmento: SEG[n(1)] || PADRAO.segmento, rede: opcao("rede", n(2)), novos: opcao("novos", n(3)),
-          kit: opcao("kit", n(4)), minimo: n(5), modelo: MOD[n(6)] || PADRAO.modelo, generosidade: n(7) / 2,
+          kit: n(4), minimo: n(5), modelo: MOD[n(6)] || PADRAO.modelo, generosidade: n(7) / 2,
           online: ONL[n(8)] || PADRAO.online, custosItens: itens, custos: somaCustos(itens),
           investimento: opcao("investimento", n(10) * 1000)
         };
         var emp = a.slice(11).join(".");
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
         var c = completar(resp);
-        resp.minimo = c.minimo; resp.generosidade = c.generosidade;
+        resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit;
         return resp;
       } catch (e) { return null; }
     }

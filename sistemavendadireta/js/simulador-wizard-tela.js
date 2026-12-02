@@ -78,14 +78,17 @@
   function evento(nome, p) { if (typeof window.gtag === "function") window.gtag("event", nome, p || {}); }
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function pctTxt(v) { return (Math.round(v * 2) / 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
-  function fmtFaixa(q, v) { return q.formato === "pct" ? pctTxt(v) + " de cada pedido" : "R$ " + inteiro(v) + " por mês"; }
+  // sufixo de cada formato de faixa
+  var SUFIXO = { pct: " de cada pedido", reais: " na entrada", "reais-mes": " por mês" };
+  function fmtValor(q, v) { return q.formato === "pct" ? pctTxt(v) : "R$ " + inteiro(v); }
+  function fmtFaixa(q, v) { return fmtValor(q, v) + (SUFIXO[q.formato] || SUFIXO["reais-mes"]); }
   function opcaoDe(q, v) {
     if (q.tipo === "faixa") return v === undefined ? null : { v: v, rot: fmtFaixa(q, v), icone: q.icone };
     if (q.tipo === "custos") return v === undefined ? null : { v: v, rot: "R$ " + inteiro(v) + " por mês", icone: q.icone };
     return q.opcoes.filter(function (o) { return o.v === v; })[0] || null;
   }
   function rotuloResposta(id, v) {
-    if (id === "generosidade" || id === "modelo" || id === "minimo" || id === "custos") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
+    if (id === "generosidade" || id === "modelo" || id === "minimo" || id === "custos" || id === "kit") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
     var q = Q.filter(function (x) { return x.id === id; })[0], o = q && opcaoDe(q, v);
     return o ? o.rot : "—";
   }
@@ -131,10 +134,34 @@
   }
 
   // ------------------------------------------------------------------- telas
-  function ir(tela, extra) {
+  function rotaAtual() {
+    if (estado.tela === "pergunta") return "#pergunta-" + (estado.passo + 1);
+    return estado.tela === "inicio" ? "" : "#" + estado.tela;
+  }
+  function lerRota(h) {
+    var m = String(h || "").replace(/^#/, ""), p = planoAtual(), q = m.match(/^pergunta-(\d+)$/);
+    if (m === "nome" && p) return { tela: "nome" };
+    if (q && p && +q[1] >= 1 && +q[1] <= Q.length) return { tela: "pergunta", passo: +q[1] - 1 };
+    if (m === "resultado" && p && completo(p)) return { tela: "resultado" };
+    if (m === "comparar" && estado.planos.filter(completo).length) return { tela: "comparar" };
+    return m === "" || m === "inicio" ? { tela: "inicio" } : null;
+  }
+  function gravarRota(trocar) {
+    var url = location.pathname + location.search + rotaAtual();
+    if (location.pathname + location.search + location.hash === url) return;
+    try { history[trocar ? "replaceState" : "pushState"]({ wz: 1 }, "", url); } catch (e) {}
+  }
+  window.addEventListener("popstate", function () {
+    var r = lerRota(location.hash);
+    if (!r) return;
+    ir(r.tela, r.passo !== undefined ? { passo: r.passo } : null, true);
+  });
+
+  function ir(tela, extra, semHistorico) {
     estado.tela = tela;
     if (extra) Object.keys(extra).forEach(function (k) { estado[k] = extra[k]; });
     render();
+    gravarRota(!!semHistorico);
     window.scrollTo(0, 0);
     var h = raiz.querySelector("h1");
     if (h) { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
@@ -183,6 +210,15 @@
   }
 
   // ...................................................................... pergunta
+  function navPasso(voltar, continuar, podeSeguir) {
+    return '<div class="wz-nav">' +
+      '<button type="button" class="wz-btn" data-acao="' + voltar + '">' + icone("volta") + "Voltar</button>" +
+      (continuar === "submit"
+        ? '<button type="submit" class="wz-btn forte grande">Continuar' + icone("seta") + "</button>"
+        : '<button type="button" class="wz-btn forte grande" data-acao="' + continuar + '"' + (podeSeguir ? "" : " disabled") + ">Continuar" + icone("seta") + "</button>") +
+    "</div>";
+  }
+
   // usuario, 02/12: "primeira pergunta deve ser o nome da empresa, dai ja salva
   // com esse nome". Nao conta no "Pergunta X de 10".
   function telaNome() {
@@ -190,7 +226,6 @@
     return (
       '<div class="wz-q-grade"><section class="wz-q">' +
         '<div class="wz-prog">' +
-          '<button type="button" class="wz-link" data-acao="' + (estado.voltarPara === "resultado" && completo(p) ? "ver-resultado" : "inicio") + '">' + icone("volta") + "Voltar</button>" +
           '<span class="wz-prog-n">Antes de começar</span>' +
         "</div>" +
         '<div class="wz-barra" aria-hidden="true"><i style="width:0%"></i></div>' +
@@ -200,7 +235,7 @@
           '<label class="sr-only" for="wz-empresa">Nome da empresa</label>' +
           '<input id="wz-empresa" class="wz-campo" type="text" maxlength="60" autocomplete="organization" placeholder="Ex.: Minha Marca Cosméticos" value="' + esc(v) + '" />' +
           '<p class="wz-erro" id="wz-empresa-erro"></p>' +
-          '<button type="submit" class="wz-btn forte grande">Continuar' + icone("seta") + "</button>" +
+          navPasso(estado.voltarPara === "resultado" && completo(p) ? "ver-resultado" : "inicio", "submit", true) +
         "</form>" +
       "</section></div>"
     );
@@ -215,9 +250,8 @@
     return '<div class="wz-faixa" data-q="' + q.id + '">' +
       '<output class="wz-faixa-val" for="wz-range" id="wz-faixa-val"></output>' +
       '<div class="wz-faixa-trilho"><input id="wz-range" class="wz-range" type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.passo + '" value="' + val + '" aria-labelledby="wz-q-t" />' + marca + "</div>" +
-      '<div class="wz-faixa-lim"><span>' + (q.formato === "pct" ? q.min + "%" : "R$ " + q.min) + "</span><span>" + (q.formato === "pct" ? q.max + "%" : "R$ " + q.max) + "</span></div>" +
+      '<div class="wz-faixa-lim"><span>' + fmtValor(q, q.min) + "</span><span>" + fmtValor(q, q.max) + "</span></div>" +
       '<div class="wz-faixa-nota" id="wz-faixa-nota" aria-live="polite"></div>' +
-      '<button type="button" class="wz-btn forte grande" data-acao="confirmar-faixa">Continuar' + icone("seta") + "</button>" +
     "</div>";
   }
   // verde no teto baixo, ambar perto do Plano SVD (25%), vermelho acima de 40%
@@ -234,7 +268,12 @@
   }
   var previa = { raf: 0 };
   function notaFaixa(q, v) {
-    if (q.formato !== "pct") return "Cada revendedor ativo compra pelo menos <strong>R$ " + inteiro(v * 12) + " por ano</strong>.";
+    if (q.formato === "reais") {
+      var novos = planoAtual().resp.novos || W.PADRAO.novos;
+      return "<p>Pago uma vez, quando a pessoa entra. Com umas <strong>" + novos + " pessoas novas por mês</strong>, são cerca de <strong>R$ " +
+        inteiro(v * novos) + " por mês</strong> em entradas</p>";
+    }
+    if (q.formato !== "pct") return "<p>Cada revendedor ativo compra pelo menos <strong>R$ " + inteiro(v * 12) + " por ano</strong></p>";
     var t = W.tetosDoTeto(v), p = planoAtual();
     // estimativa com as respostas ate aqui (as que faltam usam o padrao)
     var r = W.resumo(W.montarPlano(Object.assign({}, p.resp, { generosidade: v })), "base");
@@ -252,7 +291,7 @@
       var v = +r.value, pct = (v - +r.min) / (+r.max - +r.min) * 100;
       var cor = q.formato === "pct" ? corTeto(v) : "";
       var out = document.getElementById("wz-faixa-val");
-      out.innerHTML = q.formato === "pct" ? pctTxt(v) + "<small> de cada pedido</small>" : "R$ " + inteiro(v) + "<small> por mês</small>";
+      out.innerHTML = fmtValor(q, v) + "<small>" + (SUFIXO[q.formato] || SUFIXO["reais-mes"]) + "</small>";
       out.style.color = cor;
       r.setAttribute("aria-valuetext", fmtFaixa(q, v));
       r.style.setProperty("--wz-pct", pct + "%");
@@ -276,7 +315,6 @@
       "</div>";
     }).join("") +
       '<div class="wz-custos-total"><span>Total por mês</span><output id="wz-custos-total">R$ ' + inteiro(W.somaCustos(itens)) + "</output></div>" +
-      '<button type="button" class="wz-btn forte grande" data-acao="confirmar-custos">Continuar' + icone("seta") + "</button>" +
     "</div>";
   }
   function ligarCustos() {
@@ -324,7 +362,6 @@
       '<div class="wz-q-grade">' +
         '<section class="wz-q">' +
           '<div class="wz-prog">' +
-            '<button type="button" class="wz-link" data-acao="voltar">' + icone("volta") + "Voltar</button>" +
             '<span class="wz-prog-n">Pergunta ' + (i + 1) + " de " + Q.length + "</span>" +
           "</div>" +
           '<div class="wz-barra" role="progressbar" aria-valuemin="0" aria-valuemax="' + Q.length + '" aria-valuenow="' + i + '"><i style="width:' + pct + '%"></i></div>' +
@@ -333,9 +370,10 @@
           (q.tipo === "faixa" ? blocoFaixa(q, v)
             : q.tipo === "custos" ? blocoCustos(q, p.resp)
             : '<div class="wz-opcoes' + (q.opcoes.length > 4 ? " muitas" : "") + '" role="radiogroup" aria-labelledby="wz-q-t">' + opcoes + "</div>") +
-          (estado.voltarPara === "resultado" && completo(p)
-            ? '<button type="button" class="wz-link wz-pular" data-acao="ver-resultado">Voltar ao resultado sem mudar' + icone("seta") + "</button>"
-            : (v !== undefined && !q.tipo ? '<button type="button" class="wz-link wz-pular" data-acao="proxima">Manter e seguir' + icone("seta") + "</button>" : "")) +
+          // faixa e custos confirmam o valor do controle; opcao segue com a resposta
+          // marcada (escolher ja avanca sozinho — o Continuar serve pra quem voltou)
+          navPasso("voltar", q.tipo === "faixa" ? "confirmar-faixa" : q.tipo === "custos" ? "confirmar-custos" : "proxima",
+            q.tipo ? true : v !== undefined) +
         "</section>" + lado +
       "</div>"
     );
@@ -765,9 +803,13 @@
       estado.tela = "resultado";
       evento("simw_link_aberto");
     }
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  } else {
+    // F5 (ou link) numa fase: volta pra ela
+    var rota = lerRota(location.hash);
+    if (rota) { estado.tela = rota.tela; if (rota.passo !== undefined) estado.passo = rota.passo; }
   }
   var p0 = planoAtual();
   if (p0 && completo(p0) && /[?&]abrir=resultado/.test(location.search)) estado.tela = "resultado";
   render();
+  gravarRota(true);
 })();
