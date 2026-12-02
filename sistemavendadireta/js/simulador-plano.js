@@ -568,22 +568,6 @@
         B.lideranca.tituloLider = 1; B.conquistas.tituloMinimo = 2;
         return r;
       } },
-    binario: { nome: "Binário", resumo: "Indicação direta, binário de 10% na perna menor com teto, residual de 4 níveis e fundo de conquistas.",
-      regras: function () {
-        var r = regrasDoPlano(planoPadrao(VERSAO_ATUAL)), B = r.bonus;
-        r.modelo = "binario"; r.nomePlano = "Plano binário"; r.nomes = clone(NOMES_GENERICOS);
-        r.nomes.rede = "Residual unilevel";
-        desligarTudo(B);
-        B.inicio = { ligado: true, niveis: [20], exigeAtivacao: false };
-        B.binario = { ligado: true, taxa: 10, teto: 3000, equilibrio: 50 };
-        B.rede = { ligado: true, niveis: [4, 3, 2, 1], exigeAtivacao: true };
-        B.conquistas = { ligado: true, fundo: 3, tituloMinimo: 2 };
-        B.link.ligado = true; B.link.taxa = 15;
-        r.ativacao.niveisCinco = 2;
-        r.titulos = r.titulos.slice(0, 5);
-        B.lideranca.tituloLider = 1;
-        return r;
-      } },
     zero: { nome: "Do zero", resumo: "Todas as regras desligadas. Ligue uma a uma e veja o efeito de cada bônus.",
       regras: function () {
         var r = regrasDoPlano(planoPadrao(VERSAO_ATUAL));
@@ -610,7 +594,15 @@
   function normalizar(cfg) {
     var B = cfg.bonus, t = Math.max(1, cfg.titulos.length);
     if (!cfg.nomes || typeof cfg.nomes !== "object") cfg.nomes = {};
+    // binario saiu do simulador (02/12/2026, usuario: "tira o binario daqui"): plano
+    // no modelo binario vira o unilevel simples; bloco ligado a mao, desliga
+    if (cfg.modelo === "binario") {
+      var u = MODELOS.unilevel.regras();
+      Object.keys(u).forEach(function (k) { cfg[k] = u[k]; });
+      B = cfg.bonus; t = Math.max(1, cfg.titulos.length);
+    }
     if (!B.binario) B.binario = clone(PLANOS[VERSAO_ATUAL].bonus.binario);
+    B.binario.ligado = false;
     B.lideranca.tituloLider = lim(Math.round(+B.lideranca.tituloLider || 0), 0, t - 1);
     B.conquistas.tituloMinimo = lim(Math.round(+B.conquistas.tituloMinimo || 0), 0, t - 1);
     cfg.ativacao.niveisCinco = lim(Math.round(+cfg.ativacao.niveisCinco || 5), 1, LIMITES.niveis);

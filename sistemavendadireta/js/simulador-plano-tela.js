@@ -8,7 +8,7 @@
  * ativacao, inicio, unilevel, binario, titulos, carreira, lideranca,
  * conquistas, pool, link, lideranca digital, assinatura): cada bloco liga e
  * desliga, e niveis, geracoes, titulos e kits entram e saem. A partida e um
- * modelo (Plano SVD, unilevel, binario ou do zero). A aba "Sua rede" junta os
+ * modelo (Plano SVD, unilevel ou do zero; binario saiu em 02/12/2026). A aba "Sua rede" junta os
  * numeros da operacao com a previa da arvore.
  */
 (function () {
@@ -552,11 +552,6 @@
       formula: function (c) { var n = c.bonus.rede.niveis; return "<code>PB bonificáveis do pedido × % do nível</code>. Tabela: " + listaPct(n) + " (soma " + pct(soma(n)) + "). Um pedido de 100 PB gera no máximo " + brl2(SIM.valorPedidoNaTabela(100, n, n.length, c.economia.valorPB)) + "."; },
       requisitos: function (c) { return (c.bonus.rede.exigeAtivacao !== false ? "A maior compra única paga na competência libera a profundidade: " + regraAtivacao(c) + ". Pedidos separados não se somam." : "Sem exigência de ativação: basta existir a upline no nível.") + " Corte no dia " + c.ativacao.diaCorte + "; compressão de inativos " + (c.ativacao.compressao ? "ligada (o inativo é pulado e o valor sobe para o próximo ativo)." : "desligada (o valor do inativo fica com a empresa)."); },
       sens: { path: "operacao.ativacaoDez", delta: 10, rot: function (c) { return "10 p.p. a mais de consultores com compra única de " + int(c.ativacao.pbDez) + " PB"; } } },
-    { k: "binario", status: "fora", liga: "bonus.binario.ligado",
-      resumo: "Duas pernas por consultor: paga uma porcentagem do volume da perna menor, com teto por consultor no mês.",
-      formula: function (c) { var b = c.bonus.binario; return "<code>PB da perna menor × " + pct(b.taxa) + "</code>" + (b.teto > 0 ? ", até " + brl(b.teto) + " por consultor no mês" : ", sem teto") + ". Cada pedido conta na perna de todos os que estão acima dele na árvore binária: por isso o limite do binário é por consultor, não por pedido."; },
-      requisitos: function (c) { return "Recebe quem está ativo no mês e tem volume nas duas pernas. Estimativa: árvore binária equilibrada em cada linha fundadora, perna menor com " + pct(c.bonus.binario.equilibrio) + " do volume da maior e sem acúmulo de pontos de um mês para o outro (o acúmulo aumenta o pagamento)."; },
-      sens: { path: "bonus.binario.equilibrio", delta: 10, rot: "pernas 10 p.p. mais equilibradas" } },
     { k: "carreira", status: "opcional", liga: "bonus.carreira.ligado",
       resumo: "Diferencial entre títulos na mesma linha: quem tem título maior recebe a diferença de taxa sobre o volume de baixo.",
       formula: function (c) { return "<code>PB bonificáveis × (taxa do título − taxa do título abaixo na linha)</code>. Taxas: " + c.titulos.map(function (t) { return esc(t.nome) + " " + pct(t.taxa); }).join(" · ") + ". Nunca paga a taxa cheia para cada graduado da cadeia: no máximo a maior taxa alcançada sobre cada pedido."; },
@@ -720,15 +715,7 @@
       { k: "rede", liga: "bonus.rede.ligado", bonus: true, tit: "Unilevel", svd: "No Plano SVD: SVD Rede, 10 níveis, soma 50%.",
         desc: "Pago todo mês sobre ativação, recompra e renovação da rede, nível a nível, sem limite de largura.",
         ficha: function (c) { var n = c.bonus.rede.niveis; return n.length + (n.length === 1 ? " nível: " : " níveis: ") + listaPct(n) + (n.length > 1 ? " (soma " + pct(soma(n)) + ")" : ""); },
-        corpo: function () { return tabelaNiveis("bonus.rede.niveis", "Nível", "níveis", LIM.niveis) + campo("bonus.rede.exigeAtivacao", "Quem recebe precisa estar ativo, com a profundidade liberada pela ativação", { tipo: "check" }); } },
-      { k: "binario", liga: "bonus.binario.ligado", bonus: true, tit: "Binário", svd: "Fora do Plano SVD: bloco para quem trabalha com binário.",
-        desc: "Cada consultor tem duas pernas. Paga uma porcentagem do volume da perna menor, com teto por consultor no mês.",
-        ficha: function (c) { var b = c.bonus.binario; return pct(b.taxa) + " da perna menor · " + (b.teto > 0 ? "teto de " + brl(b.teto) + " por consultor" : "sem teto"); },
-        corpo: function () {
-          return '<div class="sim-grid sim-g3">' + campo("bonus.binario.taxa", "Porcentagem da perna menor", { un: "%" }) +
-            campo("bonus.binario.teto", "Teto por consultor no mês", { un: "R$", ajuda: "Zero = sem teto." }) +
-            campo("bonus.binario.equilibrio", "Perna menor em relação à maior", { un: "%", min: 1, max: 100, ajuda: "Premissa da rede, não regra do plano. Numa rede real, 30% a 60%." }) + "</div>";
-        } }
+        corpo: function () { return tabelaNiveis("bonus.rede.niveis", "Nível", "níveis", LIM.niveis) + campo("bonus.rede.exigeAtivacao", "Quem recebe precisa estar ativo, com a profundidade liberada pela ativação", { tipo: "check" }); } }
     ] },
     { grupo: "Carreira e liderança", itens: [
       { k: "titulos", tit: "Títulos (graduações)", svd: "No Plano SVD: 8 títulos, de Bronze a Imperial Elite.",

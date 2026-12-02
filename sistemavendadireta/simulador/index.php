@@ -20,11 +20,11 @@ alto e "Imperial Elite".
 SEU PLANO (27/11/2026): a primeira versao abria o Plano SVD pronto e as regras
 ficavam escondidas dentro do detalhe de cada bonus — "ficou so uma simulacao,
 nao tem como o cara fazer a dele" (usuario). Agora a primeira aba monta o plano:
-parte de um modelo (Plano SVD, unilevel simples, binario ou do zero) e cada bloco
+parte de um modelo (Plano SVD, unilevel simples ou do zero) e cada bloco
 (adesao, ativacao, inicio, unilevel, binario, titulos, carreira, lideranca,
 conquistas, pool, link, lideranca digital, assinatura) liga, desliga e muda
 niveis, geracoes, titulos e kits. A aba Sua rede junta as premissas da operacao
-com a previa da arvore. Binario nao faz parte do Plano SVD: e bloco do construtor.
+com a previa da arvore. Binario saiu do simulador em 02/12/2026 (pedido do usuario).
 
 O QUE FICOU DO SIMULADOR ANTIGO: o veredito de viabilidade (fecha / no limite /
 nao se sustenta / quebra), agora calculado sobre a margem de contribuicao do
@@ -53,7 +53,7 @@ require_once __DIR__ . '/../inc/promo.php';
 $seoBase = 'https://sistemavendadireta.com.br';
 $seoUrl = $seoBase . '/simulador/';
 $seoTitle = 'Simulador de plano de marketing multinível | Plano SVD';
-$seoDescription = 'Monte e simule o seu plano de marketing multinível: unilevel, binário, carreira e vendas '
+$seoDescription = 'Monte e simule o seu plano de marketing multinível: unilevel, carreira e vendas '
     . 'pelo link, 12 meses em três cenários. Parte do Plano SVD.';
 
 $demoHref = demoLink('simulador');
@@ -150,7 +150,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         <span class="sim-selo nao-imprime">Plano SVD · simulador</span>
         <h1>Monte o <em>seu plano</em> e veja a rede crescer</h1>
         <p class="lead">
-          Comece pelo Plano SVD, já preenchido e funcionando, ou por um modelo unilevel, binário ou do zero.
+          Comece pelo Plano SVD, já preenchido e funcionando, ou por um modelo unilevel ou do zero.
           Ligue e desligue cada bônus, mude níveis, títulos e porcentagens, diga como a sua rede cresce
           e veja 12 meses em três cenários.
         </p>
