@@ -22,6 +22,19 @@ return [
     [
         'data' => '2026-12-02',
         'area' => 'site',
+        'titulo' => 'Simulador avançado repensado: 3 passos, Carregar, "?" de ajuda e sem binário',
+        'porque' => 'Usuário, testando o /simulador/?modo=avancado: "tira o binário daqui", "arruma isso, tá confuso '
+            . 'tudo junto", "tem que ter um carregar" e "põe um ? do lado de cada label, quando clica abre um modal '
+            . 'explicando o que é cada coisa, com imagem". O guiado é a referência ("o wizard tá ótimo").',
+        'efeito' => 'Abas viram 3 passos (Regras do plano > Rede e custos > Resultado) + "Mais detalhes", com '
+            . 'Voltar/Continuar no fim. Carregar abre planos do guiado e salvos no avançado; F5 não perde nada '
+            . '(rascunho automático). ~100 "?" (110 explicações com exemplo e figura, js/simulador-ajuda.js). '
+            . 'Binário fora (link antigo abre como unilevel). Guiado: 6 opções em produto e rede. '
+            . 'Eventos GA4: simulador_carregar, simulador_carregar_aberto, simulador_salvar.',
+    ],
+    [
+        'data' => '2026-12-02',
+        'area' => 'site',
         'titulo' => 'Home: selo "Novo" no Simulador do menu e card do simulador guiado',
         'porque' => 'Usuário: "no simulador do menu do site, dá um destaque como novidade.. e põe um card '
             . 'também". A home não tinha card do simulador, só o link no menu.',
