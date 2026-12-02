@@ -211,6 +211,13 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
   </script>
 
   <?php include __DIR__ . '/../inc/analytics.php'; ?>
+  <style>
+    /* selo "Novo" do simulador de plano (02/12/2026, igual ao da home) */
+    .svd-novo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#fbbf24;color:#004AAD;font:800 10px/1 Roboto,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px}
+    .svd-novo::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:svd-pulso 1.6s ease-in-out infinite}
+    @keyframes svd-pulso{50%{opacity:.25}}
+    @media (prefers-reduced-motion:reduce){.svd-novo::before{animation:none}}
+  </style>
 </head>
 <body class="bg-brand text-white antialiased font-[var(--font-body)] site-optimized">
 
@@ -233,7 +240,7 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
       <a href="../" target="_blank" rel="noopener" aria-label="Abrir o site do Sistema Venda Direta em nova aba"><img decoding="async" src="../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[150px] sm:w-[200px]" width="1000" height="300" loading="eager" /></a>
       <div class="flex items-center gap-5">
         <a href="/demonstracao/?de=venda-direta-topo" target="_blank" rel="noopener" class="text-sm font-semibold text-amber-300 hover:text-amber-200">Ver demonstração</a>
-        <a href="../simulador/" class="text-sm font-semibold text-white/85 hover:text-white">Simulador de plano</a>
+        <a href="../simulador/" class="inline-flex items-center gap-2 text-sm font-semibold text-white/85 hover:text-white">Simulador de plano <span class="hidden sm:inline"><span class="svd-novo">Novo</span></span></a>
         <a href="../cases/" class="text-sm font-semibold text-white/85 hover:text-white">Cases</a>
         <a href="<?= htmlspecialchars($whatsappHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="hidden rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold sm:inline-flex">
           Falar agora
@@ -578,6 +585,47 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
           calc(); used = false;
         })();
       </script>
+    </section>
+
+    <?php /* 02/12/2026, usuario: "fala sobre o simulador na tela de promocao". A
+             calculadora acima e a da mensalidade por faixa; este e o simulador do
+             plano de comissoes. O link passa pelo cadastro (inc/zap-gate.php) e abre
+             o modo guiado. Imagem: tela real do resultado (empresa ficticia). */ ?>
+    <section id="simulador-plano" class="scroll-mt-24 py-10">
+      <div class="rounded-[30px] border border-amber-300/50 bg-white/[0.06] p-6 sm:p-8">
+        <div class="grid items-center gap-8 lg:grid-cols-[1fr_420px]">
+          <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-200">
+              <span class="svd-novo">Novo</span> Simulador de plano
+            </p>
+            <h2 class="mt-4 font-[var(--font-heading)] text-2xl font-bold sm:text-[32px]">Antes de fechar, veja se o seu plano de comissões fecha a conta</h2>
+            <div class="mt-2 h-1 w-[72px] rounded-full bg-amber-300"></div>
+            <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/90">
+              Responda 10 perguntas — o que você vende, quanto custa a entrada, quanto divide com a rede — e veja, mês a mês,
+              quanto a rede recebe, quanto sobra pra empresa e quando o investimento volta. O plano que você montar é o que
+              a gente coloca pra rodar no sistema.
+            </p>
+            <ul class="mt-6 grid gap-3 text-sm text-white/90 sm:grid-cols-2">
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Sem planilha: uma pergunta por vez</span></li>
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Compare versões do plano lado a lado</span></li>
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Monte conversando com o ChatGPT ou o Claude</span></li>
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Leve o plano pronto pra conversa com a gente</span></li>
+            </ul>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a href="../simulador/guiado/" class="inline-flex items-center justify-center rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-brand hover:bg-amber-300">
+                Simular meu plano
+              </a>
+              <span class="text-sm text-white/70">Só nome e WhatsApp, e abre na hora.</span>
+            </div>
+          </div>
+          <figure class="mx-auto w-full max-w-[420px]">
+            <div class="overflow-hidden rounded-2xl ring-1 ring-white/15">
+              <img decoding="async" src="../imagens/simulador-guiado-resultado.webp" alt="Resultado do simulador: o plano se paga, de cada R$ 100 vendidos R$ 23 voltam pra rede em bônus, e o investimento volta no mês 9" class="block h-auto w-full" width="800" height="960" loading="lazy" />
+            </div>
+            <figcaption class="mt-2 text-center text-xs text-white/70">Exemplo de resultado, com uma empresa fictícia.</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
     <?php
