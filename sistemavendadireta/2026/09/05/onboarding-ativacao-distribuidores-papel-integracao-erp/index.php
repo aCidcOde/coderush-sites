@@ -167,7 +167,7 @@
         </ul>
       </section>
       <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
-        <p class="text-sm leading-7 text-white/90 sm:text-base">Já estruturamos isso em diversos clientes e os resultados foram claros. Uma integração bem feita pode ser a diferença entre um onboarding moroso e um processo ágil e eficiente. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Já estruturamos isso em diversos clientes e os resultados foram claros. Uma integração bem feita pode ser a diferença entre um onboarding moroso e um processo ágil e eficiente. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a></p>
       </aside>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Tecnologias de Suporte ao Onboarding</h2>
@@ -178,7 +178,7 @@
         <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">Estoque com o código do ERP amarrado a cada produto — a base da integração fiscal e logística. <a href="/demonstracao/?de=blog-onboarding-ativacao-distribuidores-papel-integracao-erp" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
       </figure>
       <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
-        Se você está revisando suas estratégias de onboarding, considere uma integração mais robusta. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+        Se você está revisando suas estratégias de onboarding, considere uma integração mais robusta. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a>
       </p>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Evite Erros Comuns na Integração</h2>

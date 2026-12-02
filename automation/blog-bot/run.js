@@ -348,9 +348,11 @@ function gravarPauta(site, contract, { research, recents, avisoTemas, temasLivre
   const dir = path.resolve(ROOT, site.outputRoot, contract.date);
   ensureDir(dir);
   const style = sitePromptStyle(site);
+  // DEFAULT_SOURCES (openai/github) so existem porque a API do emergency exigia
+  // sources preenchido; em site file-based viravam "fonte" falsa no rascunho
   const sources = research.items.length
     ? uniqueLinks(research.items, 5)
-    : (style.excludeSourcesFromContent ? [] : DEFAULT_SOURCES);
+    : (site.target === "api" && !style.excludeSourcesFromContent ? DEFAULT_SOURCES : []);
   const briefing = buildAiPrompt({ site, contract, research: research.items, recent: recents });
   const arte = siteProfile(site.id)?.coverArt || {};
 
@@ -572,6 +574,7 @@ async function run() {
       }
       contract = { ...pauta.contract, generatedAt: nowInBrtIso(), model: "claude-code" };
       contract.content = content;
+      contract.description = content.summary;
       contract.sources = pauta.sources || [];
       research = { items: pauta.research || [], errors: [], skipped: false };
       aiUsed = true;

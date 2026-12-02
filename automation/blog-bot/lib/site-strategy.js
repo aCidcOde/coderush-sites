@@ -436,7 +436,7 @@ const SITE_PROFILES = {
     // cliente nem numero de cliente como prova — case mora em /cases/.
     nomesProibidos: ["MedPlant", "Accenti", "Liquitudo", "BBom", "Monittora"],
     angleBias: ["MMN", "vendas diretas", "internacionalizacao", "comissionamento", "fiscal", "integracao ERP"],
-    cta: { label: "Solicite um orcamento", path: "#contato" },
+    cta: { label: "Solicite um orçamento", path: "#contato" },
     keywords: {
       primary: [
         "sistema de venda direta",

@@ -574,9 +574,17 @@ function buildMetaDescription(contract) {
   // A resposta do answerBox passa de 160 quase sempre e o corte terminava no meio
   // da frase ("...webhooks que avisam quando", 26/11/2026): se ela nao cabe e a
   // description do contrato cabe, vale a description, que ja e frase inteira.
+  //
+  // 02/12/2026: a description do contrato do run.js e PLACEHOLDER ("Atualizacao
+  // semanal de php para Sistema Venda Direta, com foco em <tema>") e foi assim
+  // pro Google no post de 02/12. O summary do post vem antes dela; o placeholder
+  // nunca e usado.
+  const summary = typeof contract?.content?.summary === "string" ? contract.content.summary.trim() : "";
+  const descReal = /^Atualiza(?:ção|cao) semanal de /i.test(desc) ? "" : desc;
   if (answer.length >= 80 && answer.length <= 160) return answer;
-  if (desc.length >= 70 && desc.length <= 160) return desc;
-  return smartTruncate(answer.length >= 80 ? answer : desc, 160);
+  if (summary.length >= 70 && summary.length <= 160) return summary;
+  if (descReal.length >= 70 && descReal.length <= 160) return descReal;
+  return smartTruncate(answer || summary || descReal, 160);
 }
 
 function buildJsonLd(site, contract, canonicalUrl, imageUrl) {

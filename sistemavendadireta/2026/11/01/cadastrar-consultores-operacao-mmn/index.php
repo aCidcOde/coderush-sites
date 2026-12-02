@@ -171,7 +171,7 @@
         </ul>
       </section>
       <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
-        <p class="text-sm leading-7 text-white/90 sm:text-base">Esses passos já foram implementados com sucesso em várias operações. Se faz sentido para seu cenário, vale a pena explorar como podemos ajudar. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Esses passos já foram implementados com sucesso em várias operações. Se faz sentido para seu cenário, vale a pena explorar como podemos ajudar. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a></p>
       </aside>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Desafios da internacionalização</h2>
@@ -182,7 +182,7 @@
         <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">Painel da administração: receitas e despesas mês a mês, sem montar planilha. <a href="/demonstracao/?de=blog-cadastrar-consultores-operacao-mmn" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
       </figure>
       <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
-        Converse sobre como podemos adaptar sua operação às novas realidades. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+        Converse sobre como podemos adaptar sua operação às novas realidades. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a>
       </p>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">O que evitar no cadastro de consultores?</h2>

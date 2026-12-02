@@ -171,7 +171,7 @@
         </ul>
       </section>
       <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
-        <p class="text-sm leading-7 text-white/90 sm:text-base">Já ajudamos diversas empresas a estruturar suas operações internacionais. Vale uma conversa para entender seu cenário específico. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Já ajudamos diversas empresas a estruturar suas operações internacionais. Vale uma conversa para entender seu cenário específico. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a></p>
       </aside>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">A importância da tecnologia na precificação</h2>
@@ -182,7 +182,7 @@
         <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">Loja virtual de cada consultor: o cliente final compra e a venda cai na conta de quem indicou. <a href="/demonstracao/?de=blog-precificar-operacoes-internacionais-mmn-moeda-local" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
       </figure>
       <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
-        Um software para empresa de venda direta pode ajudar na implementação dessas soluções. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+        Um software para empresa de venda direta pode ajudar na implementação dessas soluções. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a>
       </p>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Cuidado com armadilhas na precificação</h2>

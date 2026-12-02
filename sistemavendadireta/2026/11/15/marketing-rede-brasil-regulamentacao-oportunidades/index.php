@@ -171,7 +171,7 @@
         </ul>
       </section>
       <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
-        <p class="text-sm leading-7 text-white/90 sm:text-base">Já estruturamos isso em N clientes. A internacionalização pode ser complexa, mas com um planejamento adequado, é possível minimizar riscos. Vale uma conversa para entender seu cenário. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Já estruturamos isso em N clientes. A internacionalização pode ser complexa, mas com um planejamento adequado, é possível minimizar riscos. Vale uma conversa para entender seu cenário. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a></p>
       </aside>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">O papel da tecnologia na escalabilidade do MMN</h2>
@@ -182,7 +182,7 @@
         <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">Relatórios prontos: ranking, mapa de consultores, aniversariantes e saldo liberado. <a href="/demonstracao/?de=blog-marketing-rede-brasil-regulamentacao-oportunidades" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
       </figure>
       <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
-        A tecnologia pode ser a chave para o sucesso no MMN. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+        A tecnologia pode ser a chave para o sucesso no MMN. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a>
       </p>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Considerações finais sobre o futuro do MMN</h2>

@@ -171,7 +171,7 @@
         </ul>
       </section>
       <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
-        <p class="text-sm leading-7 text-white/90 sm:text-base">Essas questões de comissionamento já foram abordadas em diversos clientes. Vale a pena considerar como a integração com um ERP pode otimizar esses processos. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Essas questões de comissionamento já foram abordadas em diversos clientes. Vale a pena considerar como a integração com um ERP pode otimizar esses processos. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a></p>
       </aside>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Plano de pontos: motivação e performance</h2>
@@ -182,7 +182,7 @@
         <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">Minha Escalada: quanto falta para o próximo nível e o ritmo do mês, à vista do consultor. <a href="/demonstracao/?de=blog-comissao-cargo-plano-pontos-venda-direta" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
       </figure>
       <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
-        Entender qual modelo se adapta melhor à sua operação é essencial. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+        Entender qual modelo se adapta melhor à sua operação é essencial. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a>
       </p>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Considerações finais sobre comissionamento</h2>

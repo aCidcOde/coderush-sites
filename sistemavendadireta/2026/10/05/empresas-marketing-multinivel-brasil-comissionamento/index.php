@@ -171,7 +171,7 @@
         </ul>
       </section>
       <aside class="my-8 rounded-2xl border-l-4 border-white bg-white/10 p-5 sm:p-6">
-        <p class="text-sm leading-7 text-white/90 sm:text-base">Vale lembrar que, ao escolher uma empresa de MMN, é crucial compreender seu plano de comissionamento. Já estruturamos isso em diversos clientes, e cada detalhe pode impactar suas vendas. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a></p>
+        <p class="text-sm leading-7 text-white/90 sm:text-base">Vale lembrar que, ao escolher uma empresa de MMN, é crucial compreender seu plano de comissionamento. Já estruturamos isso em diversos clientes, e cada detalhe pode impactar suas vendas. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a></p>
       </aside>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Comissionamento e seu impacto nas vendas</h2>
@@ -182,7 +182,7 @@
         <figcaption class="px-4 py-3 text-xs leading-6 text-white/70 sm:text-sm">A rede do consultor: ativos, inativos e quantas pessoas em cada nível. <a href="/demonstracao/?de=blog-empresas-marketing-multinivel-brasil-comissionamento" target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4">Ver na demonstração →</a></figcaption>
       </figure>
       <p class="my-6 text-sm leading-7 text-white/85 sm:text-base">
-        Entender seu plano de comissionamento pode fazer a diferença nos resultados da sua equipe. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orcamento →</a>
+        Entender seu plano de comissionamento pode fazer a diferença nos resultados da sua equipe. <a href="../../../../#contato" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:text-white">Solicite um orçamento →</a>
       </p>
       <section class="mt-8">
         <h2 class="text-xl font-semibold text-white sm:text-2xl">Desafios e o que evitar no MMN</h2>
