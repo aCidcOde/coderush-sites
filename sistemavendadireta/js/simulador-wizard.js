@@ -322,6 +322,13 @@
         caixaMinimo: res.total.caixaMinimo,
         retorno: res.total.retorno,
         equilibrio: res.total.equilibrio,
+        sobraMes: u.contribuicao,
+        custoFixoMes: u.custoFixo,
+        aquisicaoMes: u.cac,
+        investimento: cfg.operacao.investimento,
+        meses: res.meses.map(function (m) {
+          return { ativos: Math.round(m.ativos), vendas: m.faturamento, bonus: m.bonusTotal, resultado: m.resultado, caixa: m.caixa };
+        }),
         caixaMeses: res.meses.map(function (m) { return m.caixa; }),
         resultadoMeses: res.meses.map(function (m) { return m.resultado; })
       };

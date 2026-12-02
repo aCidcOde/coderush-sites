@@ -186,6 +186,32 @@
 .wz-kpi .rot { font-size: .8rem; color: var(--wz-texto-2); }
 .wz-kpi .val { font-family: var(--font-heading, Montserrat), sans-serif; font-weight: 800; font-size: clamp(1.15rem, 2.6vw, 1.55rem); line-height: 1.15; overflow-wrap: anywhere; }
 .wz-kpi .sub { font-size: .78rem; color: var(--wz-mudo); }
+/* explicacoes dos graficos e tabela de 12 meses (02/12/2026) */
+.wz-viz .wz-sub strong { color: var(--wz-texto); }
+.wz-conclusao { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); font-size: .9rem; line-height: 1.5; color: var(--wz-texto-2); }
+.wz-conclusao .wz-ic { color: var(--wz-acento); width: 20px; height: 20px; margin-top: 1px; }
+.wz-conclusao strong { color: var(--wz-texto); }
+.wz-marcos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.wz-marcos li { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; line-height: 1.45; color: var(--wz-texto-2); }
+.wz-marcos li .wz-ic { color: var(--wz-acento); width: 19px; height: 19px; margin-top: 1px; }
+.wz-marcos strong { color: var(--wz-texto); }
+.wz-meses { margin-top: 14px; }
+.wz-meses-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--wz-linha); border-radius: 14px; }
+.wz-meses table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.wz-meses th, .wz-meses td { padding: 9px 12px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, .07); white-space: nowrap; }
+.wz-meses th:first-child { text-align: left; font-weight: 600; }
+.wz-meses thead th { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--wz-mudo); background: rgba(0, 0, 0, .18); font-weight: 700; }
+.wz-meses td.neg { color: #fca5a5; }
+.wz-meses td.pos { color: #86efac; }
+.wz-meses tr.volta { background: rgba(25, 158, 112, .16); }
+.wz-meses-nota { margin: 8px 0 0; font-size: .8rem; color: var(--wz-mudo); }
+@media (min-width: 640px) { .wz-meses-nota { display: none; } }
+.wz-tag-volta { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #199e70; color: #fff; font-size: .66rem; font-weight: 700; letter-spacing: .04em; vertical-align: middle; }
+@media (max-width: 639px) {
+  .wz-meses .opc, .wz-meses .lg, .wz-meses th .wz-tag-volta { display: none; }
+  .wz-meses th, .wz-meses td { padding: 8px 7px; font-size: .82rem; }
+  .wz-meses th:first-child { width: 2.2em; }
+}
 .wz-res-grade { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
 @media (min-width: 980px) { .wz-res-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .wz-card { background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 20px; padding: 18px; margin-top: 14px; }
