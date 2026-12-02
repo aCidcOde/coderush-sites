@@ -32,6 +32,7 @@
     pessoa: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.8 3.2-6 7-6s6.5 2.2 7 6"/>',
     pessoas: '<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.4-3.4 2.7-5.5 6-5.5s5.6 2.1 6 5.5"/><path d="M15.5 14.6c2.9.1 4.9 1.9 5.5 4.9"/>',
     grupo: '<circle cx="12" cy="7" r="2.6"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M7.5 19c.3-3 2.2-5 4.5-5s4.2 2 4.5 5"/><path d="M2 19c.2-2.4 1.6-4 3.5-4.3M22 19c-.2-2.4-1.6-4-3.5-4.3"/>',
+    globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
     multidao: '<circle cx="6" cy="7" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="9" cy="13" r="2"/><circle cx="15" cy="13" r="2"/><path d="M5 20c.3-2 1.8-3.4 4-3.4s3.7 1.4 4 3.4M11 20c.3-2 1.8-3.4 4-3.4s3.7 1.4 4 3.4"/>',
     mais1: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.5-3.8 3-6 6.5-6 1.7 0 3.1.5 4.2 1.4"/><path d="M18 14v6M15 17h6"/>',
     mais2: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.5-3.8 3-6 6.5-6 1.7 0 3.1.5 4.2 1.4"/><path d="M18 14v6M15 17h6"/>',
@@ -110,8 +111,13 @@
       var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
       if (s && Array.isArray(s.planos)) {
         estado.planos = s.planos.slice(0, MAX_PLANOS);
-        estado.planos.forEach(function (p) { if (p.resp && p.resp.generosidade !== undefined) p.resp.generosidade = W.completar(p.resp).generosidade; });
+        estado.planos.forEach(function (p) {
+          if (p.resp && p.resp.generosidade !== undefined) p.resp.generosidade = W.completar(p.resp).generosidade;
+          if (p.resp && p.resp.segmento !== undefined) p.resp.segmento = W.completar(p.resp).segmento;
+          if (p.resp && p.resp.rede !== undefined) p.resp.rede = W.completar(p.resp).rede;
+        });
         estado.atual = s.atual;
+        gravar(); // grava ja migrado (opcao que saiu da lista nao fica no aparelho)
       }
     } catch (e) {}
   }

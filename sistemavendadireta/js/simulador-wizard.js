@@ -39,7 +39,6 @@
           { v: "suplementos", rot: "Suplementos e bem-estar", icone: "folha" },
           { v: "moda", rot: "Moda e acessórios", icone: "camiseta" },
           { v: "alimentos", rot: "Alimentos e bebidas", icone: "xicara" },
-          { v: "casa", rot: "Casa e utilidades", icone: "casa" },
           { v: "digital", rot: "Produtos digitais", desc: "cursos, apps, assinaturas", icone: "digital" },
           { v: "outro", rot: "Outro produto", icone: "caixa" }
         ] },
@@ -49,8 +48,9 @@
           { v: 10, rot: "Estou começando", desc: "até 10 pessoas", icone: "semente" },
           { v: 40, rot: "Até 50", icone: "pessoa" },
           { v: 120, rot: "De 50 a 200", icone: "pessoas" },
-          { v: 500, rot: "De 200 a 1.000", icone: "grupo" },
-          { v: 1500, rot: "Mais de 1.000", icone: "multidao" }
+          { v: 300, rot: "De 200 a 500", icone: "grupo" },
+          { v: 750, rot: "De 500 a 1.000", icone: "multidao" },
+          { v: 1500, rot: "Mais de 1.000", icone: "globo" }
         ] },
       { id: "novos", titulo: "Quantas pessoas novas você espera trazer por mês?",
         ajuda: "Gente que entra na rede pagando a entrada (kit ou pedido mínimo). Na dúvida, escolha a menor.",
@@ -129,7 +129,7 @@
 
     // custo do produto, % do preco ao consumidor — ponto de partida por segmento
     // digital: sem estoque nem frete; o custo e plataforma/entrega (02/12, usuario)
-    var CMV = { cosmeticos: 20, suplementos: 22, moda: 35, alimentos: 40, casa: 35, digital: 5, outro: 30 };
+    var CMV = { cosmeticos: 20, suplementos: 22, moda: 35, alimentos: 40, digital: 5, outro: 30 };
     var NOME_SEGMENTO = {};
     PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.rot; });
 
@@ -178,6 +178,11 @@
       if (!isFinite(r.clientes)) r.clientes = PADRAO.clientes;
       r.ticket = Math.max(50, Math.min(500, Math.round(+r.ticket / 10) * 10 || PADRAO.ticket));
       r.comissao = Math.max(10, Math.min(40, Math.round(+r.comissao) || PADRAO.comissao));
+      // rede fora das opcoes (o 500 do antigo "De 200 a 1.000") vai pra mais perto
+      var redes = PERGUNTAS[1].opcoes.map(function (o) { return o.v; }), rd = +r.rede;
+      if (redes.indexOf(rd) < 0) r.rede = isFinite(rd) && rd > 0 ? redes.reduce(function (a, b) { return Math.abs(b - rd) < Math.abs(a - rd) ? b : a; }) : PADRAO.rede;
+      // "Casa e utilidades" saiu da lista (02/12, usuario: "apenas 6 opcoes")
+      if (r.segmento === "casa" || !CMV.hasOwnProperty(r.segmento)) r.segmento = "outro";
       // binario e "me sugira" sairam da pergunta (02/12): plano salvo assim vira o simples
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
@@ -384,7 +389,9 @@
     // <minimo>.<modelo>.<teto*2>.<online>.<custos/50 por item>.<investimento/1000>
     // .<empresa>" — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
     // O "1" e a versao do formato: mudou a ordem, muda o numero.
-    var SEG = PERGUNTAS[0].opcoes.map(function (o) { return o.v; });
+    // codigo do segmento = posicao NESTA lista, que nunca muda (links ja enviados);
+    // "casa" saiu da pergunta em 02/12 mas segura a posicao 4 — o completar() troca por "outro"
+    var SEG = ["cosmeticos", "suplementos", "moda", "alimentos", "casa", "digital", "outro"];
     // v2 (02/12/2026, noite): "2.<seg>.<rede>.<novos>.<entrada>.<minimo>.<modelo>
     // .<clientes>.<ticket/10>.<comissao>.<custos>.<investimento/1000>.<teto*2>
     // .<empresa>". O "1" (com o sim/nao da internet) continua abrindo.
@@ -421,7 +428,7 @@
           itens[it.k] = isFinite(v) ? Math.max(it.min, Math.min(it.max, v)) : it.padrao;
         });
         var resp = {
-          segmento: SEG[n(1)] || PADRAO.segmento, rede: opcao("rede", n(2)), novos: opcao("novos", n(3)),
+          segmento: completar({ segmento: SEG[n(1)] || PADRAO.segmento }).segmento, rede: n(2), novos: opcao("novos", n(3)),
           kit: n(4), minimo: n(5), modelo: MOD[n(6)] || PADRAO.modelo,
           custosItens: itens, custos: somaCustos(itens)
         };
@@ -435,7 +442,7 @@
         var emp = a.slice(v2 ? 13 : 11).join(".");
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
         var c = completar(resp);
-        resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit;
+        resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit; resp.rede = c.rede;
         resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao;
         delete resp.online;
         return resp;
