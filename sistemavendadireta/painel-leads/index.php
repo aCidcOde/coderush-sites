@@ -576,6 +576,10 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .card-meta { font-size: 11px; color: var(--text-soft); margin-top: 5px; line-height: 1.6; }
     .card-meta b { color: rgba(255,255,255,.75); font-weight: 600; }
     .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .mini-tag.tag-ia { background: rgba(196,181,253,.2); color: #c4b5fd; }
+    .card-ia { list-style: none; margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: rgba(196,181,253,.1); font-size: 11px; color: rgba(255,255,255,.75); display: grid; gap: 2px; }
+    .card-ia b { color: #c4b5fd; }
+    .card-ia a { color: #c4b5fd; }
     .mini-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
       background: rgba(255,255,255,.1); color: rgba(255,255,255,.7); }
     .mini-tag.ads { background: rgba(252,211,77,.18); color: var(--amber); }
@@ -1313,7 +1317,21 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                 <div class="card-tags">
                   <?php if (!empty($lead['utm_campaign'])): ?><span class="mini-tag"><?= e($lead['utm_campaign']) ?></span><?php endif; ?>
                   <?php if (!empty($lead['sim_faturamento'])): ?><span class="mini-tag">simulou <?= e($lead['sim_faturamento']) ?></span><?php endif; ?>
+                  <?php
+                  // 02/12/2026: "salva isso no lead pra gente saber que ele levou a conversa
+                  // pra IA" — eventos gravados pelo /lead-evento.php (botao Usar IA do simulador)
+                  $eventosIa = array_values(array_filter((array) json_decode((string) ($lead['eventos'] ?? ''), true), static fn ($ev) => is_array($ev) && ($ev['tipo'] ?? '') === 'ia'));
+                  if ($eventosIa): ?><span class="mini-tag tag-ia">levou pra IA<?= count($eventosIa) > 1 ? ' ×' . count($eventosIa) : '' ?></span><?php endif; ?>
                 </div>
+                <?php if ($eventosIa): ?>
+                <ul class="card-ia">
+                  <?php foreach (array_slice(array_reverse($eventosIa), 0, 3) as $ev):
+                      $nomeIa = ['chatgpt' => 'ChatGPT', 'claude' => 'Claude', 'copiar' => 'outra IA'][$ev['destino'] ?? ''] ?? 'IA';
+                      $modoIa = ['guiado' => 'guiado', 'avancado' => 'avançado', 'escolha' => 'antes de escolher o modo'][$ev['modo'] ?? ''] ?? ''; ?>
+                  <li><?= e(brDateTime($ev['em'] ?? null)) ?> · <b><?= e($nomeIa) ?></b><?= $modoIa !== '' ? ' · ' . e($modoIa) : '' ?><?php if (!empty($ev['plano'])): ?> · <a href="<?= e($ev['plano']) ?>" target="_blank" rel="noopener">abrir o plano</a><?php endif; ?></li>
+                  <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
 
                 <form method="post" class="form-nome">
                   <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>" />

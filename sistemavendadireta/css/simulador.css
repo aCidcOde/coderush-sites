@@ -134,6 +134,10 @@ select.sim-in option { color: #111; }
 .sim-carregar-dica { margin-top: 12px !important; font-size: .9rem; color: var(--sim-text-2); }
 .sim-carregar-dica .sim-link { font-size: .9rem; font-weight: 700; }
 .sim-carregar-dica[hidden] { display: none; }
+.sim-ia-dica { margin-top: 16px; }
+.sim-pontos-mais { margin-top: 12px; border-top: 1px solid var(--sim-line); padding-top: 10px; }
+.sim-pontos-mais > summary { cursor: pointer; font-size: .85rem; font-weight: 700; color: #fde68a; width: max-content; }
+.sim-pontos-mais > summary:focus-visible { outline: 2px solid var(--sim-accent); outline-offset: 2px; }
 /* carregar: dialogo */
 .sim-dlg[hidden] { display: none; }
 .sim-dlg { position: fixed; inset: 0; z-index: 9980; display: flex; align-items: center; justify-content: center; background: rgba(2, 12, 34, .8); padding: 16px; overflow: auto; }
@@ -310,7 +314,9 @@ html.sim-dlg-aberto { overflow: hidden; }
 @media (max-width: 640px) {
   .sim-rodape .item.opc { display: none; }
   .sim-rodape .acoes { margin-left: 0; width: 100%; }
-  .sim-rodape .acoes .sim-btn { flex: 1 1 auto; }
+  .sim-rodape .acoes { gap: 4px; flex-wrap: nowrap; }
+  .sim-rodape .acoes .sim-btn { flex: 1 1 auto; padding: 8px 6px; letter-spacing: .02em; }
+  .sim-rodape .acoes .lg { display: none; }
   .sim-kpi .val { font-size: 1.3rem; }
   .sim h2 { font-size: 1.3rem; }
 }

@@ -459,7 +459,7 @@
 
     // -------- campos dos blocos
     "adesao.opcoes.pb": { g: REGRA, t: "Volume do kit", fig: "kit", ver: ["pb", "bloco.inicio"],
-      p: ["Quantos pontos (PB) o kit vale. O preço do kit é o volume vezes o faturamento por PB (em Sua rede)."],
+      p: ["Quantos pontos (PB) o kit vale. O preço do kit é o volume vezes o que o consultor paga por PB (bloco Valor do ponto, no passo 1)."],
       ex: "100 PB × R$ 3 = kit de R$ 300. É sobre esses 100 PB que o bônus de início é calculado." },
     "adesao.opcoes.peso": { g: REGRA, t: "Quem escolhe este kit", fig: "kit",
       p: ["A parte das pessoas que entram que escolhe este kit. Se as porcentagens não somarem 100%, o simulador ajusta a proporção."],
@@ -639,7 +639,7 @@
       p: ["O valor médio de um pedido do cliente no preço de tabela, antes de cupom ou desconto."],
       ex: "R$ 180 por pedido." },
     "operacao.consumidorInteligente": { g: REDE, t: "Clientes como consumidor inteligente", fig: "cupom", ver: ["descontos.consumidorInteligente"],
-      p: ["Clientes cadastrados que compram sempre com um desconto fixo (o desconto do consumidor inteligente, em Produto e preço). Eles não usam cupom."],
+      p: ["Clientes cadastrados que compram sempre com um desconto fixo (o desconto do consumidor inteligente, em Produto e custo). Eles não usam cupom."],
       ex: "30% dos clientes com 40% de desconto: um pedido de R$ 180 sai por R$ 108 para eles." },
     "operacao.usoCupom": { g: REDE, t: "Pedidos com cupom", fig: "cupom", ver: ["operacao.cupomMedio"],
       p: ["A parte dos pedidos dos outros clientes que usa um cupom de desconto do revendedor."],
@@ -649,10 +649,10 @@
       ex: "Cupom de 10% num pedido de R$ 180: o cliente paga R$ 162." },
 
     // -------- produto e preco
-    "economia.reaisPorPB": { g: REGRA, t: "Quanto o consultor paga por 1 PB", fig: "pb", ver: ["pb", "economia.valorPB"],
+    "economia.reaisPorPB": { g: REGRA, t: "Preço de 1 PB no pedido", fig: "pb", ver: ["pb", "economia.valorPB"],
       p: ["Quanto a empresa recebe, em reais, por cada ponto (PB) que o revendedor compra. É o que transforma pontos em faturamento."],
       ex: "R$ 3 por PB: um pedido de 100 PB rende R$ 300 de faturamento." },
-    "economia.valorPB": { g: REGRA, t: "Quanto 1 PB vale nos bônus", fig: "pb", ver: ["pb", "economia.reaisPorPB"],
+    "economia.valorPB": { g: REGRA, t: "Valor do PB", fig: "pb", ver: ["pb", "economia.reaisPorPB"],
       p: ["Quanto vale, em reais, cada ponto de bônus. As porcentagens dos bônus são sobre pontos; este número transforma em dinheiro."],
       ex: "R$ 1 por PB: 10% de um pedido de 100 PB = 10 PB = R$ 10. Como o pedido custou R$ 300, isso é 3,3% do valor pago." },
     "descontos.adesao": { g: REDE, t: "Desconto na adesão e renovação", fig: "desconto", ver: ["cmv"],
@@ -709,7 +709,7 @@
 
     // -------- resultado e conceitos
     "cenarios": { g: RES, t: "Cenários: conservador, base e expansão", fig: "cenarios",
-      p: ["O base usa os números que você colocou em Sua rede. O conservador cresce mais devagar e perde mais gente; a expansão, o contrário.",
+      p: ["O base usa os números que você colocou em Rede e custos. O conservador cresce mais devagar e perde mais gente; a expansão, o contrário.",
           "Olhar os três ajuda a ver se o plano aguenta um ano ruim."],
       ex: "No conservador, os cadastros são 60% do base e a perda mensal sobe 2 pontos (de 4% para 6%)." },
     "kpi.ativos": { g: RES, t: "Revendedores ativos no mês 12", fig: "cresce",
@@ -870,5 +870,7 @@
     abrir(t.getAttribute("data-ajuda"));
   }, true);
 
-  window.SIMAJUDA = { tem: tem, botao: botao, abrir: abrir, fechar: fechar, chaves: function () { return Object.keys(E); } };
+  // dados: usado por scripts/svd-doc-ia.js pra gerar /simulador/ia/ com os mesmos textos
+  window.SIMAJUDA = { tem: tem, botao: botao, abrir: abrir, fechar: fechar, chaves: function () { return Object.keys(E); },
+    dados: function (k) { var e = E[norm(k)]; return e ? { t: e.t, p: e.p, ex: e.ex, dica: e.dica } : null; } };
 })();

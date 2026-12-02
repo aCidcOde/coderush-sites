@@ -1,0 +1,16 @@
+# Sistema Venda Direta
+
+> Sistema completo de marketing multinível e venda direta: loja virtual, escritório do consultor, rede e comissões no mesmo sistema, em português, espanhol e inglês. Tem um simulador de plano de compensação que abre planos a partir de um link, pensado para ser usado com a ajuda de assistentes de IA.
+
+## Simulador de plano (para assistentes de IA)
+
+- [Instruções do simulador para IA](https://sistemavendadireta.com.br/simulador/ia/): como montar o link de um plano (modo guiado com 10 respostas, ou modo avançado regra por regra), com o significado e o valor de referência de cada parâmetro.
+- [Simulador guiado](https://sistemavendadireta.com.br/simulador/guiado/): 10 perguntas simples; aceita os parâmetros das instruções.
+- [Simulador avançado](https://sistemavendadireta.com.br/simulador/?modo=avancado): todas as regras do plano; aceita os parâmetros das instruções.
+
+## Produto
+
+- [Sistema MMN](https://sistemavendadireta.com.br/sistema-mmn/): o sistema de marketing multinível por dentro.
+- [Sistema de venda direta](https://sistemavendadireta.com.br/sistema-venda-direta/): loja, escritório virtual e comissões.
+- [Cases](https://sistemavendadireta.com.br/cases/): operações que já usam o sistema.
+- [Blog](https://sistemavendadireta.com.br/blog/): conteúdo sobre venda direta e marketing multinível.

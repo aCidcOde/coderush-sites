@@ -403,6 +403,65 @@
       Object.keys(pad).forEach(function (c) { o[c] = Math.round(pad[c] * k / 50) * 50; });
       return o;
     }
+    // ---------------------------------------------- link legivel (IA, 02/12/2026)
+    // /simulador/guiado/?empresa=..&segmento=..&rede=..&novos=..&kit=..&minimo=..
+    // &modelo=simples|completo&clientes=..&ticket=..&comissao=..&custos=..
+    // &investimento=..&teto=..  (custo por item: equipe, aluguel, sistema,
+    // marketing, operacional). Opcao fora da lista vai pra mais perto; o que faltar
+    // fica no padrao. Documentado em /simulador/ia/ (scripts/svd-doc-ia.js).
+    var NOME_PARAM = { generosidade: "teto" };
+    var MODELO_NOME = { simples: "unilevel", unilevel: "unilevel", completo: "svd", svd: "svd" };
+    function semAcento(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+    function maisPerto(lista, v) { return lista.reduce(function (a, b) { return Math.abs(b - v) < Math.abs(a - v) ? b : a; }); }
+    function deParametros(get) {
+      var resp = {}, achou = false;
+      PERGUNTAS.forEach(function (q) {
+        var bruto = get(NOME_PARAM[q.id] || q.id);
+        if (bruto == null && q.id === "generosidade") bruto = get("generosidade");
+        if (q.id === "clientes") {
+          ["clientes", "ticket", "comissao"].forEach(function (k) { var v = parseFloat(String(get(k) || "").replace(",", ".")); if (isFinite(v)) { resp[k] = v; achou = true; } });
+          return;
+        }
+        if (q.id === "custos") {
+          var itens = {}, temItem = false;
+          Q_CUSTOS.itens.forEach(function (it) { var v = parseFloat(get(it.k)); if (isFinite(v)) { itens[it.k] = Math.max(it.min, Math.min(it.max, v)); temItem = true; } });
+          var total = parseFloat(bruto);
+          if (temItem) { resp.custosItens = Object.assign(custosPadrao(), itens); achou = true; }
+          else if (isFinite(total) && total >= 0) { resp.custosItens = itensDe(null, { custos: total }); achou = true; }
+          if (resp.custosItens) resp.custos = somaCustos(resp.custosItens);
+          return;
+        }
+        if (bruto == null || bruto === "") return;
+        achou = true;
+        if (q.id === "segmento") { var s = semAcento(bruto); resp.segmento = CMV.hasOwnProperty(s) ? s : /cosm|beleza|perfum/.test(s) ? "cosmeticos" : /suple|saude|bem-estar|nutri/.test(s) ? "suplementos" : /moda|roupa|acess/.test(s) ? "moda" : /alime|bebid|comid/.test(s) ? "alimentos" : /digit|curso|app|assina|servic/.test(s) ? "digital" : "outro"; return; }
+        if (q.id === "modelo") { resp.modelo = MODELO_NOME[semAcento(bruto)] || PADRAO.modelo; return; }
+        var v = parseFloat(String(bruto).replace(",", "."));
+        if (!isFinite(v)) { achou = achou; return; }
+        if (q.opcoes && q.opcoes.length && typeof q.opcoes[0].v === "number") v = maisPerto(q.opcoes.map(function (o) { return o.v; }), v);
+        resp[q.id] = v;
+      });
+      var emp = get("empresa");
+      if (emp) { resp.empresa = String(emp).replace(/\s+/g, " ").trim().slice(0, 60); achou = true; }
+      if (!achou) return null;
+      // o que faltou fica no padrao: o plano abre completo, direto no resultado
+      var c = completar(resp);
+      PERGUNTAS.forEach(function (q) { if (resp[q.id] === undefined) resp[q.id] = c[q.id]; });
+      ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede"].forEach(function (k) { resp[k] = c[k]; });
+      if (!resp.custosItens) { resp.custosItens = itensDe(null, { custos: c.custos }); resp.custos = somaCustos(resp.custosItens); }
+      return resp;
+    }
+    function paraParametros(resp) {
+      var r = completar(resp), itens = itensDe(resp, r), q = [];
+      function add(k, v) { q.push(k + "=" + encodeURIComponent(v)); }
+      if (resp && resp.empresa) add("empresa", resp.empresa);
+      add("segmento", r.segmento); add("rede", r.rede); add("novos", r.novos); add("kit", r.kit); add("minimo", r.minimo);
+      add("modelo", r.modelo === "svd" ? "completo" : "simples");
+      add("clientes", r.clientes); add("ticket", r.ticket); add("comissao", r.comissao);
+      Q_CUSTOS.itens.forEach(function (it) { add(it.k, Math.round(+itens[it.k] || 0)); });
+      add("investimento", r.investimento); add("teto", r.generosidade);
+      return q.join("&");
+    }
+
     function codificar(resp) {
       var r = completar(resp), itens = itensDe(resp, r);
       var partes = ["2", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
@@ -456,7 +515,8 @@
 
     return { PERGUNTAS: PERGUNTAS, PADRAO: PADRAO, CMV: CMV, NOME_SEGMENTO: NOME_SEGMENTO, CENARIOS: CENARIOS,
              TETO_REF: TETO_REF, tetosDoTeto: tetosDoTeto, tetoRecompra: tetoRecompra,
-             custosPadrao: custosPadrao, somaCustos: somaCustos, codificar: codificar, decodificar: decodificar, divisao100: divisao100,
+             custosPadrao: custosPadrao, somaCustos: somaCustos, codificar: codificar, decodificar: decodificar,
+             deParametros: deParametros, paraParametros: paraParametros, divisao100: divisao100,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,
              resumo: resumo, dicas: dicas, moeda: moeda, pacoteCompleto: pacoteCompleto };
   }

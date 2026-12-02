@@ -160,6 +160,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
           <input id="sim-empresa" class="sim-in" style="max-width:320px" data-path="empresa" data-texto="1" maxlength="80" placeholder="Ex.: Minha Marca Cosméticos" autocomplete="organization" />
         </div>
         <p class="sim-carregar-dica nao-imprime" id="sim-carregar-dica" hidden></p>
+        <div class="sim-ia-dica nao-imprime" data-sia-chamada="data-ia" data-sia-titulo="Prefere conversar? Monte ou refine o plano com uma IA"></div>
         <div class="nao-imprime" style="margin-top:14px">
           <div class="sim-seg" role="group" aria-label="Cenário da projeção">
             <button type="button" data-cenario="conservador" aria-pressed="false">Conservador</button>
@@ -430,7 +431,8 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       <div class="acoes">
         <button type="button" class="sim-btn" id="btn-carregar" data-carregar>Carregar<span class="sim-conta" id="btn-carregar-n" hidden></span></button>
         <button type="button" class="sim-btn" id="btn-salvar" data-salvar>Salvar</button>
-        <button type="button" class="sim-btn" id="btn-link">Copiar link</button>
+        <button type="button" class="sim-btn" id="btn-ia" data-ia data-sia-logos aria-label="Usar IA (ChatGPT ou Claude)"><span class="lg">Usar </span>IA</button>
+        <button type="button" class="sim-btn" id="btn-link" aria-label="Copiar link"><span class="lg">Copiar </span>link</button>
         <button type="button" class="sim-btn forte" id="btn-pdf">PDF</button>
       </div>
     </div>
@@ -461,6 +463,8 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
     #sc .sc-tag{position:absolute;top:14px;right:14px;background:#fbbf24;color:#0a2a66;border-radius:999px;padding:4px 10px;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
     #sc .sc-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:36px;cursor:pointer;padding:0}
     #sc :focus-visible{outline:3px solid #fcd34d;outline-offset:2px}
+    #sc .sc-ia{margin:14px 0 0}
+    #sc .sc-ia .sia-cta{max-width:none}
   </style>
   <div id="sc" class="nao-imprime" hidden role="dialog" aria-modal="true" aria-labelledby="sc-t">
     <div class="sc-caixa">
@@ -483,6 +487,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
           <span class="cta">Abrir o modo avançado &rarr;</span>
         </button>
       </div>
+      <div class="sc-ia" data-sia-chamada="data-sc-ia" data-sia-titulo="Ou monte conversando com uma IA"></div>
     </div>
   </div>
   <script>
@@ -503,6 +508,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         evento("simulador_escolha", { modo: "avancado" });
       }
       caixa.addEventListener("click", function (ev) {
+        if (ev.target.closest && ev.target.closest("[data-sc-ia]")) { if (window.SIMIA) window.SIMIA.abrir({ modo: "escolha" }); return; }
         var b = ev.target.closest ? ev.target.closest("[data-sc]") : null;
         if (!b) { if (ev.target === caixa) avancado(); return; }
         if (b.getAttribute("data-sc") === "avancado") { ev.preventDefault(); avancado(); }
@@ -522,6 +528,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   </script>
   <script src="../js/simulador-plano.js?v=<?= $v('js/simulador-plano.js') ?>"></script>
   <script src="../js/simulador-wizard.js?v=<?= $v('js/simulador-wizard.js') ?>"></script>
+  <script src="../js/simulador-ia.js?v=<?= $v('js/simulador-ia.js') ?>"></script>
   <?php if (is_file(__DIR__ . '/../js/simulador-ajuda.js')): ?><script src="../js/simulador-ajuda.js?v=<?= $v('js/simulador-ajuda.js') ?>"></script><?php endif; ?>
   <script src="../js/simulador-plano-tela.js?v=<?= $v('js/simulador-plano-tela.js') ?>"></script>
   <?php $zapOrigem = 'simulador'; include __DIR__ . '/../inc/zap-tracking.php'; ?>

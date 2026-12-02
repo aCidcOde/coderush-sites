@@ -58,6 +58,7 @@
     calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
     lampada: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
     comparar: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 12.5h2M16.5 9h2M16.5 12.5h2"/>',
+    ia: '<path d="M12 3l1.9 4.9L19 10l-5.1 2.1L12 17l-1.9-4.9L5 10l5.1-2.1z"/><path d="M19 16l.8 1.9 1.9.8-1.9.8L19 21.4l-.8-1.9-1.9-.8 1.9-.8z"/>',
     lapis: '<path d="m4 20 1-4L16 5l3 3L8 19z"/><path d="m14 7 3 3"/>',
     copia: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
     ajuste: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
@@ -222,6 +223,7 @@
         "</ol>" +
         '<button type="button" class="wz-btn forte grande" data-acao="comecar">' + (salvos.length ? "Montar um plano novo" : "Começar") + icone("seta") + "</button>" +
         '<p class="wz-nota">Leva uns 2 minutos. O cálculo roda no seu navegador.</p>' +
+        (window.SIMIA ? '<div class="wz-ia-chamada">' + window.SIMIA.chamada('data-acao="ia"') + "</div>" : "") +
       "</section>" + lista
     );
   }
@@ -651,6 +653,7 @@
           "</div>" +
           (n > 1 ? '<button type="button" class="wz-btn" data-acao="comparar" aria-label="Comparar os ' + n + ' planos">' + icone("comparar") + '<span class="rot">Comparar (' + n + ")</span></button>" : "") +
           '<button type="button" class="wz-btn" data-acao="compartilhar" aria-label="Compartilhar este plano">' + icone("link") + '<span class="rot">Compartilhar</span></button>' +
+          (window.SIMIA ? '<button type="button" class="wz-btn" data-acao="ia" aria-label="Refinar este plano com uma IA (ChatGPT ou Claude)"><span class="sia-mini">' + window.SIMIA.logos() + '</span><span class="rot">Usar IA</span></button>' : "") +
           '<a class="wz-btn forte destaque" href="' + completoUrl + '">' + icone("ajuste") + "Ajuste fino</a>" +
         "</div></div>" +
         '<a class="wz-zap-flutua" href="' + esc(zap) + '" target="_blank" rel="noopener" aria-label="Conversar sobre este plano no WhatsApp">' + icone("zap") + '<span class="rot">Conversar</span></a>' +
@@ -782,6 +785,13 @@
       gravar();
       evento("simw_resposta", { pergunta: "custos", valor: String(p.resp.custos) });
       avancar();
+    } else if (acao === "ia") {
+      var pia = planoAtual(), comPlano = estado.tela === "resultado" && pia && completo(pia);
+      var ria = comPlano ? calc(pia, estado.cenario).r : null;
+      window.SIMIA.abrir({ modo: "guiado",
+        link: comPlano ? location.origin + "/simulador/guiado/?" + W.paraParametros(pia.resp) : "",
+        resumo: ria ? "de cada R$ 100 vendidos, R$ " + Math.round(ria.por100.bonus) + " vão pra rede e sobram R$ " + Math.round(ria.por100.sobra) +
+          " pra empresa; " + (ria.retorno ? "o investimento volta no mês " + ria.retorno : "o investimento não volta em 12 meses") + " (cenário " + estado.cenario + ")." : "" });
     } else if (acao === "nome" || acao === "mudar-nome") {
       ir("nome", acao === "mudar-nome" ? { voltarPara: "resultado" } : null);
       focarEmpresa();
@@ -889,6 +899,14 @@
   // link curto de plano compartilhado: entra na lista de quem abriu (sem
   // duplicar) e abre direto no resultado
   var mc = location.hash.match(/[#&]c=([^&]+)/);
+  var qs = new URLSearchParams(location.search);
+  var deIA = W.deParametros(function (k) { return qs.get(k); });
+  if (deIA) {
+    // link legivel (montado por uma IA, 02/12/2026): mesmo caminho do #c=
+    mc = [null, W.codificar(deIA)];
+    evento("simw_link_ia");
+    history.replaceState(null, "", location.pathname);
+  }
   if (mc) {
     var recebido = W.decodificar(mc[1]);
     if (recebido) {

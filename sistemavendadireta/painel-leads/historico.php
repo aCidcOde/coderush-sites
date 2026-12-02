@@ -22,6 +22,20 @@ return [
     [
         'data' => '2026-12-02',
         'area' => 'site',
+        'titulo' => 'Simulador "IA friendly": montar o plano com ChatGPT ou Claude, e o lead mostra quem levou pra IA',
+        'porque' => 'Usuário: "ve se tem como pôr um botão pra abrir o simulador junto com uma IA... faça ele IA friendly", '
+            . '"põe ícones do Claude e do Codex" e "salva isso no lead pra gente saber que ele levou a conversa pra IA".',
+        'efeito' => 'Chamada "Prefere conversar?" com os logos no guiado, no avançado e na escolha de modo; o botão abre '
+            . 'o ChatGPT ou o Claude já com as instruções e o plano atual. A IA lê /simulador/ia/ (gerado de '
+            . 'automation/simulador/doc-ia.js; /llms.txt aponta pra ela) e devolve um link legível '
+            . '(?segmento=...&teto=... ou ?modo=avancado&bonus.rede.niveis=...) que abre direto no resultado. '
+            . 'O clique grava no lead (coluna eventos, /lead-evento.php) e o card ganha a etiqueta "levou pra IA" '
+            . 'com o link do plano. GA4: simulador_ia, simulador_ia_aberto, simw_link_ia, simulador_link_ia. '
+            . 'Bloco do PB do avançado ficou só com o valor do PB (o resto em "Mais opções do ponto").',
+    ],
+    [
+        'data' => '2026-12-02',
+        'area' => 'site',
         'titulo' => 'Simulador avançado repensado: 3 passos, Carregar, "?" de ajuda e sem binário',
         'porque' => 'Usuário, testando o /simulador/?modo=avancado: "tira o binário daqui", "arruma isso, tá confuso '
             . 'tudo junto", "tem que ter um carregar" e "põe um ? do lado de cada label, quando clica abre um modal '

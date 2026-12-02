@@ -94,6 +94,7 @@
 .wz-op.sel .wz-op-marca { opacity: 1; }
 .wz-pular { margin-top: 18px; }
 .wz-nome-form { display: grid; gap: 10px; }
+.wz-ia-chamada { margin-top: 26px; }
 .wz-campo { width: 100%; border-radius: 16px; border: 1.5px solid var(--wz-linha); background: var(--wz-card); color: var(--wz-texto); padding: 16px 18px; font: 600 1.15rem var(--font-body, Roboto), sans-serif; min-height: 58px; }
 .wz-campo::placeholder { color: var(--wz-mudo); font-weight: 400; }
 .wz-campo:focus { outline: none; border-color: var(--wz-acento); }

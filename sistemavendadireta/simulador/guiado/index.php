@@ -48,6 +48,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../../' 
   </main>
   <script src="../../js/simulador-plano.js?v=<?= $v('js/simulador-plano.js') ?>"></script>
   <script src="../../js/simulador-wizard.js?v=<?= $v('js/simulador-wizard.js') ?>"></script>
+  <script src="../../js/simulador-ia.js?v=<?= $v('js/simulador-ia.js') ?>"></script>
   <script src="../../js/simulador-wizard-tela.js?v=<?= $v('js/simulador-wizard-tela.js') ?>"></script>
   <?php $zapOrigem = 'simulador-guiado'; include __DIR__ . '/../../inc/zap-tracking.php'; ?>
 </body>

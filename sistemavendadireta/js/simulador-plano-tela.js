@@ -76,10 +76,102 @@
     estado.cenario = SIM.PLANOS[p.v] && ["conservador", "base", "expansao"].indexOf(p.c) >= 0 ? p.c : "base";
     return cfg;
   }
+  // ------------------------------------------ link legivel (IA, 02/12/2026)
+  // Usuario: "faca ele IA friendly". Cada parametro e um caminho da config:
+  // ?modo=avancado&base=svd|unilevel|zero&empresa=X&bonus.rede.niveis=8,5,3,2,2
+  // &economia.valorPB=1&titulos.quantidade=4&titulos.0.meta=2000&cenario=base.
+  // Lista = virgula; decimal = ponto; sim/nao pra ligar. Caminho que nao existe e
+  // ignorado (e avisado). Documentado em /simulador/ia/ (scripts/svd-doc-ia.js).
+  var LISTAS_OBJ = { titulos: "titulos", "adesao.opcoes": "kits" };
+  function caminhoSeguro(o, path) {
+    var ks = path.split(".");
+    for (var i = 0; i < ks.length; i++) {
+      if (o == null || typeof o !== "object" || !Object.prototype.hasOwnProperty.call(o, ks[i])) return false;
+      o = o[ks[i]];
+    }
+    return true;
+  }
+  function converter(atualV, v, path) {
+    v = String(v).trim();
+    if (Array.isArray(atualV)) {
+      var l = v.split(/[;,\s]+/).filter(Boolean).map(parseFloat).filter(isFinite);
+      return l.length ? l.slice(0, limiteDe(path)) : undefined;
+    }
+    if (typeof atualV === "boolean") return /^(1|true|sim|s|on|ligado|yes)$/i.test(v) ? true : /^(0|false|nao|não|n|off|desligado|no)$/i.test(v) ? false : undefined;
+    if (typeof atualV === "number") { var n = parseFloat(v.replace(",", ".")); return isFinite(n) ? n : undefined; }
+    if (typeof atualV === "string") return v.slice(0, 80);
+    return undefined;
+  }
+  function ajustarQtd(cfg, path, n) {
+    var arr = obterEm(cfg, path), lim = LIM[LISTAS_OBJ[path]];
+    n = Math.max(1, Math.min(lim, Math.round(n) || arr.length));
+    while (arr.length > n) arr.pop();
+    while (arr.length < n) arr.push(JSON.parse(JSON.stringify(arr[arr.length - 1])));
+  }
+  function deParametrosAvancado(q) {
+    var chaves = [];
+    q.forEach(function (v, k) { if (chaves.indexOf(k) < 0) chaves.push(k); });
+    if (!chaves.some(function (k) { return k === "base" || k === "empresa" || k === "nomePlano" || k === "cmv" || k.indexOf(".") > 0; })) return null;
+    var base = (q.get("base") || "").toLowerCase();
+    base = base === "simples" ? "unilevel" : SIM.MODELOS[base] ? base : "svd";
+    var cfg = SIM.aplicarModelo(SIM.planoPadrao(), base), ignorados = [];
+    chaves.forEach(function (k) {
+      if (k === "modo" || k === "base" || k === "cenario" || /^(utm_|gclid|fbclid|gbraid|wbraid)/.test(k)) return;
+      var v = q.get(k), mq = k.match(/^(titulos|adesao\.opcoes)\.quantidade$/);
+      if (mq) { ajustarQtd(cfg, mq[1], parseFloat(v)); return; }
+      var mi = k.match(/^(titulos|adesao\.opcoes)\.(\d+)\./);
+      if (mi && +mi[2] < LIM[LISTAS_OBJ[mi[1]]] && +mi[2] >= obterEm(cfg, mi[1]).length) ajustarQtd(cfg, mi[1], +mi[2] + 1);
+      if (/(^|\.)(versao|modelo|__proto__|constructor|prototype)(\.|$)/.test(k) || /^bonus\.binario\./.test(k) || !caminhoSeguro(cfg, k)) { ignorados.push(k); return; }
+      var atualV = obterEm(cfg, k);
+      if (atualV !== null && typeof atualV === "object" && !Array.isArray(atualV)) { ignorados.push(k); return; }
+      var novo = converter(atualV, v, k);
+      if (novo === undefined) { ignorados.push(k); return; }
+      definirEm(cfg, k, novo);
+    });
+    if (cfg.empresa && !q.get("nomePlano")) cfg.nomePlano = "Plano " + cfg.empresa;
+    var cen = { cauteloso: "conservador", conservador: "conservador", provavel: "base", "provável": "base", base: "base", otimista: "expansao", expansao: "expansao", "expansão": "expansao" }[(q.get("cenario") || "").toLowerCase()];
+    return { cfg: cfg, ignorados: ignorados, cenario: cen };
+  }
+  // o inverso: so o que difere do modelo de partida, pra IA ler e mexer
+  function linkLegivel() {
+    var c = estado.cfg, base = SIM.MODELOS[c.modelo] ? c.modelo : "svd", ref = SIM.aplicarModelo(SIM.planoPadrao(), base);
+    var q = ["modo=avancado", "base=" + base];
+    function andar(o, r, p) {
+      if (Array.isArray(o) && (!o.length || typeof o[0] !== "object")) { if (JSON.stringify(o) !== JSON.stringify(r)) q.push(p + "=" + o.join(",")); return; }
+      if (Array.isArray(o)) {
+        if (!Array.isArray(r) || r.length !== o.length) q.push(p + ".quantidade=" + o.length);
+        o.forEach(function (x, i) { andar(x, Array.isArray(r) ? r[i] : undefined, p + "." + i); });
+        return;
+      }
+      if (o && typeof o === "object") {
+        Object.keys(o).forEach(function (k) {
+          if (!p && (k === "versao" || k === "modelo" || k === "nomes")) return;
+          if (p === "bonus" && k === "binario") return;
+          andar(o[k], r && typeof r === "object" ? r[k] : undefined, p ? p + "." + k : k);
+        });
+        return;
+      }
+      if (o !== r) q.push(p + "=" + encodeURIComponent(o));
+    }
+    andar(c, ref, "");
+    if (estado.cenario !== "base") q.push("cenario=" + estado.cenario);
+    return location.origin + "/simulador/?" + q.join("&");
+  }
+  function abrirIA() {
+    if (!window.SIMIA) return;
+    var r = estado.res[estado.cenario], u = r && r.meses[11], ref = SIM.planoPadrao();
+    var mexeu = SIM.planoMudou(estado.cfg) || SIM.diferenca(ref, estado.cfg) !== undefined;
+    var resumo = u ? "no mês 12 (cenário " + NOME_CENARIO[estado.cenario].toLowerCase() + "), " + int(u.ativos) + " consultores ativos, faturamento de " + brl(u.faturamento) +
+      " no mês e bônus de " + pct(u.faturamento > 0 ? u.bonusTotal / u.faturamento * 100 : 0) + " do faturamento; caixa em 12 meses: " + brl(r.meses[11].caixa) + "." : "";
+    window.SIMIA.abrir({ modo: "avancado", link: mexeu ? linkLegivel() : "", resumo: mexeu ? resumo : "" });
+  }
+
   function carregar() {
     var cfg = null;
+    var ia = deParametrosAvancado(new URLSearchParams(location.search));
+    if (ia) { cfg = ia.cfg; estado.origem = "link"; estado.origemTipo = "ia"; estado.iaIgnorados = ia.ignorados; if (ia.cenario) estado.cenario = ia.cenario; }
     var m = location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/);
-    if (m) { try { cfg = abrirPacote(JSON.parse(b64dec(m[1]))); estado.origem = "link"; estado.origemTipo = "p"; } catch (e) { cfg = null; } }
+    if (!cfg && m) { try { cfg = abrirPacote(JSON.parse(b64dec(m[1]))); estado.origem = "link"; estado.origemTipo = "p"; } catch (e) { cfg = null; } }
     // link curto do simulador guiado (#w=, 02/12/2026): so as respostas; o
     // SIMW (js/simulador-wizard.js) remonta o plano igual ao guiado
     var w = location.hash.match(/[#&]w=([^&]+)/);
@@ -822,16 +914,21 @@
     // bonus) — vem antes de qualquer regra, aberto
     { grupo: "Pontos (PB)", itens: [
       { k: "pontos", tit: "Valor do ponto (PB)", abertoPadrao: true,
-        svd: "No Plano SVD: 1 PB custa R$ 3,00 no pedido e vale R$ 1,00 nos bônus, e todos os pontos pagam bônus.",
-        desc: "Tudo no plano é medido em pontos (PB): o tamanho dos kits, a compra de ativação, as metas dos títulos e a base dos bônus. Aqui você diz quanto vale um ponto em dinheiro.",
-        ficha: function (c) { return "1 PB = " + brl2(c.economia.reaisPorPB) + " no pedido · " + brl2(c.economia.valorPB) + " nos bônus"; },
+        svd: "No Plano SVD: 1 PB = R$ 1,00 nos bônus.",
+        desc: "Tudo no plano é medido em pontos (PB): kits, ativação, metas e bônus. Aqui você diz quanto um ponto vale.",
+        ficha: function (c) { return "1 PB = " + brl2(c.economia.valorPB) + " nos bônus"; },
+        // usuario, 02/12: "aqui poderia so ser o valor de PB.. complicou demais 4
+        // informacoes" — o resto fica em "Mais opcoes do ponto", fechado
         corpo: function () {
           return '<div class="sim-grid sim-g2">' +
-            campo("economia.reaisPorPB", "Quanto o consultor paga por 1 PB", { un: "R$", step: 0.01, min: 0.01, ajuda: "É o que vira faturamento: kit de 100 PB = 100 × este valor." }) +
-            campo("economia.valorPB", "Quanto 1 PB vale nos bônus", { un: "R$", step: 0.01, min: 0, ajuda: "As porcentagens dos bônus incidem sobre os pontos convertidos por este valor." }) +
+            campo("economia.valorPB", "Valor do PB", { un: "R$", step: 0.01, min: 0, ajuda: "Quanto 1 ponto paga nos bônus." }) + "</div>" +
+            '<p class="sim-pontos-ex" id="pl-pontos-ex"></p>' +
+            '<details class="sim-pontos-mais"' + (estado.pontosMais ? " open" : "") + "><summary>Mais opções do ponto</summary>" +
+            '<div class="sim-grid sim-g2" style="margin-top:12px">' +
+            campo("economia.reaisPorPB", "Preço de 1 PB no pedido", { un: "R$", step: 0.01, min: 0.01, ajuda: "Kit de 100 PB = 100 × este valor." }) +
             campo("pbBonifSobreQual.adesao", "Pontos do kit que pagam bônus", { un: "%", min: 0, max: 100 }) +
-            campo("pbBonifSobreQual.recompra", "Pontos das compras do mês que pagam bônus", { un: "%", min: 0, max: 100, ajuda: "Ativação, pedido extra e renovação." }) +
-            '</div><p class="sim-pontos-ex" id="pl-pontos-ex"></p>';
+            campo("pbBonifSobreQual.recompra", "Pontos das compras do mês que pagam bônus", { un: "%", min: 0, max: 100 }) +
+            "</div></details>";
         } }
     ] },
     { grupo: "Entrada e ativação", itens: [
@@ -1144,9 +1241,9 @@
     if (!el) return;
     var E = c.economia, pago = 100 * E.reaisPorPB;
     var baseR = 100 * c.pbBonifSobreQual.recompra / 100 * E.valorPB, baseA = 100 * c.pbBonifSobreQual.adesao / 100 * E.valorPB;
-    el.innerHTML = "Num pedido de <strong>100 PB</strong> o consultor paga <strong>" + brl2(pago) + "</strong> e os bônus são calculados sobre <strong>" + brl2(baseR) +
-      "</strong>" + (Math.abs(baseA - baseR) > 0.005 ? " (no kit, " + brl2(baseA) + ")" : "") + ". Um nível de 10% paga <strong>" + brl2(baseR * 0.1) + "</strong>" +
-      (pago > 0 ? ", " + pct(baseR * 0.1 / pago * 100) + " do que o consultor pagou." : ".");
+    el.innerHTML = "Um bônus de 10% sobre um pedido de 100 PB paga <strong>" + brl2(baseR * 0.1) + "</strong>" +
+      (pago > 0 ? " — " + pct(baseR * 0.1 / pago * 100) + " dos " + brl2(pago) + " que o consultor pagou." : ".") +
+      (Math.abs(baseA - baseR) > 0.005 ? " No kit, " + brl2(baseA * 0.1) + "." : "");
   }
   function atualizar() {
     calcular();
@@ -1217,6 +1314,8 @@
     });
     // seu plano
     $("#pl-modelos").addEventListener("click", function (ev) { var t = ev.target.closest("[data-modelo]"); if (t) trocarModelo(t.dataset.modelo); });
+    // "Mais opcoes do ponto" continua aberto quando os blocos remontam
+    $("#pl-blocos").addEventListener("toggle", function (ev) { if (ev.target.classList && ev.target.classList.contains("sim-pontos-mais")) estado.pontosMais = ev.target.open; }, true);
     $("#pl-blocos").addEventListener("click", function (ev) {
       var t = ev.target.closest("button");
       if (!t) return;
@@ -1245,9 +1344,9 @@
     $("#calc-carreira").addEventListener("input", renderCarreira);
 
     document.addEventListener("click", function (ev) {
-      var t = ev.target.closest ? ev.target.closest("[data-salvar], [data-carregar]") : null;
+      var t = ev.target.closest ? ev.target.closest("[data-salvar], [data-carregar], [data-ia]") : null;
       if (!t) return;
-      if (t.hasAttribute("data-salvar")) salvarPlano(); else abrirPlanos();
+      if (t.hasAttribute("data-ia")) abrirIA(); else if (t.hasAttribute("data-salvar")) salvarPlano(); else abrirPlanos();
     });
     // outra aba salvou um plano no guiado: atualiza a contagem
     window.addEventListener("storage", function (ev) { if (ev.key === CHAVE_GUIADO || ev.key === CHAVE_SALVOS) contarPlanos(); });
@@ -1292,12 +1391,16 @@
     contarPlanos();
     var abaSalva = null;
     try { abaSalva = sessionStorage.getItem("svd-sim-aba"); } catch (e) {}
-    abrirAba(estado.origemTipo === "p" ? "saude" : estado.origemTipo === "w" ? "plano" : abaSalva || "plano");
+    abrirAba(estado.origemTipo === "p" || estado.origemTipo === "ia" ? "saude" : estado.origemTipo === "w" ? "plano" : abaSalva || "plano");
     if (estado.origem === "link") {
-      aviso(estado.origemTipo === "w" ? "Plano do modo guiado aberto. Agora ajuste as regras." : "Simulação aberta a partir do link compartilhado.");
-      // o rascunho ja tem o plano do link: sem o hash, F5 volta com as mudancas
+      var ign = estado.iaIgnorados || [];
+      aviso(estado.origemTipo === "w" ? "Plano do modo guiado aberto. Agora ajuste as regras."
+        : estado.origemTipo === "ia" ? (ign.length ? "Plano do link aberto. Ignorei o que não existe aqui: " + ign.slice(0, 4).join(", ") + (ign.length > 4 ? "…" : "") : "Plano do link aberto. Confira o resultado.")
+        : "Simulação aberta a partir do link compartilhado.");
+      if (estado.origemTipo === "ia") evento("simulador_link_ia", { ignorados: ign.length });
+      // o rascunho ja tem o plano do link: sem o link na barra, F5 volta com as mudancas
       try { sessionStorage.setItem("svd-sim-modo", "avancado"); } catch (e) {}
-      history.replaceState(null, "", location.pathname + (location.search || "?modo=avancado"));
+      history.replaceState(null, "", location.pathname + "?modo=avancado");
     } else if (estado.origem === "salvo") aviso("Continuando de onde você parou.");
   }
 
