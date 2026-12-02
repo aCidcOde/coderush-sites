@@ -22,6 +22,17 @@ return [
     [
         'data' => '2026-12-02',
         'area' => 'site',
+        'titulo' => 'Home: selo "Novo" no Simulador do menu e card do simulador guiado',
+        'porque' => 'Usuário: "no simulador do menu do site, dá um destaque como novidade.. e põe um card '
+            . 'também". A home não tinha card do simulador, só o link no menu.',
+        'efeito' => 'Menu (computador e celular) com selo "Novo"; no celular o Simulador subiu pra 2ª opção. '
+            . 'Card em destaque logo depois do topo (#simulador-plano) com a tela real do resultado e o '
+            . 'botão "Simular meu plano" (abre a caixa de cadastro e depois o modo guiado). O card '
+            . '"Plano de Compensação" ganhou o link "Simular o meu".',
+    ],
+    [
+        'data' => '2026-12-02',
+        'area' => 'site',
         'titulo' => 'Simulador guiado (10 perguntas) e escolha guiado × avançado logo depois do cadastro',
         'porque' => 'Usuário: "o simulador ainda tá bem confuso... imagina pra uma pessoa leiga usar". O /simulador/ '
             . 'mostrava ~70 regras com termo técnico (PB, compressão, níveis 50·5·5·5).',

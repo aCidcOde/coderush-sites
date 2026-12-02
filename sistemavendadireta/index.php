@@ -322,6 +322,13 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
   <link rel="stylesheet" href="css/site-tailwind.css?v=<?= filemtime(__DIR__ . '/css/site-tailwind.css') ?>" />
   <link rel="stylesheet" href="css/site-optimizations.css?v=<?= filemtime(__DIR__ . '/css/site-optimizations.css') ?>" />
   <link rel="stylesheet" href="css/styles.css?v=<?= filemtime(__DIR__ . '/css/styles.css') ?>" />
+  <style>
+    /* selo "Novo" do simulador guiado (02/12/2026) */
+    .svd-novo{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#fbbf24;color:#004AAD;font:800 10px/1 Roboto,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px}
+    .svd-novo::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:svd-pulso 1.6s ease-in-out infinite}
+    @keyframes svd-pulso{50%{opacity:.25}}
+    @media (prefers-reduced-motion:reduce){.svd-novo::before{animation:none}}
+  </style>
 
   <script type="application/ld+json"><?= json_encode($seoLdGraph, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
   <?php include __DIR__ . '/inc/analytics.php'; ?>
@@ -347,7 +354,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
         <ul class="hidden items-center gap-6 lg:flex">
           <li><a href="#funcionalidades" class="whitespace-nowrap rounded-md bg-white/15 px-3 py-2 text-sm font-medium">Funcionalidades</a></li>
           <li><a href="sistema-mmn/" class="whitespace-nowrap text-sm font-medium text-white/90 hover:text-white">Sistema MMN</a></li>
-          <li><a href="simulador/" class="whitespace-nowrap text-sm font-medium text-white/90 hover:text-white">Simulador</a></li>
+          <li><a href="simulador/" class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-white hover:text-amber-200">Simulador <span class="svd-novo">Novo</span></a></li>
           <li><a href="cases/" class="whitespace-nowrap text-sm font-medium text-white/90 hover:text-white">Cases</a></li>
         </ul>
 
@@ -367,12 +374,12 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
 
           <div class="mt-2 grid gap-2 px-1 pb-1 text-sm font-medium">
             <a href="#funcionalidades" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Funcionalidades</a>
+            <a href="simulador/" class="flex items-center justify-between rounded-lg border border-amber-300/50 bg-amber-400/10 px-3 py-2 font-semibold">Simulador de plano <span class="svd-novo">Novo</span></a>
             <a href="#porque" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Porque</a>
             <a href="#vantagens" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Vantagens</a>
             <a href="#desenvolvimento-ia" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Desenvolvimento com IA</a>
             <a href="cases/" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Cases</a>
             <a href="sistema-mmn/" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Sistema MMN</a>
-          <a href="simulador/" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Simulador</a>
           <a href="#clientes" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2">Clientes</a>
             <a href="#contato" class="rounded-lg border border-white/65 px-3 py-2 text-center font-semibold">Orçamento</a>
           </div>
@@ -438,6 +445,47 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
     echo promoStrip('home');
     ?>
 
+    <?php /* 02/12/2026 — simulador guiado. Usuario: "da um destaque como novidade.. e poe
+             um card tb disso". O link passa pelo cadastro (inc/zap-gate.php pega
+             a[href*="simulador/"]) e abre direto o modo guiado; o menu continua indo pro
+             /simulador/, que pergunta guiado ou avancado. A imagem e a tela real do
+             resultado (empresa ficticia), recortada em largura de celular. */ ?>
+    <section id="simulador-plano" class="scroll-mt-28 py-10">
+      <div class="rounded-[30px] border border-amber-300/50 bg-white/[0.06] p-6 sm:p-8">
+        <div class="grid items-center gap-8 lg:grid-cols-[1fr_420px]">
+          <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-200">
+              <span class="svd-novo">Novo</span> Simulador de plano
+            </p>
+            <h2 class="mt-4 font-[var(--font-heading)] text-[30px] font-semibold leading-tight">O seu plano de comissões fecha a conta?</h2>
+            <div class="mt-2 h-1 w-[72px] rounded-full bg-white"></div>
+            <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/90">
+              Responda 10 perguntas simples — o que você vende, quanto custa a entrada, quanto divide com a rede — e veja,
+              mês a mês, quanto a rede recebe, quanto sobra pra empresa e quando o investimento volta.
+            </p>
+            <ul class="mt-6 grid gap-3 text-sm text-white/90 sm:grid-cols-2">
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Sem planilha: uma pergunta por vez</span></li>
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Compare versões do plano lado a lado</span></li>
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Link curto pra mostrar pro sócio</span></li>
+              <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Modo avançado pra ajuste fino</span></li>
+            </ul>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a href="simulador/guiado/" class="inline-flex items-center justify-center rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-brand hover:bg-amber-300">
+                Simular meu plano
+              </a>
+              <span class="text-sm text-white/70">Só nome e WhatsApp, e abre na hora.</span>
+            </div>
+          </div>
+          <figure class="mx-auto w-full max-w-[420px]">
+            <div class="overflow-hidden rounded-2xl ring-1 ring-white/15">
+              <img decoding="async" src="imagens/simulador-guiado-resultado.webp" alt="Resultado do simulador: o plano se paga, de cada R$ 100 vendidos R$ 23 voltam pra rede em bônus, e o investimento volta no mês 9" class="block h-auto w-full" width="800" height="960" loading="lazy" />
+            </div>
+            <figcaption class="mt-2 text-center text-xs text-white/70">Exemplo de resultado, com uma empresa fictícia.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section id="funcionalidades" class="scroll-mt-28 py-10">
       <h2 class="font-[var(--font-heading)] text-3xl font-semibold sm:text-[42px]">Funcionalidades</h2>
       <div class="mt-2 h-1 w-[72px] rounded-full bg-white"></div>
@@ -480,6 +528,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
           <img decoding="async" src="imagens/mapa-do-site.webp" alt="Plano de compensação configurável" class="mx-auto h-14 w-14" width="512" height="512" loading="lazy" />
           <h3 class="mt-3 font-[var(--font-heading)] text-base font-semibold">Plano de Compensação</h3>
           <p class="mt-2 text-sm text-white/85">Configurado conforme as regras da sua empresa.</p>
+          <a href="simulador/guiado/" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-amber-200 underline decoration-amber-300/50 underline-offset-4 hover:text-white">Simular o meu <span class="svd-novo">Novo</span></a>
         </article>
 
         <article class="rounded-[30px] border border-white/55 bg-brand p-5 text-center">

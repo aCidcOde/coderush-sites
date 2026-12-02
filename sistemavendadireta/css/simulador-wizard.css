@@ -162,13 +162,15 @@
 .wz-res-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .wz-nome { display: inline-flex; align-items: center; gap: 8px; background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 12px; padding: 6px 12px; }
 .wz-nome .wz-ic { width: 18px; height: 18px; color: var(--wz-mudo); }
-.wz-nome input { background: transparent; border: 0; color: var(--wz-texto); font: 700 1rem var(--font-body, Roboto), sans-serif; width: 14ch; min-width: 0; }
+.wz-nome input { background: transparent; border: 0; color: var(--wz-texto); font: 700 1rem var(--font-body, Roboto), sans-serif; width: auto; max-width: 100%; min-width: 0; flex: 1 1 auto; }
 .wz-nome input:focus { outline: none; }
 .wz-nome:focus-within { border-color: var(--wz-acento); }
 .wz-seg { display: inline-flex; background: rgba(0, 0, 0, .2); border: 1px solid var(--wz-linha); border-radius: 999px; padding: 4px; gap: 2px; }
 .wz-seg button { border: 0; background: transparent; color: var(--wz-texto-2); font: 700 .85rem var(--font-body, Roboto), sans-serif; border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 36px; }
 .wz-seg button[aria-pressed="true"] { background: var(--wz-acento-forte); color: var(--wz-navy); }
 .wz-veredito { display: flex; align-items: center; gap: 12px; font-size: clamp(1.5rem, 3.6vw, 2.2rem); font-weight: 800; line-height: 1.15; margin-top: 26px; }
+/* .wz-pagina h1 { margin: 0 } ganhava do margin-top acima: o veredito colava no seletor de cenario */
+.wz-pagina .wz-veredito { margin-top: 22px; }
 .wz-veredito .wz-ic { width: 40px; height: 40px; stroke-width: 2; }
 .wz-veredito.cor-ok .wz-ic, .wz-tag.cor-ok .wz-ic { color: var(--wz-ok); }
 .wz-veredito.cor-alerta .wz-ic, .wz-tag.cor-alerta .wz-ic { color: var(--wz-alerta); }

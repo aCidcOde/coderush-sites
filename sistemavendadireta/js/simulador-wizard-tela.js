@@ -623,7 +623,7 @@
       '<section class="wz-res">' + barraPlanos(false) +
         '<div class="wz-res-topo">' +
           '<label class="wz-nome"><span class="sr-only">Nome do plano</span>' + icone("lapis") +
-            '<input type="text" maxlength="40" value="' + esc(p.nome) + '" data-campo="nome" /></label>' +
+            '<input type="text" maxlength="40" size="' + tamanhoNome(p.nome) + '" value="' + esc(p.nome) + '" data-campo="nome" /></label>' +
           segmentoCenario() +
         "</div>" +
         '<h1 class="wz-veredito cor-' + ver.cor + '">' + icone(ver.ic) + "<span>" + ver.t + "</span></h1>" +
@@ -853,8 +853,12 @@
     else ir("pergunta", { passo: 0 });
   });
 
+  // largura do campo acompanha o nome (com 14ch fixo, "Bela Cosméticos" cortava)
+  function tamanhoNome(nome) { return Math.max(8, Math.min(40, String(nome || "").length + 2)); }
+
   raiz.addEventListener("input", function (ev) {
     if (ev.target.getAttribute("data-campo") === "nome") {
+      ev.target.size = tamanhoNome(ev.target.value);
       var p = planoAtual();
       if (p) { p.nome = ev.target.value.trim() || p.nome; gravar(); }
     }
