@@ -102,6 +102,7 @@ L(
   "- Lista de porcentagens por nível: `bonus.rede.niveis=8,5,3,2,2` (até " + SIM.LIMITES.niveis + " níveis; gerações de liderança até " + SIM.LIMITES.geracoes + ").",
   "- Ligar/desligar um bônus: `bonus.carreira.ligado=nao`.",
   "- Títulos: `titulos.quantidade=4`, depois `titulos.0.nome=Bronze&titulos.0.meta=2000&titulos.0.taxa=4` (índice começa em 0; até " + SIM.LIMITES.titulos + " títulos). Kits de entrada: `adesao.opcoes.quantidade=1&adesao.opcoes.0.pb=100` (até " + SIM.LIMITES.kits + ").",
+  "- Preço do kit em R$ (o que entra no caixa), separado dos PB que ele paga: `adesao.opcoes.0.preco=297`; campanha: `adesao.promo.preco=149`. Sem preço, o kit custa PB × `economia.reaisPorPB`.",
   "- Nome: `empresa=Minha%20Marca` (o plano vira \"Plano Minha Marca\"; `nomePlano=` troca).",
   "- Cenário que abre: `cenario=conservador`, `base` (padrão) ou `expansao`.",
   "- Parâmetro que não existe é ignorado e a pessoa é avisada.",

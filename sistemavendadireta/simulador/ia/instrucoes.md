@@ -60,6 +60,7 @@ Como escrever:
 - Lista de porcentagens por nível: `bonus.rede.niveis=8,5,3,2,2` (até 15 níveis; gerações de liderança até 6).
 - Ligar/desligar um bônus: `bonus.carreira.ligado=nao`.
 - Títulos: `titulos.quantidade=4`, depois `titulos.0.nome=Bronze&titulos.0.meta=2000&titulos.0.taxa=4` (índice começa em 0; até 8 títulos). Kits de entrada: `adesao.opcoes.quantidade=1&adesao.opcoes.0.pb=100` (até 4).
+- Preço do kit em R$ (o que entra no caixa), separado dos PB que ele paga: `adesao.opcoes.0.preco=297`; campanha: `adesao.promo.preco=149`. Sem preço, o kit custa PB × `economia.reaisPorPB`.
 - Nome: `empresa=Minha%20Marca` (o plano vira "Plano Minha Marca"; `nomePlano=` troca).
 - Cenário que abre: `cenario=conservador`, `base` (padrão) ou `expansao`.
 - Parâmetro que não existe é ignorado e a pessoa é avisada.
@@ -83,9 +84,9 @@ Exemplo (unilevel de 5 níveis somando 20%, indicação de 30%, sem liderança):
 
 | Parâmetro | O que é | Plano SVD |
 |---|---|---|
-| `adesao.opcoes.0.pb` | Quantos pontos (PB) o kit vale. O preço do kit é o volume vezes o que o consultor paga por PB (bloco Valor do ponto, no passo 1). Ex.: 100 PB × R$ 3 = kit de R$ 300. É sobre esses 100 PB que o bônus de início é calculado. | 80 |
+| `adesao.opcoes.0.pb` | Quantos pontos (PB) o kit gera. É sobre eles que o bônus de início é calculado: o que sai em bônus. O preço do kit (o que entra no caixa) é o campo ao lado. Ex.: Kit de 100 PB com bônus de início de 50% no 1º nível: quem indicou recebe 50 PB = R$ 50 (com 1 PB = R$ 1 nos bônus). | 80 |
 | `adesao.opcoes.0.peso` | A parte das pessoas que entram que escolhe este kit. Se as porcentagens não somarem 100%, o simulador ajusta a proporção. Ex.: Kit de 80 PB com 50% e kit de 100 PB com 50%: em 10 entradas, 5 de cada, média de 90 PB por entrada. | 50 |
-| `adesao.opcoes.1.pb` | Quantos pontos (PB) o kit vale. O preço do kit é o volume vezes o que o consultor paga por PB (bloco Valor do ponto, no passo 1). Ex.: 100 PB × R$ 3 = kit de R$ 300. É sobre esses 100 PB que o bônus de início é calculado. | 100 |
+| `adesao.opcoes.1.pb` | Quantos pontos (PB) o kit gera. É sobre eles que o bônus de início é calculado: o que sai em bônus. O preço do kit (o que entra no caixa) é o campo ao lado. Ex.: Kit de 100 PB com bônus de início de 50% no 1º nível: quem indicou recebe 50 PB = R$ 50 (com 1 PB = R$ 1 nos bônus). | 100 |
 | `adesao.opcoes.1.peso` | A parte das pessoas que entram que escolhe este kit. Se as porcentagens não somarem 100%, o simulador ajusta a proporção. Ex.: Kit de 80 PB com 50% e kit de 100 PB com 50%: em 10 entradas, 5 de cada, média de 90 PB por entrada. | 50 |
 | `adesao.promo.ligada` | Durante alguns meses, todo mundo entra com um kit menor e mais barato. Serve para acelerar a entrada no lançamento. Ex.: Campanha de 50 PB do mês 1 ao 3: a entrada custa R$ 150 e o bônus de início máximo cai para R$ 42,50 por entrada (50 PB × 85%). | nao |
 | `adesao.promo.pb` | O volume do kit durante a campanha promocional. Ex.: 50 PB × R$ 3 = entrada de R$ 150 nos meses da campanha. | 50 |

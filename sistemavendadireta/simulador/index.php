@@ -161,13 +161,24 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         </div>
         <p class="sim-carregar-dica nao-imprime" id="sim-carregar-dica" hidden></p>
         <div class="sim-ia-dica nao-imprime" data-sia-chamada="data-ia" data-sia-titulo="Prefere conversar? Monte ou refine o plano com uma IA"></div>
-        <div class="nao-imprime" style="margin-top:14px">
-          <div class="sim-seg" role="group" aria-label="Cenário da projeção">
-            <button type="button" data-cenario="conservador" aria-pressed="false">Conservador</button>
-            <button type="button" data-cenario="base" aria-pressed="true">Base</button>
-            <button type="button" data-cenario="expansao" aria-pressed="false">Expansão</button>
+        <?php /* 02/12/2026, usuario: "estica isso em 100%, poe icone, e da uma
+                 explicacao breve.. pode ser botao maior" */ ?>
+        <div class="sim-cenarios nao-imprime">
+          <p class="sim-cenarios-tit">Cenário da projeção<span data-ajuda-slot="cenarios" data-rot="Cenários"></span></p>
+          <div class="sim-cenarios-op" role="group" aria-label="Cenário da projeção">
+            <button type="button" data-cenario="conservador" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>
+              <strong>Conservador</strong><span>Menos gente entrando e mais saindo</span>
+            </button>
+            <button type="button" data-cenario="base" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+              <strong>Base</strong><span>Os números que você informou</span>
+            </button>
+            <button type="button" data-cenario="expansao" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 13V7h-6"/></svg>
+              <strong>Expansão</strong><span>Mais gente entrando e menos saindo</span>
+            </button>
           </div>
-          <span data-ajuda-slot="cenarios" data-rot="Cenários"></span>
         </div>
       </div>
       <div class="sim-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">

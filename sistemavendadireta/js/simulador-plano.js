@@ -184,11 +184,14 @@
   function descontoRecompra(mesEntrada, mesCompra, cfg) {
     return (mesCompra - mesEntrada) < 12 ? cfg.descontos.recompra : 0;
   }
+  // preco do kit (02/12/2026): o valor entra no caixa, o PB e a base do bonus.
+  // Sem preco proprio, o kit custa PB x preco do ponto (como sempre foi).
+  function precoKit(k, cfg) { var v = k && k.preco; return v != null && v !== "" && isFinite(+v) ? +v : (+k.pb || 0) * cfg.economia.reaisPorPB; }
   function pbDaAdesao(cfg, mes) {
     var p = cfg.adesao.promo;
-    if (p.ligada && mes >= p.inicio && mes <= p.fim) return [{ pb: p.pb, peso: 100, promo: true }];
+    if (p.ligada && mes >= p.inicio && mes <= p.fim) return [{ pb: p.pb, peso: 100, promo: true, preco: precoKit(p, cfg) }];
     var tot = soma(cfg.adesao.opcoes.map(function (o) { return o.peso; })) || 1;
-    return cfg.adesao.opcoes.map(function (o) { return { pb: o.pb, peso: o.peso * 100 / tot }; });
+    return cfg.adesao.opcoes.map(function (o) { return { pb: o.pb, peso: o.peso * 100 / tot, preco: precoKit(o, cfg) }; });
   }
 
   // ------------------------------------------------- estrutura sintetica
@@ -307,7 +310,7 @@
       var pbBonifRede = (pbAtivacao + pbExtra + pbRenov) * fBR + prime * B.prime.pbBonif;
 
       // receita (so pedido pago, pelo valor pago)
-      var recAdesao = pbAdesao * rp, recAtiv = pbAtivacao * rp, recExtra = pbExtra * rp, recRenov = pbRenov * rp;
+      var recAdesao = adesoes * soma(mixAdesao.map(function (o) { return o.preco * o.peso / 100; })), recAtiv = pbAtivacao * rp, recExtra = pbExtra * rp, recRenov = pbRenov * rp;
       var consumidores = ativos * op.consumidores;
       var pedDigital = consumidores * op.pedidosConsumidor;
       var cupom = Math.min(op.cupomMedio, cfg.digital.cupomTeto) / 100 * op.usoCupom / 100;
@@ -620,6 +623,11 @@
     if (B.conquistas.ligado && !pool) add("conquistas", B.conquistas.fundo);
     if (pool) add("pool", B.pool.fundo);
     var total = soma(itens.map(function (i) { return i.valor; })), pago = 100 * cfg.economia.reaisPorPB;
+    // adesao: o preco de 100 PB segue o preco medio dos kits por PB
+    if (tipo === "adesao") {
+      var mix = pbDaAdesao(cfg, 0), pbM = soma(mix.map(function (o) { return o.pb * o.peso; })), rM = soma(mix.map(function (o) { return o.preco * o.peso; }));
+      if (pbM > 0) pago = 100 * rM / pbM;
+    }
     return { itens: itens, total: total, pago: pago, pct: pago > 0 ? total / pago * 100 : 0, binario: !!B.binario.ligado };
   }
 
@@ -629,7 +637,7 @@
     tituloAlcancado: tituloAlcancado, volumeQualificado: volumeQualificado, valorPedidoNaTabela: valorPedidoNaTabela,
     profundidadePorCompras: profundidadePorCompras, operacaoDoCenario: operacaoDoCenario, valorBinario: valorBinario,
     MODELOS: MODELOS, aplicarModelo: aplicarModelo, planoMudou: planoMudou, regrasDoPlano: regrasDoPlano,
-    nomeBonus: nomeBonus, normalizar: normalizar, LIMITES: LIMITES, tetoPorPedido: tetoPorPedido
+    nomeBonus: nomeBonus, precoKit: precoKit, normalizar: normalizar, LIMITES: LIMITES, tetoPorPedido: tetoPorPedido
   };
   if (typeof module !== "undefined" && module.exports) module.exports = SIM;
   raiz.SIM = SIM;

@@ -121,6 +121,12 @@
       if (mq) { ajustarQtd(cfg, mq[1], parseFloat(v)); return; }
       var mi = k.match(/^(titulos|adesao\.opcoes)\.(\d+)\./);
       if (mi && +mi[2] < LIM[LISTAS_OBJ[mi[1]]] && +mi[2] >= obterEm(cfg, mi[1]).length) ajustarQtd(cfg, mi[1], +mi[2] + 1);
+      var mp = k.match(/^adesao\.(opcoes\.(\d+)|promo)\.preco$/);
+      if (mp && (!mp[2] || +mp[2] < obterEm(cfg, "adesao.opcoes").length)) {
+        var pv = parseFloat(String(v).replace(",", "."));
+        if (isFinite(pv) && pv >= 0) definirEm(cfg, k, pv); else ignorados.push(k);
+        return;
+      }
       if (/(^|\.)(versao|modelo|__proto__|constructor|prototype)(\.|$)/.test(k) || /^bonus\.binario\./.test(k) || !caminhoSeguro(cfg, k)) { ignorados.push(k); return; }
       var atualV = obterEm(cfg, k);
       if (atualV !== null && typeof atualV === "object" && !Array.isArray(atualV)) { ignorados.push(k); return; }
@@ -335,9 +341,23 @@
   }
   function obter(path) { return obterEm(estado.cfg, path); }
   function definir(path, v) { definirEm(estado.cfg, path, v); }
+  // moeda: casas = centavos (2) ou so inteiro (0, custo fixo e investimento)
+  function fmtMoeda(v, casas) { return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(+v || 0); }
+  function lerMoeda(txt, casas) {
+    var dig = String(txt).replace(/\D/g, "").slice(-12);
+    return (parseInt(dig || "0", 10) || 0) / Math.pow(10, casas);
+  }
   function campo(path, rotulo, opc) {
     opc = opc || {};
     var v = obter(path);
+    if (!opc.tipo && opc.un && /^R\$/.test(opc.un)) {
+      var casas = opc.casas != null ? opc.casas : 2, resto = opc.un.replace(/^R\$,?\s*/, "");
+      return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + (resto ? "<small>" + esc(resto) + "</small>" : "") + "</span>" +
+        '<span class="sim-moeda"><i aria-hidden="true">R$</i><input class="sim-in" type="text" inputmode="numeric" autocomplete="off" data-path="' + path + '" data-moeda="' + casas + '" value="' + fmtMoeda(opc.valor != null ? opc.valor : v, casas) + '"' +
+        (opc.kitPreco ? " data-kit-preco" : "") +
+        (opc.estrutural ? ' data-estrutural="' + opc.estrutural + '"' : "") + "></span>" +
+        (opc.ajuda ? '<small class="ajuda">' + esc(opc.ajuda) + "</small>" : "") + "</label>";
+    }
     var ajuda = opc.ajuda ? '<small class="ajuda">' + esc(opc.ajuda) + "</small>" : "";
     var un = opc.un ? "<small>" + esc(opc.un) + "</small>" : "";
     var est = opc.estrutural ? ' data-estrutural="' + opc.estrutural + '"' : "";
@@ -394,6 +414,10 @@
   function agendar() { clearTimeout(timer); timer = setTimeout(atualizar, 120); }
 
   document.addEventListener("input", aoMudar);
+  document.addEventListener("focusin", function (ev) {
+    var el = ev.target;
+    if (el && el.dataset && el.dataset.moeda != null) setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
+  });
   document.addEventListener("change", aoMudar);
   function aoMudar(ev) {
     var el = ev.target;
@@ -402,7 +426,15 @@
     var v;
     if (el.type === "checkbox") v = el.checked;
     else if (el.dataset.texto) v = el.value;
-    else {
+    else if (el.dataset.moeda != null) {
+      var casas = +el.dataset.moeda;
+      v = lerMoeda(el.value, casas);
+      if (el.hasAttribute("data-kit-preco")) el.removeAttribute("data-kit-preco");
+      if (ev.type === "input") {
+        el.value = fmtMoeda(v, casas);
+        try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+      }
+    } else {
       v = parseFloat(String(el.value).replace(",", "."));
       if (!isFinite(v)) return;
     }
@@ -887,13 +919,27 @@
     return '<div class="sim-grid sim-g3">' + o.map(function (k, i) {
       return '<div class="sim-kit"><div class="sim-kit-cab"><strong>Kit ' + (i + 1) + "</strong>" +
         (o.length > 1 ? '<button type="button" class="sim-mini" data-acao="tirar" data-lista="adesao.opcoes" data-i="' + i + '" aria-label="Tirar o kit ' + (i + 1) + '">✕</button>' : "") + "</div>" +
-        campo("adesao.opcoes." + i + ".pb", "Volume do kit", { un: "PB", min: 0 }) +
+        campoPrecoKit("adesao.opcoes." + i, "Preço do kit", "Entra no caixa.") +
+        campo("adesao.opcoes." + i + ".pb", "PB que o kit paga", { un: "PB", min: 0, ajuda: "Base do bônus de início." }) +
         campo("adesao.opcoes." + i + ".peso", "Quem escolhe este kit", { un: "% das adesões", min: 0 }) + "</div>";
     }).join("") + "</div>" +
       '<div class="sim-mini-acoes"><button type="button" class="sim-mini" data-acao="mais" data-lista="adesao.opcoes"' + (o.length >= LIM.kits ? " disabled" : "") + ">+ kit</button>" +
-      '<span class="sim-aviso" style="margin:0">Até ' + LIM.kits + " kits. As proporções se ajustam para somar 100%. O preço do kit é o volume × " + brl2(c.economia.reaisPorPB) + " por PB (aba Sua rede).</span></div>" +
-      '<div class="sim-grid sim-g4">' + campo("adesao.promo.ligada", "Campanha de entrada promocional", { tipo: "check", ajuda: "Com início e fim: não vira mínimo permanente." }) +
-      campo("adesao.promo.pb", "PB da campanha", { un: "PB" }) + campo("adesao.promo.inicio", "Do mês", { min: 1, max: 12, step: 1 }) + campo("adesao.promo.fim", "Até o mês", { min: 1, max: 12, step: 1 }) + "</div>";
+      '<span class="sim-aviso" style="margin:0">Até ' + LIM.kits + " kits. As proporções se ajustam para somar 100%. O preço entra no caixa; os PB são a base do bônus de início.</span></div>" +
+      '<div style="margin-top:14px">' + campo("adesao.promo.ligada", "Campanha de entrada promocional", { tipo: "check", ajuda: "Com início e fim: não vira mínimo permanente." }) + "</div>" +
+      '<div class="sim-grid sim-g4" style="margin-top:8px">' +
+      campoPrecoKit("adesao.promo", "Preço na campanha", "") + campo("adesao.promo.pb", "PB da campanha", { un: "PB" }) + campo("adesao.promo.inicio", "Do mês", { min: 1, max: 12, step: 1 }) + campo("adesao.promo.fim", "Até o mês", { min: 1, max: 12, step: 1 }) + "</div>";
+  }
+  // preco do kit: sem preco proprio mostra PB x preco do ponto; digitou, fica proprio
+  function campoPrecoKit(base, rotulo, ajudaTxt) {
+    var k = obter(base), proprio = k && k.preco != null && k.preco !== "";
+    return campo(base + ".preco", rotulo, { un: "R$", ajuda: ajudaTxt, valor: SIM.precoKit(k, estado.cfg), kitPreco: !proprio });
+  }
+  function renderPrecosKit() {
+    $$("[data-kit-preco]").forEach(function (el) {
+      if (el === document.activeElement) return;
+      var base = el.dataset.path.replace(/\.preco$/, ""), k = obter(base);
+      if (k && (k.preco == null || k.preco === "")) el.value = fmtMoeda(SIM.precoKit(k, estado.cfg), 2);
+    });
   }
   var ROT_TIT = { meta: "meta em PB", vml: "VML em PB", linhas: "linhas mínimas", taxa: "taxa de carreira em %" };
   function corpoTitulos(c) {
@@ -932,9 +978,9 @@
         } }
     ] },
     { grupo: "Entrada e ativação", itens: [
-      { k: "adesao", tit: "Adesão (kit de entrada)", svd: "No Plano SVD: kits de 80 ou 100 PB, meio a meio.",
-        desc: "O que o consultor compra para entrar. O volume do kit é a base do bônus de início.",
-        ficha: function (c) { var o = c.adesao.opcoes.map(function (x) { return int(x.pb); }); return (o.length === 1 ? "Kit de " : "Kits de ") + (o.length > 1 ? o.slice(0, -1).join(", ") + " ou " + o[o.length - 1] : o[0]) + " PB" + (c.adesao.promo.ligada ? " · campanha de " + int(c.adesao.promo.pb) + " PB" : ""); },
+      { k: "adesao", tit: "Adesão (kit de entrada)", svd: "No Plano SVD: kits de R$ 240 (80 PB) e R$ 300 (100 PB), meio a meio.",
+        desc: "O que o consultor compra para entrar. O preço entra no caixa; os PB do kit são a base do bônus de início.",
+        ficha: function (c) { var o = c.adesao.opcoes.map(function (x) { return brl(SIM.precoKit(x, c)) + " (" + int(x.pb) + " PB)"; }); return (o.length === 1 ? "Kit de " : "Kits de ") + (o.length > 1 ? o.slice(0, -1).join(", ") + " ou " + o[o.length - 1] : o[0]) + (c.adesao.promo.ligada ? " · campanha de " + brl(SIM.precoKit(c.adesao.promo, c)) : ""); },
         corpo: corpoAdesao },
       { k: "ativacao", tit: "Ativação mensal", svd: "No Plano SVD: 50 PB libera 5 níveis e 65 PB libera os 10.",
         desc: "A compra mínima do mês para receber. A maior compra única define até que nível a pessoa recebe; pedidos separados não se somam.",
@@ -1167,8 +1213,8 @@
         ["operacao.freteParcela", "Pedidos com frete subsidiado", { un: "%" }],
         ["operacao.cac", "Aquisição por novo cadastro", { un: "R$" }],
         ["operacao.operacaoVariavel", "Operação variável", { un: "% do faturamento", ajuda: "Gateway, embalagem, atendimento." }],
-        ["operacao.custoFixo", "Custo fixo mensal", { un: "R$" }],
-        ["operacao.investimento", "Investimento inicial", { un: "R$" }]]]
+        ["operacao.custoFixo", "Custo fixo mensal", { un: "R$", casas: 0 }],
+        ["operacao.investimento", "Investimento inicial", { un: "R$", casas: 0 }]]]
     ];
   }
   function montarPremissas() {
@@ -1249,6 +1295,7 @@
     calcular();
     salvarRascunho();
     renderPontos();
+    renderPrecosKit();
     renderHero(); renderRede(); renderSaude(); renderValoresBonus(); renderMargens(); renderRodape(); atualizarCta(); renderCarreira();
     renderFichas(); renderResumoPlano(); renderOperacao();
   }
