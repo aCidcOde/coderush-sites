@@ -129,10 +129,10 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <header class="nao-imprime border-b border-white/10 bg-brand/95">
     <div class="mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-8">
       <a href="../"><img decoding="async" src="../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[150px] sm:w-[190px]" width="1000" height="300" loading="eager" /></a>
-      <div class="flex items-center gap-4">
-        <a href="guiado/" class="text-sm font-semibold text-white/90 underline decoration-white/40 underline-offset-4 hover:text-white">Modo guiado</a>
+      <div class="flex items-center gap-3">
+        <a href="guiado/" class="whitespace-nowrap text-sm font-semibold text-white/90 underline decoration-white/40 underline-offset-4 hover:text-white">Modo guiado</a>
         <a href="<?= htmlspecialchars($demoHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="hidden text-sm font-semibold text-amber-300 hover:text-amber-200 sm:inline">Ver demonstração</a>
-        <a href="../sistema-venda-direta/" class="rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-brand hover:bg-amber-300">Ver a promoção</a>
+        <a href="../sistema-venda-direta/" class="whitespace-nowrap rounded-full bg-amber-400 px-3 py-2 text-sm font-bold text-brand hover:bg-amber-300 sm:px-4"><span class="sm:hidden">Promoção</span><span class="hidden sm:inline">Ver a promoção</span></a>
       </div>
     </div>
   </header>
@@ -147,7 +147,8 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
     </div>
 
     <section class="sim-hero">
-      <div>
+      <?php /* 02/12/2026, usuario: "titulo da pagina e subtexto tb" (largura toda) */ ?>
+      <div class="sim-hero-topo">
         <span class="sim-selo nao-imprime">Plano SVD · simulador</span>
         <h1>Monte o <em>seu plano</em> e veja a rede crescer</h1>
         <p class="lead">
@@ -155,31 +156,14 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
           Ligue e desligue cada bônus, mude níveis, títulos e porcentagens, diga como a sua rede cresce
           e veja 12 meses em três cenários.
         </p>
+      </div>
+      <div class="sim-hero-esq">
         <div class="sim-empresa nao-imprime">
           <label for="sim-empresa">Nome da sua empresa</label>
-          <input id="sim-empresa" class="sim-in" style="max-width:320px" data-path="empresa" data-texto="1" maxlength="80" placeholder="Ex.: Minha Marca Cosméticos" autocomplete="organization" />
+          <input id="sim-empresa" class="sim-in" data-path="empresa" data-texto="1" maxlength="80" placeholder="Ex.: Minha Marca Cosméticos" autocomplete="organization" />
         </div>
         <p class="sim-carregar-dica nao-imprime" id="sim-carregar-dica" hidden></p>
         <div class="sim-ia-dica nao-imprime" data-sia-chamada="data-ia" data-sia-titulo="Prefere conversar? Monte ou refine o plano com uma IA"></div>
-        <?php /* 02/12/2026, usuario: "estica isso em 100%, poe icone, e da uma
-                 explicacao breve.. pode ser botao maior" */ ?>
-        <div class="sim-cenarios nao-imprime">
-          <p class="sim-cenarios-tit">Cenário da projeção<span data-ajuda-slot="cenarios" data-rot="Cenários"></span></p>
-          <div class="sim-cenarios-op" role="group" aria-label="Cenário da projeção">
-            <button type="button" data-cenario="conservador" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>
-              <strong>Conservador</strong><span>Menos gente entrando e mais saindo</span>
-            </button>
-            <button type="button" data-cenario="base" aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
-              <strong>Base</strong><span>Os números que você informou</span>
-            </button>
-            <button type="button" data-cenario="expansao" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 13V7h-6"/></svg>
-              <strong>Expansão</strong><span>Mais gente entrando e menos saindo</span>
-            </button>
-          </div>
-        </div>
       </div>
       <div class="sim-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div class="sim-kpi"><div class="rot">Consultores ativos no mês 12<span data-ajuda-slot="kpi.ativos" data-rot="Consultores ativos"></span></div><div class="val" id="k-ativos">—</div><div class="sub" id="k-ativos-sub"></div></div>
@@ -188,6 +172,26 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         <div class="sim-kpi"><div class="rot">Caixa no fim do ano<span data-ajuda-slot="kpi.caixa" data-rot="Caixa no fim do ano"></span></div><div class="val" id="k-caixa">—</div><div class="sub" id="k-caixa-sub"></div></div>
       </div>
     </section>
+    <?php /* 02/12/2026, usuario: "estica isso em 100%, poe icone, e da uma
+             explicacao breve.. pode ser botao maior" e "pode deixar o card em
+             12/12 embaixo do topo" — largura toda, fora da grade do topo */ ?>
+    <div class="sim-cenarios nao-imprime">
+      <p class="sim-cenarios-tit">Cenário da projeção<span data-ajuda-slot="cenarios" data-rot="Cenários"></span></p>
+      <div class="sim-cenarios-op" role="group" aria-label="Cenário da projeção">
+        <button type="button" data-cenario="conservador" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>
+          <strong>Conservador</strong><span>Menos gente entrando e mais saindo</span>
+        </button>
+        <button type="button" data-cenario="base" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+          <strong>Base</strong><span>Os números que você informou</span>
+        </button>
+        <button type="button" data-cenario="expansao" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 13V7h-6"/></svg>
+          <strong>Expansão</strong><span>Mais gente entrando e menos saindo</span>
+        </button>
+      </div>
+    </div>
     <p class="sim-aviso" style="margin:0 0 18px">
       Projeções ilustrativas: dependem das premissas que você informa e não são promessa de renda nem de resultado.
       O cálculo roda no seu navegador e nada é enviado.

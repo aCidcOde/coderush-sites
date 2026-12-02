@@ -38,6 +38,15 @@
 
 /* hero */
 .sim-hero { display: grid; gap: 22px; padding: 30px 0 22px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+.sim-hero-topo { grid-column: 1 / -1; }
+.sim-hero-topo .lead { max-width: none; }
+.sim-hero { align-items: stretch; }
+.sim-hero-esq { display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
+.sim-hero .sim-empresa { margin-top: 0; display: grid; gap: 6px; }
+.sim-hero .sim-empresa label { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sim-muted); font-weight: 700; }
+.sim-hero .sim-carregar-dica { margin-top: 0 !important; }
+.sim-hero .sim-ia-dica { margin-top: 0; }
+.sim-hero .sia-cta { max-width: none; }
 .sim-hero h1 { font-family: var(--font-heading, Montserrat, sans-serif); font-weight: 800; font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.08; margin: 14px 0 0; }
 .sim-hero h1 em { font-style: normal; color: var(--sim-accent); }
 .sim-hero .lead { margin-top: 14px; color: var(--sim-text-2); font-size: 1.05rem; line-height: 1.6; }
@@ -71,7 +80,7 @@ select.sim-in option { color: #111; }
 .sim-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0, 0, 0, .22); border: 1px solid var(--sim-line); border-radius: 999px; padding: 4px; }
 .sim-seg button { border: 0; background: transparent; color: var(--sim-text-2); font: inherit; font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
 .sim-seg button[aria-pressed="true"] { background: #fbbf24; color: #062a63; }
-.sim-cenarios { margin-top: 16px; }
+.sim-cenarios { margin: 4px 0 14px; }
 .sim-cenarios-tit { display: flex; align-items: center; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sim-muted); font-weight: 700; margin-bottom: 8px !important; }
 .sim-cenarios-op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: rgba(0, 0, 0, .22); border: 1px solid var(--sim-line); border-radius: 18px; padding: 6px; }
 .sim-cenarios-op button { display: grid; justify-items: start; align-content: start; gap: 2px; text-align: left; border: 0; background: transparent; color: var(--sim-text); font: inherit; border-radius: 13px; padding: 12px 14px; cursor: pointer; min-height: 64px; }
