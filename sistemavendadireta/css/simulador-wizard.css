@@ -104,6 +104,10 @@
 .wz-lado .k, .wz-respostas .k { display: block; font-size: .72rem; color: var(--wz-mudo); text-transform: uppercase; letter-spacing: .08em; }
 .wz-lado .v, .wz-respostas .v { display: block; font-size: .92rem; font-weight: 600; }
 
+/* barra de planos (resultado e comparacao) */
+.wz-barra-planos { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--wz-linha); }
+.wz-comp .wz-barra-planos { margin-top: 10px; }
+
 /* resultado */
 .wz-res-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .wz-nome { display: inline-flex; align-items: center; gap: 8px; background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 12px; padding: 6px 12px; }

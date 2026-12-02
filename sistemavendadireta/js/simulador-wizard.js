@@ -83,14 +83,18 @@
           { v: "binario", rot: "Duas equipes", desc: "Cada um monta duas equipes e ganha sobre a menor (binário).", icone: "binario" },
           { v: "sugerir", rot: "Não sei, me sugira", desc: "Começamos pelo simples, que é o mais fácil de explicar pra rede.", icone: "duvida" }
         ] },
-      { id: "generosidade", titulo: "Quanto de cada venda volta pra rede em bônus?",
-        ajuda: "Mais bônus motiva a rede, mas sobra menos pra empresa. O resultado mostra o efeito.",
-        // faixa que o motor alcanca em todo modelo (testado: 10% a ~25%+; acima
-        // disso a regra de ativacao segura o pagamento). O Plano SVD da ~20%.
+      // 02/12/2026 — usuario: "pega o teto do bonus que tem no plano [de
+      // referencia]". A pergunta virou o TETO por pedido (o que o dono do plano
+      // decide de verdade), em fracao do teto do Plano SVD: ate R$ 25 de cada
+      // R$ 100 na recompra e R$ 36,67 no kit (SIM.tetoPorPedido). Quanto volta
+      // NA PRATICA (nem toda a rede acima se qualifica) e resultado, nao pergunta.
+      // Rotulos e descricoes saem do proprio plano (ver tetosDoNivel).
+      { id: "generosidade", titulo: "Quanto o plano pode pagar de bônus, no máximo, em cada pedido?",
+        ajuda: "É o teto: quanto de cada pedido vira bônus quando toda a rede acima está qualificada. Na prática volta menos — o resultado mostra quanto.",
         opcoes: [
-          { v: 15, rot: "R$ 15 de cada R$ 100", desc: "Econômico: mais sobra pra empresa", icone: "cofre" },
-          { v: 20, rot: "R$ 20 de cada R$ 100", desc: "Equilibrado", icone: "balanca" },
-          { v: 25, rot: "R$ 25 de cada R$ 100", desc: "Generoso: rede mais motivada", icone: "presente" }
+          { v: 60, rot: "Econômico", icone: "cofre" },
+          { v: 80, rot: "Equilibrado", icone: "balanca" },
+          { v: 100, rot: "No teto do Plano SVD", icone: "presente" }
         ] },
       { id: "online", titulo: "Os revendedores vão vender pela internet?",
         ajuda: "Cada um com a própria loja/link: o cliente compra direto e o revendedor ganha comissão.",
@@ -122,11 +126,36 @@
     PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.rot; });
 
     var PADRAO = { segmento: "cosmeticos", rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
-                   generosidade: 20, online: "sim", custos: 20000, investimento: 50000 };
+                   generosidade: 80, online: "sim", custos: 20000, investimento: 50000 };
+
+    // teto do plano de referencia (Plano SVD): o maximo que um pedido distribui
+    // com toda a rede acima qualificada
+    var REF = SIM.planoPadrao();
+    var TETO_REF = {
+      recompra: SIM.tetoPorPedido(REF, "recompra").pct,   // 25%
+      adesao: SIM.tetoPorPedido(REF, "adesao").pct,       // 36,67%
+      link: REF.bonus.link.taxa,                          // 25%
+      liderancaDigital: REF.bonus.liderancaDigital.taxa   // 5%
+    };
+    function tetosDoNivel(nivel) {
+      var k = nivel / 100;
+      return { recompra: TETO_REF.recompra * k, adesao: TETO_REF.adesao * k, link: TETO_REF.link * k,
+               liderancaDigital: TETO_REF.liderancaDigital * k };
+    }
+    // descricao de cada opcao com os numeros reais do teto
+    PERGUNTAS.filter(function (q) { return q.id === "generosidade"; })[0].opcoes.forEach(function (o) {
+      var t = tetosDoNivel(o.v);
+      o.desc = "Até R$ " + Math.round(t.recompra) + " de cada R$ 100 na recompra e R$ " + Math.round(t.adesao) + " no kit" +
+        (o.v === 100 ? " — o máximo do plano de referência" : "");
+    });
 
     function completar(resp) {
       var r = {};
       Object.keys(PADRAO).forEach(function (k) { r[k] = resp && resp[k] !== undefined && resp[k] !== null ? resp[k] : PADRAO[k]; });
+      // planos salvos na 1a versao do prototipo (02/12, manha) guardavam o alvo
+      // em R$ (15/20/25); hoje a resposta e o nivel do teto (60/80/100)
+      var antigo = { 15: 60, 20: 80, 25: 100 };
+      if (antigo[r.generosidade]) r.generosidade = antigo[r.generosidade];
       return r;
     }
 
@@ -135,32 +164,37 @@
       var u = SIM.simular(cfg, "base", 12).meses[11];
       return u.faturamento > 0 ? u.bonusTotal / u.faturamento * 100 : 0;
     }
-    // Escala TODO bonus pago a rede, inclusive a comissao do link: no motor ela e
-    // a maior fatia do que a rede recebe (venda online ~ metade do faturamento),
-    // e pro leigo "o que volta pra rede" inclui ela. Tetos pra nada virar absurdo
-    // (comissao de link acima de 40%, indicacao acima de 100% do kit).
-    function escalar(base, f) {
-      var cfg = clone(base), B = cfg.bonus;
-      function esc(lista, passo) { return lista.map(function (x) { return Math.max(0, arred(x * f, passo)); }); }
-      B.link.taxa = Math.min(40, Math.max(0, arred(B.link.taxa * f, 0.5)));
-      B.liderancaDigital.taxa = Math.min(10, Math.max(0, arred(B.liderancaDigital.taxa * f, 0.5)));
-      B.inicio.niveis = esc(B.inicio.niveis, 0.5).map(function (x) { return Math.min(100, x); });
-      B.rede.niveis = esc(B.rede.niveis, 0.5);
-      B.lideranca.geracoes = esc(B.lideranca.geracoes, 0.25);
+    // Teto de um pedido de recompra no plano (inclui o binario, que o
+    // tetoPorPedido do motor nao soma: ele e calculado sobre a perna menor)
+    function tetoRecompra(cfg) {
+      var t = SIM.tetoPorPedido(cfg, "recompra").pct, B = cfg.bonus;
+      if (B.binario.ligado) t += B.binario.taxa * cfg.economia.valorPB / cfg.economia.reaisPorPB * cfg.pbBonifSobreQual.recompra / 100;
+      return t;
+    }
+    function fatiaInicio(cfg) {
+      var x = SIM.tetoPorPedido(cfg, "adesao");
+      var it = x.itens.filter(function (i) { return i.k === "inicio"; })[0];
+      return it && x.pago > 0 ? it.valor / x.pago * 100 : 0;
+    }
+    // Leva as tabelas do modelo ate o teto escolhido: rede/binario/carreira/
+    // lideranca/conquistas pelo teto da recompra; o bonus de inicio pelo que
+    // falta pro teto do kit; link e lideranca digital direto na taxa.
+    function calibrar(base, nivel) {
+      var alvo = tetosDoNivel(nivel), cfg = clone(base), B = cfg.bonus;
+      function esc(lista, f, passo) { return lista.map(function (x) { return Math.max(0, arred(x * f, passo)); }); }
+      var atual = tetoRecompra(cfg), f = atual > 0 ? alvo.recompra / atual : 1;
+      B.rede.niveis = esc(B.rede.niveis, f, 0.5);
+      B.lideranca.geracoes = esc(B.lideranca.geracoes, f, 0.25);
       B.conquistas.fundo = Math.max(0, arred(B.conquistas.fundo * f, 0.5));
       B.binario.taxa = Math.max(0, arred(B.binario.taxa * f, 0.5));
       cfg.titulos = cfg.titulos.map(function (t) { var n = clone(t); n.taxa = Math.max(0, arred(t.taxa * f, 0.5)); return n; });
-      return cfg;
-    }
-    // busca binaria no fator; payout cresce com f (monotono o suficiente pra isso)
-    function calibrar(base, alvo) {
-      var lo = 0.1, hi = 3, melhor = base, dist = Infinity;
-      for (var i = 0; i < 18; i++) {
-        var f = (lo + hi) / 2, cfg = escalar(base, f), p = payout(cfg);
-        if (Math.abs(p - alvo) < dist) { dist = Math.abs(p - alvo); melhor = cfg; }
-        if (p < alvo) lo = f; else hi = f;
+      if (B.inicio.ligado) {
+        var ini = fatiaInicio(cfg), resto = SIM.tetoPorPedido(cfg, "adesao").pct - ini, quer = alvo.adesao - resto;
+        if (ini > 0 && quer > 0) B.inicio.niveis = esc(B.inicio.niveis, quer / ini, 0.5);
       }
-      return melhor;
+      if (B.link.ligado) B.link.taxa = arred(alvo.link, 0.5);
+      if (B.liderancaDigital.ligado) B.liderancaDigital.taxa = arred(alvo.liderancaDigital, 0.5);
+      return cfg;
     }
 
     // ------------------------------------------------------ resposta -> plano
@@ -255,11 +289,11 @@
     // numero que muda. Nada de regra de bolso.
     function dicas(resp) {
       var r = completar(resp), base = resumo(montarPlano(r)), out = [];
-      if (r.generosidade > 15) {
-        var menos = completar(Object.assign({}, r, { generosidade: r.generosidade - 5 }));
+      if (r.generosidade > 60) {
+        var menos = completar(Object.assign({}, r, { generosidade: r.generosidade - 20 }));
         var s = resumo(montarPlano(menos));
         out.push({ tipo: "bonus", alt: { generosidade: menos.generosidade },
-          texto: "Devolvendo R$ " + menos.generosidade + " de cada R$ 100 em bônus, sobrariam R$ " + Math.round(s.por100.sobra) +
+          texto: "Com um teto menor (até R$ " + Math.round(tetosDoNivel(menos.generosidade).recompra) + " de cada R$ 100 na recompra), sobrariam R$ " + Math.round(s.por100.sobra) +
             " de cada R$ 100 vendidos (hoje: R$ " + Math.round(base.por100.sobra) + ")" +
             (s.retorno && (!base.retorno || s.retorno < base.retorno) ? " e o investimento voltaria no mês " + s.retorno + "." : ".") });
       }
@@ -299,6 +333,7 @@
     }
 
     return { PERGUNTAS: PERGUNTAS, PADRAO: PADRAO, CMV: CMV, NOME_SEGMENTO: NOME_SEGMENTO, CENARIOS: CENARIOS,
+             TETO_REF: TETO_REF, tetosDoNivel: tetosDoNivel, tetoRecompra: tetoRecompra,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,
              resumo: resumo, dicas: dicas, moeda: moeda, pacoteCompleto: pacoteCompleto };
   }

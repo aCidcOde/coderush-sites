@@ -14,7 +14,7 @@
   var MAX_PLANOS = 6;
   var Q = W.PERGUNTAS;
   var CURTO = { segmento: "Produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Kit de entrada",
-    minimo: "Compra mínima", modelo: "Bônus", generosidade: "Volta pra rede", online: "Venda online",
+    minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", online: "Venda online",
     custos: "Custo fixo", investimento: "Investimento" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
 
@@ -78,6 +78,7 @@
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function opcaoDe(q, v) { return q.opcoes.filter(function (o) { return o.v === v; })[0] || null; }
   function rotuloResposta(id, v) {
+    if (id === "generosidade") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
     var q = Q.filter(function (x) { return x.id === id; })[0], o = q && opcaoDe(q, v);
     return o ? o.rot : "—";
   }
@@ -86,7 +87,11 @@
   function carregar() {
     try {
       var s = JSON.parse(localStorage.getItem(CHAVE) || "null");
-      if (s && Array.isArray(s.planos)) { estado.planos = s.planos.slice(0, MAX_PLANOS); estado.atual = s.atual; }
+      if (s && Array.isArray(s.planos)) {
+        estado.planos = s.planos.slice(0, MAX_PLANOS);
+        estado.planos.forEach(function (p) { if (p.resp && p.resp.generosidade !== undefined) p.resp.generosidade = W.completar(p.resp).generosidade; });
+        estado.atual = s.atual;
+      }
     } catch (e) {}
   }
   function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify({ planos: estado.planos, atual: estado.atual })); } catch (e) {} }
@@ -220,6 +225,16 @@
     { k: "sobra", rot: "Sobra pra empresa", cor: "#199e70" }
   ];
 
+  // usuario, 02/12: "faltou botao de criar novo, que dai vem zerado e com o
+  // wizard". Fica no topo do resultado e da comparacao, sempre visivel.
+  function barraPlanos() {
+    var n = estado.planos.filter(completo).length;
+    return '<div class="wz-barra-planos">' +
+      '<button type="button" class="wz-link" data-acao="inicio">' + icone("lista") + "Meus planos" + (n ? " (" + n + ")" : "") + "</button>" +
+      '<button type="button" class="wz-btn forte" data-acao="do-zero">' + icone("mais") + "Novo plano</button>" +
+    "</div>";
+  }
+
   function segmentoCenario() {
     return '<div class="wz-seg" role="group" aria-label="Cenário de crescimento">' +
       Object.keys(W.CENARIOS).map(function (c) {
@@ -351,7 +366,7 @@
     var n = estado.planos.filter(completo).length;
 
     return (
-      '<section class="wz-res">' +
+      '<section class="wz-res">' + barraPlanos() +
         '<div class="wz-res-topo">' +
           '<label class="wz-nome"><span class="sr-only">Nome do plano</span>' + icone("lapis") +
             '<input type="text" maxlength="40" value="' + esc(p.nome) + '" data-campo="nome" /></label>' +
@@ -366,7 +381,7 @@
         '<div class="wz-acoes">' +
           '<button type="button" class="wz-btn forte" data-acao="nova-versao">' + icone("copia") + "Criar outra versão</button>" +
           (n > 1 ? '<button type="button" class="wz-btn" data-acao="comparar">' + icone("comparar") + "Comparar os " + n + " planos</button>" : "") +
-          '<button type="button" class="wz-btn" data-acao="do-zero">' + icone("mais") + "Plano do zero</button>" +
+          '<button type="button" class="wz-btn" data-acao="do-zero">' + icone("mais") + "Novo plano (do zero)</button>" +
           '<a class="wz-btn" href="' + completoUrl + '">' + icone("ajuste") + "Ajuste fino no simulador completo</a>" +
           '<a class="wz-btn zap" href="' + esc(zap) + '" target="_blank" rel="noopener">' + icone("zap") + "Conversar sobre este plano</a>" +
         "</div>" +
@@ -414,6 +429,7 @@
         linha("Modelo de bônus", "arvore", function () { return null; }, function (r, p) { return esc(rotuloResposta("modelo", p.resp.modelo)); }) +
         linha("Kit de entrada", "pacote", function () { return null; }, function (r, p) { return esc(rotuloResposta("kit", p.resp.kit)); }) +
         linha("Compra mínima", "carrinho", function () { return null; }, function (r, p) { return esc(rotuloResposta("minimo", p.resp.minimo)); }) +
+        linha("Teto de bônus", "balanca", function () { return null; }, function (r, p) { return esc(rotuloResposta("generosidade", p.resp.generosidade)); }) +
         linha("Volta pra rede (de cada R$ 100)", "presente", function () { return null; }, function (r) { return "R$ " + Math.round(r.por100.bonus); }) +
         linha("Sobra pra empresa (de cada R$ 100)", "cofre", function (r) { return Math.round(r.por100.sobra); }, function (r) { return (r.por100.sobra < 0 ? "−" : "") + "R$ " + Math.abs(Math.round(r.por100.sobra)); }, "maior") +
         linha("Revendedores ativos (mês 12)", "pessoas", function (r) { return r.ativos; }, function (r) { return inteiro(r.ativos); }, "maior") +
@@ -428,12 +444,10 @@
     ) : '<p class="wz-lead">Nenhum plano completo ainda.</p>';
     return (
       '<section class="wz-comp">' +
-        '<div class="wz-prog"><button type="button" class="wz-link" data-acao="voltar-res">' + icone("volta") + "Voltar</button></div>" +
+        '<div class="wz-prog"><button type="button" class="wz-link" data-acao="voltar-res">' + icone("volta") + "Voltar</button></div>" + barraPlanos() +
         "<h1>Comparar planos</h1>" +
         '<p class="wz-lead">Mesmas perguntas, respostas diferentes. A estrela marca o melhor de cada linha.</p>' +
-        '<div class="wz-comp-topo">' + segmentoCenario() +
-          (estado.planos.length < MAX_PLANOS ? '<button type="button" class="wz-btn" data-acao="do-zero">' + icone("mais") + "Novo plano</button>" : "") +
-        "</div>" + corpo +
+        '<div class="wz-comp-topo">' + segmentoCenario() + "</div>" + corpo +
       "</section>"
     );
   }
@@ -485,6 +499,8 @@
     } else if (acao === "comparar") {
       evento("simw_comparar", { planos: estado.planos.filter(completo).length });
       ir("comparar");
+    } else if (acao === "inicio") {
+      ir("inicio");
     } else if (acao === "voltar-res") {
       ir(p && completo(p) ? "resultado" : "inicio");
     } else if (acao === "abrir") {
