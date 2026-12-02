@@ -243,7 +243,8 @@
     d.innerHTML = '<div class="caixa"><button type="button" class="x" data-dlg-fechar aria-label="Fechar">&times;</button>' +
       '<p class="selo">Meus planos</p><h2 id="sim-planos-t">Carregar um plano</h2>' +
       '<p class="sub">Abra um plano que você já fez pra refinar aqui. O plano da tela é trocado pelo escolhido.</p>' +
-      '<div id="sim-planos-lista"></div></div>';
+      '<div id="sim-planos-lista"></div>' +
+      '<div class="sim-passo-nav"><span></span><button type="button" class="sim-btn" data-nova>+ Começar uma simulação nova</button></div></div>';
     document.body.appendChild(d);
     d.addEventListener("click", function (ev) {
       if (ev.target === d || (ev.target.closest && ev.target.closest("[data-dlg-fechar]"))) { fecharPlanos(); return; }
@@ -284,6 +285,62 @@
     d.hidden = true; document.documentElement.classList.remove("sim-dlg-aberto");
     if (focoAntes && focoAntes.focus) try { focoAntes.focus(); } catch (e) {}
   }
+  // ------------------------------------------------------- nova simulacao
+  function dialogoNova() {
+    var d = $("#sim-nova");
+    if (d) return d;
+    d = document.createElement("div");
+    d.id = "sim-nova"; d.className = "sim sim-dlg nao-imprime"; d.hidden = true;
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "sim-nova-t");
+    var op = function (k, tit, txt) {
+      return '<button type="button" class="sim-nova-op" data-nova-modelo="' + k + '"><strong>' + tit + "</strong><span>" + txt + "</span></button>";
+    };
+    d.innerHTML = '<div class="caixa"><button type="button" class="x" data-nova-fechar aria-label="Fechar">&times;</button>' +
+      '<p class="selo">Nova simulação</p><h2 id="sim-nova-t">Começar uma simulação nova</h2>' +
+      '<p class="sub">A simulação da tela fica guardada no <strong>Carregar</strong> se você salvar antes. Por onde quer começar?</p>' +
+      '<div class="sim-nova-ops">' +
+        op("svd", "Do Plano SVD", "O plano completo, já preenchido e funcionando. Você ajusta o que quiser.") +
+        op("unilevel", "Unilevel simples", "Indicação, unilevel de 6 níveis, carreira com 4 títulos e comissão no link.") +
+        op("zero", "Do zero", "Tudo desligado. Você liga bônus por bônus.") +
+        '<a class="sim-nova-op guiado" href="guiado/" data-nova-guiado><strong>Responder 10 perguntas</strong><span>O modo guiado monta o plano pra você; depois dá pra trazer pra cá no Carregar.</span></a>' +
+      "</div>" +
+      '<div class="sim-passo-nav"><button type="button" class="sim-btn" data-salvar>Salvar a atual antes</button><button type="button" class="sim-btn" data-nova-fechar>Cancelar</button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d || (ev.target.closest && ev.target.closest("[data-nova-fechar]"))) { fecharNova(); return; }
+      var b = ev.target.closest ? ev.target.closest("[data-nova-modelo]") : null;
+      if (b) novaSimulacao(b.getAttribute("data-nova-modelo"));
+      else if (ev.target.closest && ev.target.closest("[data-nova-guiado]")) evento("simulador_nova", { de: "guiado" });
+    });
+    d.addEventListener("keydown", function (ev) { if (ev.key === "Escape") fecharNova(); });
+    return d;
+  }
+  var focoNova = null;
+  function abrirNova() {
+    fecharPlanos();
+    var d = dialogoNova();
+    focoNova = document.activeElement;
+    d.hidden = false; document.documentElement.classList.add("sim-dlg-aberto");
+    var f = d.querySelector("[data-nova-modelo]"); if (f) f.focus();
+  }
+  function fecharNova() {
+    var d = $("#sim-nova");
+    if (!d || d.hidden) return;
+    d.hidden = true; document.documentElement.classList.remove("sim-dlg-aberto");
+    if (focoNova && focoNova.focus) try { focoNova.focus(); } catch (e) {}
+  }
+  function novaSimulacao(modelo) {
+    if (!podeTrocar()) return;
+    var empresa = estado.cfg.empresa || "";
+    var cfg = SIM.aplicarModelo(SIM.planoPadrao(), modelo);
+    cfg.empresa = empresa;  // mesma empresa, plano novo: nao precisa digitar de novo
+    if (empresa && modelo !== "svd") cfg.nomePlano = "Plano " + empresa;
+    estado.cenario = "base";
+    fecharNova();
+    trocarPara(cfg, null, "Nova simulação: " + (SIM.MODELOS[modelo] || SIM.MODELOS.svd).nome + ". Ajuste as regras à vontade.", "nova-" + modelo);
+    evento("simulador_nova", { de: modelo });
+  }
+
   function podeTrocar() {
     return !estado.sujo || window.confirm("Trocar o plano da tela pelo escolhido? As mudanças que você não salvou se perdem.");
   }
@@ -1445,9 +1502,10 @@
     $("#calc-carreira").addEventListener("input", renderCarreira);
 
     document.addEventListener("click", function (ev) {
-      var t = ev.target.closest ? ev.target.closest("[data-salvar], [data-carregar], [data-ia]") : null;
+      var t = ev.target.closest ? ev.target.closest("[data-salvar], [data-carregar], [data-ia], [data-nova]") : null;
       if (!t) return;
-      if (t.hasAttribute("data-ia")) abrirIA(); else if (t.hasAttribute("data-salvar")) salvarPlano(); else abrirPlanos();
+      if (t.hasAttribute("data-nova")) abrirNova();
+      else if (t.hasAttribute("data-ia")) abrirIA(); else if (t.hasAttribute("data-salvar")) salvarPlano(); else abrirPlanos();
     });
     // engrenagem dos cenarios
     document.addEventListener("click", function (ev) {

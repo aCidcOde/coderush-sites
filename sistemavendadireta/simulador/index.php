@@ -460,11 +460,12 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
       <div class="item opc"><span>Sobra no mês 12<span data-ajuda-slot="rodape.sobra" data-rot="Sobra no mês 12"></span></span><strong id="f-sobra">—</strong></div>
       <div class="item"><span>Caixa em 12 meses<span data-ajuda-slot="rodape.caixa" data-rot="Caixa em 12 meses"></span></span><strong id="f-caixa">—</strong></div>
       <div class="acoes">
+        <button type="button" class="sim-btn" id="btn-nova" data-nova aria-label="Nova simulação">+ Nova</button>
         <button type="button" class="sim-btn" id="btn-carregar" data-carregar>Carregar<span class="sim-conta" id="btn-carregar-n" hidden></span></button>
         <button type="button" class="sim-btn" id="btn-salvar" data-salvar>Salvar</button>
         <button type="button" class="sim-btn" id="btn-ia" data-ia data-sia-logos aria-label="Usar IA (ChatGPT ou Claude)"><span class="lg">Usar </span>IA</button>
         <button type="button" class="sim-btn" id="btn-link" aria-label="Copiar link"><span class="lg">Copiar </span>link</button>
-        <button type="button" class="sim-btn forte" id="btn-pdf">PDF</button>
+        <button type="button" class="sim-btn forte sim-so-largo" id="btn-pdf">PDF</button>
       </div>
     </div>
   </div>
