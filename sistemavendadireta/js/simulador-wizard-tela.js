@@ -14,7 +14,7 @@
   var MAX_PLANOS = 6;
   var Q = W.PERGUNTAS;
   var CURTO = { segmento: "Produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
-    minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", online: "Venda online",
+    minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", clientes: "Vendas pra clientes",
     custos: "Custo fixo", investimento: "Investimento" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
 
@@ -85,7 +85,18 @@
   function opcaoDe(q, v) {
     if (q.tipo === "faixa") return v === undefined ? null : { v: v, rot: fmtFaixa(q, v), icone: q.icone };
     if (q.tipo === "custos") return v === undefined ? null : { v: v, rot: "R$ " + inteiro(v) + " por mês", icone: q.icone };
+    if (q.tipo === "clientes") return v === undefined ? null : { v: v, rot: "", icone: q.icone };
     return q.opcoes.filter(function (o) { return o.v === v; })[0] || null;
+  }
+  // rotulo de uma resposta a partir do plano inteiro (vendas pra clientes junta 3 valores)
+  function rotuloDe(q, resp) {
+    if (q.tipo === "clientes") {
+      var c = W.completar(resp);
+      return c.clientes === 0 ? "Sem venda pra clientes"
+        : c.clientes + (c.clientes === 1 ? " cliente" : " clientes") + "/mês · R$ " + inteiro(c.ticket) + " · " + c.comissao + "% de comissão";
+    }
+    var o = opcaoDe(q, resp[q.id]);
+    return o ? o.rot : "—";
   }
   function rotuloResposta(id, v) {
     if (id === "generosidade" || id === "modelo" || id === "minimo" || id === "custos" || id === "kit") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
@@ -175,7 +186,7 @@
       : telaInicio();
     raiz.innerHTML = '<div class="wz-tela">' + html + "</div>";
     if (estado.tela === "resultado") ligarGraficoCaixa();
-    if (estado.tela === "pergunta") { ligarFaixa(); ligarCustos(); }
+    if (estado.tela === "pergunta") { ligarFaixa(); ligarCustos(); ligarClientes(); }
   }
 
   // ......................................................................... inicio
@@ -275,13 +286,24 @@
     }
     if (q.formato !== "pct") return "<p>Cada revendedor ativo compra pelo menos <strong>R$ " + inteiro(v * 12) + " por ano</strong></p>";
     var t = W.tetosDoTeto(v), p = planoAtual();
-    // estimativa com as respostas ate aqui (as que faltam usam o padrao)
-    var r = W.resumo(W.montarPlano(Object.assign({}, p.resp, { generosidade: v })), "base");
+    var cfg = W.montarPlano(Object.assign({}, p.resp, { generosidade: v })), r = W.resumo(cfg, "base"), d = W.divisao100(cfg);
+    var rs = function (x) { return "R$ " + x.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var chips = d.geracoes.map(function (x, i) {
+      return '<li><span>' + (i === 0 ? "Quem indicou" : (i + 1) + "ª geração") + "</span><strong>" + rs(x) + "</strong></li>";
+    }).join("") +
+      (d.binario ? "<li><span>Binário (perna menor)</span><strong>até " + rs(d.binario) + "</strong></li>" : "") +
+      (d.carreira ? "<li><span>Carreira (títulos)</span><strong>até " + rs(d.carreira) + "</strong></li>" : "") +
+      (d.lideres ? "<li><span>Líderes e prêmios</span><strong>" + rs(d.lideres) + "</strong></li>" : "");
+    var sobraMes = r.resultadoMes >= 0
+      ? "sobram <strong>~" + W.moeda(r.resultadoMes) + " por mês</strong> pra empresa, já pagando o custo fixo"
+      : "faltam <strong>~" + W.moeda(-r.resultadoMes) + " por mês</strong> pra pagar o custo fixo";
     return '<p class="wz-zona" style="color:' + corTeto(v) + '">' + icone(v > 27 ? "alerta" : "balanca") + zonaTeto(v) + "</p>" +
-      "<p>Teto: até <strong>R$ " + (Math.round(t.recompra * 10) / 10).toLocaleString("pt-BR") + "</strong> de cada R$ 100 na recompra e <strong>R$ " +
-        (Math.round(t.adesao * 10) / 10).toLocaleString("pt-BR") + "</strong> na entrada.</p>" +
-      '<p class="wz-previa">Com as suas respostas até aqui, de cada R$ 100 vendidos <strong>voltam ~R$ ' + Math.round(r.por100.bonus) +
-        "</strong> pra rede e <strong>sobram ~R$ " + Math.round(r.por100.sobra) + "</strong> pra empresa.</p>";
+      '<div class="wz-divisao"><p>Num pedido de <strong>R$ 100</strong>, até <strong>' + rs(t.recompra) + "</strong> viram bônus:</p>" +
+        '<ul class="wz-geracoes">' + chips + "</ul>" +
+        '<p class="wz-sub">Na entrada (kit ou pedido mínimo), até ' + rs(t.adesao) + " de cada R$ 100. Só recebe quem comprou no mês, então na prática sai menos.</p></div>" +
+      '<p class="wz-previa">No mês 12, com o seu plano: a rede recebe <strong>~' + W.moeda(r.bonusRede) + " por mês</strong> em bônus" +
+        (r.comissaoClientes > 0 ? " (fora " + W.moeda(r.comissaoClientes) + " de comissão nas vendas pros clientes)" : "") + ", " + sobraMes +
+        " e o investimento " + (r.retorno ? "<strong>volta no mês " + r.retorno + "</strong>" : "<strong>não volta em 12 meses</strong>") + ".</p>";
   }
   function ligarFaixa() {
     var r = document.getElementById("wz-range");
@@ -297,7 +319,10 @@
       r.style.setProperty("--wz-pct", pct + "%");
       if (cor) r.style.setProperty("--wz-cor", cor);
       cancelAnimationFrame(previa.raf);
-      previa.raf = requestAnimationFrame(function () { document.getElementById("wz-faixa-nota").innerHTML = notaFaixa(q, v); });
+      previa.raf = requestAnimationFrame(function () {
+        var nota = document.getElementById("wz-faixa-nota");
+        if (nota) nota.innerHTML = notaFaixa(q, v);
+      });
     }
     r.addEventListener("input", pinta);
     pinta();
@@ -317,8 +342,59 @@
       '<div class="wz-custos-total"><span>Total por mês</span><output id="wz-custos-total">R$ ' + inteiro(W.somaCustos(itens)) + "</output></div>" +
     "</div>";
   }
+  // vendas pra clientes: 3 controles e o efeito no mes 12, ao vivo
+  function fmtItem(it, v) {
+    if (it.formato === "clientes") return v === 0 ? "nenhum" : v + (v === 1 ? " cliente" : " clientes");
+    if (it.formato === "pct") return v + "%";
+    return "R$ " + inteiro(v);
+  }
+  function blocoClientes(q, resp) {
+    var c = W.completar(resp);
+    return '<div class="wz-custos wz-clientes">' + q.itens.map(function (it) {
+      var v = c[it.k];
+      return '<div class="wz-custo">' +
+        '<div class="wz-custo-topo">' + icone(it.icone) + '<label for="wz-c-' + it.k + '"><strong>' + esc(it.rot) + "</strong><span>" + esc(it.ajuda) + "</span></label>" +
+          '<output id="wz-c-' + it.k + '-v">' + fmtItem(it, v) + "</output></div>" +
+        '<input id="wz-c-' + it.k + '" class="wz-range" type="range" data-item="' + it.k + '" min="' + it.min + '" max="' + it.max + '" step="' + it.passo + '" value="' + v + '" />' +
+      "</div>";
+    }).join("") +
+      '<div class="wz-faixa-nota wz-clientes-nota" id="wz-clientes-nota" aria-live="polite"></div>' +
+    "</div>";
+  }
+  var previaClientes = { raf: 0 };
+  function ligarClientes() {
+    var caixa = raiz.querySelector(".wz-clientes");
+    if (!caixa) return;
+    var q = Q[estado.passo];
+    function pinta() {
+      var vals = {};
+      caixa.querySelectorAll("input[data-item]").forEach(function (r) {
+        var k = r.getAttribute("data-item"), it = q.itens.filter(function (x) { return x.k === k; })[0], v = +r.value;
+        vals[k] = v;
+        document.getElementById("wz-c-" + k + "-v").textContent = fmtItem(it, v);
+        r.setAttribute("aria-valuetext", fmtItem(it, v));
+        r.style.setProperty("--wz-pct", ((v - +r.min) / (+r.max - +r.min) * 100) + "%");
+      });
+      cancelAnimationFrame(previaClientes.raf);
+      previaClientes.raf = requestAnimationFrame(function () {
+        var nota = document.getElementById("wz-clientes-nota");
+        if (!nota) return; // ja saiu da tela (confirmou antes do quadro seguinte)
+        if (!vals.clientes) { nota.innerHTML = "<p>Sem venda pra clientes: só entra o que os próprios revendedores compram.</p>"; return; }
+        var r = W.resumo(W.montarPlano(Object.assign({}, planoAtual().resp, vals)), "base");
+        nota.innerHTML = '<p class="wz-previa">No mês 12 isso soma <strong>' + W.moeda(r.vendasClientes) + " por mês</strong> em vendas pros clientes (" +
+          Math.round(r.vendasClientes / (r.faturamentoMes || 1) * 100) + "% do que a empresa vende) e paga <strong>" + W.moeda(r.comissaoClientes) +
+          " por mês</strong> de comissão pros revendedores.</p>";
+      });
+      return vals;
+    }
+    caixa.addEventListener("input", pinta);
+    pinta();
+    caixa.lerValores = pinta;
+  }
+
   function ligarCustos() {
-    var caixa = raiz.querySelector(".wz-custos");
+    // .wz-clientes reaproveita o visual de .wz-custos, mas tem a propria ligacao
+    var caixa = raiz.querySelector(".wz-custos:not(.wz-clientes)");
     if (!caixa) return;
     function pinta() {
       var itens = {};
@@ -356,7 +432,7 @@
           if (p.resp[x.id] === undefined) return "";
           var o = opcaoDe(x, p.resp[x.id]);
           return '<li><button type="button" data-acao="ir-pergunta" data-i="' + k + '"' + (k === i ? ' aria-current="step"' : "") + ">" +
-            icone(o ? o.icone : "caixa") + '<span><span class="k">' + esc(CURTO[x.id]) + '</span><span class="v">' + esc(o ? o.rot : "—") + "</span></span></button></li>";
+            icone(o ? o.icone : "caixa") + '<span><span class="k">' + esc(CURTO[x.id]) + '</span><span class="v">' + esc(rotuloDe(x, p.resp)) + "</span></span></button></li>";
         }).join("") + "</ul></aside>") : "";
     return (
       '<div class="wz-q-grade">' +
@@ -369,10 +445,11 @@
           '<p class="wz-ajuda">' + esc(q.ajuda) + "</p>" +
           (q.tipo === "faixa" ? blocoFaixa(q, v)
             : q.tipo === "custos" ? blocoCustos(q, p.resp)
+            : q.tipo === "clientes" ? blocoClientes(q, p.resp)
             : '<div class="wz-opcoes' + (q.opcoes.length > 4 ? " muitas" : "") + '" role="radiogroup" aria-labelledby="wz-q-t">' + opcoes + "</div>") +
           // faixa e custos confirmam o valor do controle; opcao segue com a resposta
           // marcada (escolher ja avanca sozinho — o Continuar serve pra quem voltou)
-          navPasso("voltar", q.tipo === "faixa" ? "confirmar-faixa" : q.tipo === "custos" ? "confirmar-custos" : "proxima",
+          navPasso("voltar", q.tipo === "faixa" ? "confirmar-faixa" : q.tipo === "custos" ? "confirmar-custos" : q.tipo === "clientes" ? "confirmar-clientes" : "proxima",
             q.tipo ? true : v !== undefined) +
         "</section>" + lado +
       "</div>"
@@ -391,7 +468,7 @@
   // ordem validada (dataviz validate_palette, surface #0a1628): bonus, produto,
   // frete+operacao, impostos, sobra
   var FATIAS = [
-    { k: "bonus", rot: "Bônus pra rede", cor: "#d95926" },
+    { k: "bonus", rot: "Bônus e comissões da rede", cor: "#d95926" },
     { k: "produto", rot: "Produto", cor: "#3987e5" },
     { k: "freteOperacao", rot: "Frete e operação", cor: "#d55181" },
     { k: "impostos", rot: "Impostos", cor: "#c98500" },
@@ -513,7 +590,7 @@
     var kpis = [
       { ic: "pessoas", rot: "Revendedores ativos", val: inteiro(r.ativos), sub: "no mês 12" },
       { ic: "vendas", rot: "Vendas por mês", val: W.moeda(r.faturamentoMes), sub: "no mês 12 · " + W.moeda(r.faturamentoAno) + " no ano" },
-      { ic: "presente", rot: "Bônus pagos à rede", val: W.moeda(r.bonusMes) + "/mês", sub: "R$ " + bonus + " de cada R$ 100" },
+      { ic: "presente", rot: "Bônus e comissões pagos", val: W.moeda(r.bonusMes) + "/mês", sub: "R$ " + bonus + " de cada R$ 100" },
       { ic: "calendario", rot: "Investimento volta", val: r.retorno ? "Mês " + r.retorno : "Depois de 12 meses", sub: "caixa no mês 12: " + W.moeda(r.caixaFinal) }
     ].map(function (k) {
       return '<div class="wz-kpi">' + icone(k.ic) + '<span class="rot">' + k.rot + '</span><span class="val">' + esc(k.val) + '</span><span class="sub">' + esc(k.sub) + "</span></div>";
@@ -530,7 +607,7 @@
         '<span class="wz-mudar">' + icone("lapis") + "mudar</span></button></li>" : "") + Q.map(function (q, i) {
       var o = opcaoDe(q, p.resp[q.id]);
       return '<li><button type="button" data-acao="mudar" data-i="' + i + '">' + icone(o ? o.icone : "caixa") +
-        '<span><span class="k">' + esc(CURTO[q.id]) + '</span><span class="v">' + esc(o ? o.rot : "—") + "</span></span>" +
+        '<span><span class="k">' + esc(CURTO[q.id]) + '</span><span class="v">' + esc(rotuloDe(q, p.resp)) + "</span></span>" +
         '<span class="wz-mudar">' + icone("lapis") + "mudar</span></button></li>";
     }).join("");
 
@@ -615,6 +692,7 @@
         linha("Modelo de bônus", "arvore", function () { return null; }, function (r, p) { return esc(rotuloResposta("modelo", p.resp.modelo)); }) +
         linha("Entrada (kit ou pedido)", "pacote", function () { return null; }, function (r, p) { return esc(rotuloResposta("kit", p.resp.kit)); }) +
         linha("Compra mínima", "carrinho", function () { return null; }, function (r, p) { return esc(rotuloResposta("minimo", p.resp.minimo)); }) +
+        linha("Vendas pra clientes", "pessoas", function () { return null; }, function (r, p) { return esc(rotuloDe(Q.filter(function (x) { return x.id === "clientes"; })[0], p.resp)); }) +
         linha("Custo fixo por mês", "predio", function () { return null; }, function (r, p) { return esc(rotuloResposta("custos", W.completar(p.resp).custos)); }) +
         linha("Teto de bônus", "balanca", function () { return null; }, function (r, p) { return esc(rotuloResposta("generosidade", p.resp.generosidade)); }) +
         linha("Volta pra rede (de cada R$ 100)", "presente", function () { return null; }, function (r) { return "R$ " + Math.round(r.por100.bonus); }) +
@@ -684,8 +762,15 @@
       } else {
         window.prompt("Copie o link do plano:", url);
       }
+    } else if (acao === "confirmar-clientes") {
+      var cc = raiz.querySelector(".wz-clientes"), vv = cc && cc.lerValores ? cc.lerValores() : {};
+      ["clientes", "ticket", "comissao"].forEach(function (k) { if (vv[k] !== undefined) p.resp[k] = vv[k]; });
+      delete p.resp.online;
+      gravar();
+      evento("simw_resposta", { pergunta: "clientes", valor: [p.resp.clientes, p.resp.ticket, p.resp.comissao].join("/") });
+      avancar();
     } else if (acao === "confirmar-custos") {
-      var cx = raiz.querySelector(".wz-custos"), itens = cx && cx.lerItens ? cx.lerItens() : W.custosPadrao();
+      var cx = raiz.querySelector(".wz-custos:not(.wz-clientes)"), itens = cx && cx.lerItens ? cx.lerItens() : W.custosPadrao();
       p.resp.custosItens = itens;
       p.resp.custos = W.somaCustos(itens);
       gravar();

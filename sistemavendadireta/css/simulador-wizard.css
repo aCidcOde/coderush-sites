@@ -124,6 +124,13 @@
 .wz-faixa-marca { position: absolute; bottom: 0; transform: translateX(-50%); font-size: .72rem; font-weight: 700; color: var(--wz-texto-2); white-space: nowrap; }
 .wz-faixa-marca::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 10px; background: rgba(255, 255, 255, .6); transform: translateX(-50%); margin-bottom: 4px; }
 .wz-custos { display: grid; gap: 10px; }
+.wz-clientes-nota { margin-top: 4px; }
+.wz-divisao { display: grid; gap: 8px; }
+.wz-divisao p { margin: 0; }
+.wz-geracoes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wz-geracoes li { display: inline-flex; gap: 8px; align-items: baseline; background: rgba(255, 255, 255, .08); border: 1px solid var(--wz-linha); border-radius: 999px; padding: 6px 12px; font-size: .85rem; }
+.wz-geracoes li span { color: var(--wz-texto-2); }
+.wz-geracoes li strong { font-variant-numeric: tabular-nums; }
 .wz-custo { background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 16px; padding: 12px 14px 4px; }
 .wz-custo-topo { display: flex; align-items: center; gap: 10px; }
 .wz-custo-topo .wz-ic { color: var(--wz-acento); }

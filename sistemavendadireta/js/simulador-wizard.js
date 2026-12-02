@@ -77,24 +77,20 @@
           { v: "unilevel", rot: "Simples", desc: "Ganha quem indicou e mais algumas gerações abaixo dele.", icone: "arvore" },
           { v: "svd", rot: "Completo", desc: "Indicação, gerações, carreira com títulos e prêmios pra líderes.", icone: "degraus" },
         ] },
-      // 02/12/2026 — usuario: "pega o teto do bonus que tem no plano [de
-      // referencia]". A pergunta virou o TETO por pedido (o que o dono do plano
-      // decide de verdade), em fracao do teto do Plano SVD: ate R$ 25 de cada
-      // R$ 100 na recompra e R$ 36,67 no kit (SIM.tetoPorPedido). Quanto volta
-      // NA PRATICA (nem toda a rede acima se qualifica) e resultado, nao pergunta.
-      // Depois (usuario, 02/12): "ideal aqui seria uma selecao slider tb com
-      // porcentagem... vai deixando vermelho quanto mais". A resposta e o teto da
-      // RECOMPRA em % (5 a 50, de meio em meio); o da entrada e o do link andam na
-      // mesma proporcao do Plano SVD (25% -> 36,67% na entrada, 25% no link).
-      { id: "generosidade", tipo: "faixa", formato: "pct",
-        titulo: "Quanto o plano pode pagar de bônus, no máximo, em cada pedido?",
-        ajuda: "É o teto: quanto de cada pedido vira bônus quando toda a rede acima está qualificada. Na prática volta menos — aparece abaixo enquanto você arrasta.",
-        min: 5, max: 50, passo: 0.5, icone: "balanca", marca: { v: 25, rot: "Plano SVD" }, opcoes: [] },
-      { id: "online", titulo: "Os revendedores vão vender pela internet?",
-        ajuda: "Cada um com a própria loja/link: o cliente compra direto e o revendedor ganha comissão.",
-        opcoes: [
-          { v: "sim", rot: "Sim, com link próprio", icone: "link" },
-          { v: "nao", rot: "Não, só venda pessoal", icone: "aperto" }
+      // VENDAS PRA CLIENTES (02/12/2026). Era "os revendedores vao vender pela
+      // internet? sim/nao" — usuario: "qual diferenca faz? ta mto superficial".
+      // O sim/nao escondia tres premissas (2 clientes por revendedor, R$ 180,
+      // compra a cada 2 meses) que mudavam quase metade do faturamento, e o "nao"
+      // sumia com clientes que na vida real compram pelo revendedor. Agora sao
+      // elas, explicitas. Canal (loja online ou pedido anotado) nao muda a conta.
+      // A comissao e o lucro do revendedor na venda: nao depende do teto de bonus.
+      { id: "clientes", tipo: "clientes", titulo: "Quanto os revendedores vendem pros clientes deles?",
+        ajuda: "Além do que compra pra si, o revendedor vende pra clientes finais — pela loja online dele ou anotando o pedido. Pra conta, tanto faz o canal: importam o volume e a comissão.",
+        icone: "pessoas", opcoes: [],
+        itens: [
+          { k: "clientes", rot: "Clientes por revendedor", ajuda: "quantos compram dele por mês", icone: "pessoas", min: 0, max: 10, passo: 1, padrao: 1, formato: "clientes" },
+          { k: "ticket", rot: "Quanto cada cliente gasta", ajuda: "valor médio de uma compra", icone: "carrinho", min: 50, max: 500, passo: 10, padrao: 180, formato: "reais" },
+          { k: "comissao", rot: "Quanto o revendedor ganha na venda", ajuda: "comissão sobre a venda pro cliente (Plano SVD: 25%)", icone: "presente", min: 10, max: 40, passo: 1, padrao: 25, formato: "pct" }
         ] },
       // usuario, 02/12: "poe algumas opcoes pra ele preencher, tipo custo
       // operacional, aluguel, com o seletor pra ele simular os custos dele".
@@ -116,7 +112,19 @@
           { v: 50000, rot: "Cerca de R$ 50 mil", icone: "carteira" },
           { v: 100000, rot: "Cerca de R$ 100 mil", icone: "carteira" },
           { v: 250000, rot: "R$ 250 mil ou mais", icone: "carteira" }
-        ] }
+        ] },
+      // TETO DE BONUS — ultima pergunta (02/12/2026). Historico: comecou como
+      // alvo em R$ (15/20/25), virou nivel do teto do Plano SVD (usuario: "pega o
+      // teto do bonus que tem no plano") e depois slider em % ("vai deixando
+      // vermelho quanto mais"). A resposta e o teto da RECOMPRA em %; o da entrada
+      // anda na mesma proporcao do Plano SVD (25% -> 36,67%). Foi pro fim
+      // (usuario: "nao entendi esse passo"): com todas as respostas dadas, a tela
+      // mostra ao vivo o pedido de R$ 100 dividido por geracao e o resultado
+      // completo do plano (quanto a rede recebe, quanto sobra, quando volta).
+      { id: "generosidade", tipo: "faixa", formato: "pct",
+        titulo: "Quanto de cada pedido você divide com a rede?",
+        ajuda: "É o máximo que um pedido distribui entre quem indicou e as gerações acima dele. Na prática a rede recebe menos: só ganha quem comprou no mês.",
+        min: 5, max: 50, passo: 0.5, icone: "balanca", marca: { v: 25, rot: "Plano SVD" }, opcoes: [] }
     ];
 
     // custo do produto, % do preco ao consumidor — ponto de partida por segmento
@@ -126,7 +134,7 @@
     PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.rot; });
 
     var PADRAO = { segmento: "cosmeticos", rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
-                   generosidade: 20, online: "sim", custos: 20000, investimento: 50000 };
+                   generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 20000, investimento: 50000 };
     var Q_CUSTOS = PERGUNTAS.filter(function (q) { return q.id === "custos"; })[0];
     function custosPadrao() {
       var o = {};
@@ -164,6 +172,12 @@
       r.generosidade = Math.max(5, Math.min(50, Math.round((g || PADRAO.generosidade) * 2) / 2));
       // custo fixo por itens: o total e a soma
       if (resp && resp.custosItens && typeof resp.custosItens === "object") r.custos = somaCustos(resp.custosItens);
+      // plano salvo com o sim/nao da internet: "nao" = sem venda pra cliente
+      if (resp && resp.online === "nao" && resp.clientes === undefined) r.clientes = 0;
+      r.clientes = Math.max(0, Math.min(10, Math.round(+r.clientes)));
+      if (!isFinite(r.clientes)) r.clientes = PADRAO.clientes;
+      r.ticket = Math.max(50, Math.min(500, Math.round(+r.ticket / 10) * 10 || PADRAO.ticket));
+      r.comissao = Math.max(10, Math.min(40, Math.round(+r.comissao) || PADRAO.comissao));
       // binario e "me sugira" sairam da pergunta (02/12): plano salvo assim vira o simples
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
@@ -204,7 +218,6 @@
         var ini = fatiaInicio(cfg), resto = SIM.tetoPorPedido(cfg, "adesao").pct - ini, quer = alvo.adesao - resto;
         if (ini > 0 && quer > 0) B.inicio.niveis = esc(B.inicio.niveis, quer / ini, 0.5);
       }
-      if (B.link.ligado) B.link.taxa = arred(alvo.link, 0.5);
       if (B.liderancaDigital.ligado) B.liderancaDigital.taxa = arred(alvo.liderancaDigital, 0.5);
       return cfg;
     }
@@ -241,12 +254,17 @@
       op.novosCadastros = r.novos;
       op.tetoCadastros = Math.max(r.novos * 5, 50);
 
-      if (r.online === "nao") {
+      // vendas pra clientes: "clientes" = pedidos de cliente por revendedor ativo
+      // no mes (o motor faz consumidores x pedidosConsumidor x ticket)
+      op.consumidores = r.clientes;
+      op.pedidosConsumidor = 1;
+      op.ticketDigital = r.ticket;
+      if (r.clientes > 0) {
+        cfg.bonus.link.ligado = true;
+        cfg.bonus.link.taxa = r.comissao;
+      } else {
         cfg.bonus.link.ligado = false;
         cfg.bonus.liderancaDigital.ligado = false;
-        op.consumidores = 0;
-      } else {
-        cfg.bonus.link.ligado = true;
       }
 
       op.custoFixo = r.custos;
@@ -282,6 +300,9 @@
         faturamentoMes: u.faturamento,
         faturamentoAno: res.total.faturamento,
         bonusMes: u.bonusTotal,
+        comissaoClientes: u.bonus.link.projetado,
+        bonusRede: u.bonusTotal - u.bonus.link.projetado,
+        vendasClientes: u.receita.digital,
         // para onde vao R$ 100 vendidos no mes 12
         por100: {
           bonus: pct(u.bonusTotal), produto: pct(u.cmv), impostos: pct(u.impostos),
@@ -343,6 +364,19 @@
       return (v < 0 ? "−" : "") + s;
     }
 
+    // Um pedido de R$ 100 na recompra, dividido: quanto vai pra cada geracao e
+    // quanto pode ir pra carreira/lideres. Soma = teto (tetoPorPedido).
+    function divisao100(cfg) {
+      var B = cfg.bonus, k = cfg.economia.valorPB / cfg.economia.reaisPorPB * cfg.pbBonifSobreQual.recompra / 100;
+      var soma = function (l) { return l.reduce(function (s, x) { return s + (+x || 0); }, 0); };
+      return {
+        geracoes: B.rede.ligado ? B.rede.niveis.map(function (x) { return x * k; }).filter(function (x) { return x > 0; }) : [],
+        carreira: B.carreira.ligado ? Math.max.apply(null, cfg.titulos.map(function (t) { return +t.taxa || 0; }).concat([0])) * k : 0,
+        lideres: ((B.lideranca.ligado ? soma(B.lideranca.geracoes) : 0) + (B.conquistas.ligado ? +B.conquistas.fundo || 0 : 0)) * k,
+        binario: B.binario.ligado ? B.binario.taxa * k : 0
+      };
+    }
+
     // ---------------------------------------------------------- link curto
     // Usuario, 02/12: "cria um hash menor e se ele divulgar o link, alguem
     // consegue carregar tb esse plano". O plano do guiado E as respostas, entao
@@ -351,6 +385,9 @@
     // .<empresa>" — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
     // O "1" e a versao do formato: mudou a ordem, muda o numero.
     var SEG = PERGUNTAS[0].opcoes.map(function (o) { return o.v; });
+    // v2 (02/12/2026, noite): "2.<seg>.<rede>.<novos>.<entrada>.<minimo>.<modelo>
+    // .<clientes>.<ticket/10>.<comissao>.<custos>.<investimento/1000>.<teto*2>
+    // .<empresa>". O "1" (com o sim/nao da internet) continua abrindo.
     var MOD = ["unilevel", "svd"], ONL = ["sim", "nao"];
     function itensDe(resp, r) {
       if (resp && resp.custosItens) return Object.assign(custosPadrao(), resp.custosItens);
@@ -361,37 +398,46 @@
     }
     function codificar(resp) {
       var r = completar(resp), itens = itensDe(resp, r);
-      var partes = ["1", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
-        Math.round(r.generosidade * 2), Math.max(0, ONL.indexOf(r.online)),
+      var partes = ["2", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
+        r.clientes, Math.round(r.ticket / 10), r.comissao,
         Q_CUSTOS.itens.map(function (it) { return Math.round((+itens[it.k] || 0) / 50); }).join("-"),
-        Math.round(r.investimento / 1000)];
+        Math.round(r.investimento / 1000), Math.round(r.generosidade * 2)];
       var emp = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
       return partes.join(".") + (emp ? "." + encodeURIComponent(emp) : "");
     }
     function decodificar(txt) {
       try {
         var a = String(txt || "").split(".");
-        if (a[0] !== "1" || a.length < 11) return null;
+        var v2 = a[0] === "2";
+        if (!(v2 && a.length >= 13) && !(a[0] === "1" && a.length >= 11)) return null;
         var n = function (i) { var v = Number(a[i]); return isFinite(v) ? v : NaN; };
         var opcao = function (id, v) {
           var q = PERGUNTAS.filter(function (x) { return x.id === id; })[0];
           return q.opcoes.some(function (o) { return o.v === v; }) ? v : PADRAO[id];
         };
-        var custos = a[9].split("-"), itens = {};
+        var custos = a[v2 ? 10 : 9].split("-"), itens = {};
         Q_CUSTOS.itens.forEach(function (it, i) {
           var v = Number(custos[i]) * 50;
           itens[it.k] = isFinite(v) ? Math.max(it.min, Math.min(it.max, v)) : it.padrao;
         });
         var resp = {
           segmento: SEG[n(1)] || PADRAO.segmento, rede: opcao("rede", n(2)), novos: opcao("novos", n(3)),
-          kit: n(4), minimo: n(5), modelo: MOD[n(6)] || PADRAO.modelo, generosidade: n(7) / 2,
-          online: ONL[n(8)] || PADRAO.online, custosItens: itens, custos: somaCustos(itens),
-          investimento: opcao("investimento", n(10) * 1000)
+          kit: n(4), minimo: n(5), modelo: MOD[n(6)] || PADRAO.modelo,
+          custosItens: itens, custos: somaCustos(itens)
         };
-        var emp = a.slice(11).join(".");
+        if (v2) {
+          resp.clientes = n(7); resp.ticket = n(8) * 10; resp.comissao = n(9);
+          resp.investimento = opcao("investimento", n(11) * 1000); resp.generosidade = n(12) / 2;
+        } else {
+          resp.generosidade = n(7) / 2; resp.online = ONL[n(8)] || "sim";
+          resp.investimento = opcao("investimento", n(10) * 1000);
+        }
+        var emp = a.slice(v2 ? 13 : 11).join(".");
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
         var c = completar(resp);
         resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit;
+        resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao;
+        delete resp.online;
         return resp;
       } catch (e) { return null; }
     }
@@ -403,7 +449,7 @@
 
     return { PERGUNTAS: PERGUNTAS, PADRAO: PADRAO, CMV: CMV, NOME_SEGMENTO: NOME_SEGMENTO, CENARIOS: CENARIOS,
              TETO_REF: TETO_REF, tetosDoTeto: tetosDoTeto, tetoRecompra: tetoRecompra,
-             custosPadrao: custosPadrao, somaCustos: somaCustos, codificar: codificar, decodificar: decodificar,
+             custosPadrao: custosPadrao, somaCustos: somaCustos, codificar: codificar, decodificar: decodificar, divisao100: divisao100,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,
              resumo: resumo, dicas: dicas, moeda: moeda, pacoteCompleto: pacoteCompleto };
   }
