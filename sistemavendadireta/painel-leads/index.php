@@ -76,6 +76,11 @@ if ($authed && isset($_POST['marcar_lead'])) {
         try {
             $db = new PDO('sqlite:' . __DIR__ . '/../storage/leads.sqlite');
             $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            // 03/12/2026: quando a etapa mudou — a fila "Proximos passos" conta "parado ha N dias" daqui
+            if (!in_array('status_em', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) {
+                $db->exec('ALTER TABLE leads ADD COLUMN status_em TEXT');
+            }
+            $db->prepare('UPDATE leads SET status_em = ? WHERE id = ?')->execute([date('c'), $leadId]);
             $sel = $db->prepare('SELECT ga_client_id, gclid, origem FROM leads WHERE id = ?');
             $sel->execute([$leadId]);
             $lead = $sel->fetch(PDO::FETCH_ASSOC);
@@ -176,6 +181,7 @@ $leads = [];
 $totals = ['total' => 0, 'ultimos7' => 0, 'fechados' => 0, 'receita' => 0.0, 'zap' => 0];
 $porOrigem = [];
 $leadsPorPorta = [];
+$ativosFollow = [];
 $funil = [];
 $dbAviso = '';
 $ga = null;
@@ -208,6 +214,8 @@ if ($authed) {
             foreach ($pdo->query('SELECT COALESCE(origem, "sem origem") AS origem, COUNT(*) AS qtd FROM leads WHERE status NOT IN ("teste","robo") GROUP BY origem ORDER BY qtd DESC LIMIT 8') as $row) {
                 $porOrigem[] = $row;
             }
+            // 03/12/2026: leads ativos pra fila "Proximos passos" (independe do filtro de etapa)
+            $ativosFollow = $pdo->query('SELECT * FROM leads WHERE status IN ("novo","qualificado","demo") AND created_at >= datetime("now", "-60 days") ORDER BY id DESC LIMIT 150')->fetchAll(PDO::FETCH_ASSOC);
             // 03/12/2026 (aba Interesse): leads dos ultimos 28 dias por porta — o cadastro
             // grava a porta em "servico"; anuncio = gclid ou UTM de campanha do Google
             foreach ($pdo->query('SELECT servico, gclid, utm_source, utm_medium, utm_campaign FROM leads WHERE status NOT IN ("teste","robo","zap") AND created_at >= datetime("now", "-28 days")') as $row) {
@@ -230,6 +238,7 @@ if ($authed) {
 }
 
 require_once __DIR__ . '/../inc/jornada.php';
+require_once __DIR__ . '/../inc/proximos-passos.php';
 
 /**
  * Jornada do lead (03/12/2026): o aparelho do cadastro e os dos outros cadastros com o
@@ -699,6 +708,30 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .mini-tag.tag-ev-zap { background: rgba(37,211,102,.18); color: #86efac; }
     .mini-tag.tag-ev-compartilhar { background: rgba(125,211,252,.18); color: #7dd3fc; }
     .mini-tag.tag-ev-comparar { background: rgba(252,211,77,.18); color: #fde68a; }
+    /* fila Proximos passos (03/12/2026) */
+    .passos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-bottom: 8px; }
+    .passo { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 13px; padding: 13px 15px; font-size: 13px; }
+    .passo-quente { border-left-color: var(--amber); }
+    .passo-d7 { border-left-color: rgba(255,255,255,.35); }
+    .passo p { margin: 0; }
+    .passo-topo { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+    .passo-nivel { font-weight: 800; color: var(--blue); }
+    .passo-quente .passo-nivel { color: var(--amber); }
+    .passo-d7 .passo-nivel { color: rgba(255,255,255,.75); }
+    .passo-nome { margin-top: 6px !important; font-weight: 700; font-size: 14.5px; }
+    .passo-motivo { margin-top: 4px !important; color: rgba(255,255,255,.85); line-height: 1.45; }
+    .passo-ctx { margin-top: 6px; font-size: 12px; color: var(--text-soft); }
+    .passo-ctx summary { cursor: pointer; }
+    .passo-ctx p { margin-top: 5px !important; line-height: 1.5; }
+    .passo-msg { margin: 9px 0 0; padding: 9px 11px; border-radius: 9px; background: rgba(52,211,153,.08); border-left: 3px solid var(--green);
+      font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.9); }
+    .passo-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .passo-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px; background: rgba(52,211,153,.16);
+      color: var(--green); font-weight: 700; font-size: 12px; text-decoration: none; border: 1px solid rgba(52,211,153,.35); }
+    .passo-btn:hover { background: rgba(52,211,153,.26); }
+    .passo-btn svg { width: 14px; height: 14px; }
+    .passo .jr-copiar { font: inherit; font-size: 11px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.08); color: #fff; cursor: pointer; transform: none; box-shadow: none; width: auto; }
     /* jornada no cartao (03/12/2026) */
     .card-jornada { margin: 8px 0 0; padding: 7px 9px; border-radius: 8px; background: rgba(96,165,250,.1); font-size: 11.5px; color: rgba(255,255,255,.82); }
     .card-jornada summary { cursor: pointer; line-height: 1.45; }
@@ -1425,6 +1458,42 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <div class="kpi"><div class="chip c-amber"><?= icon('money') ?></div><div><b>R$ <?= num($totals['receita']) ?></b><span>Receita registrada</span></div></div>
     </div>
 
+    <?php
+    // 03/12/2026 — PROXIMOS PASSOS (inc/proximos-passos.php). Usuario: "se o lead nao
+    // caminhou, a gente mandar mensagem. Vamos montar essa camada de estrategia".
+    // Nada sai sozinho: mensagem sugerida + botao do WhatsApp pro comercial.
+    $fila = [];
+    foreach ($ativosFollow as $lf) {
+        $jrF = jornadaDoLead($lf, $ativosFollow);
+        $passo = proximoPasso($lf, $jrF);
+        if ($passo) {
+            $fila[] = [$lf, $passo, $jrF];
+        }
+    }
+    $ordemNivel = ['quente' => 0, 'd1' => 1, 'd7' => 2];
+    usort($fila, static fn ($a, $b) => [$ordemNivel[$a[1]['nivel']], $a[1]['dias']] <=> [$ordemNivel[$b[1]['nivel']], $b[1]['dias']]);
+    ?>
+    <div class="sec"><h2><?= icon('zap') ?> Próximos passos <span class="muted" style="font-weight:400;font-size:12px;">· <?= count($fila) ?> lead<?= count($fila) === 1 ? '' : 's' ?> pedindo ação · nada é enviado sozinho</span></h2></div>
+    <?php if (!$fila): ?>
+      <p class="muted" style="margin:-4px 0 18px;">Ninguém parado agora. Entra aqui quem voltou ao site depois do cadastro (72 h), quem está como novo há 1 dia ou mais e quem está parado há 7 dias.</p>
+    <?php else: ?>
+    <div class="passos">
+      <?php foreach ($fila as [$lf, $passo, $jrF]): $wa = passosWhats($lf, $passo['msg']); ?>
+        <article class="passo passo-<?= e($passo['nivel']) ?>">
+          <p class="passo-topo"><span class="passo-nivel"><?= e(PASSOS_NIVEIS[$passo['nivel']][0]) ?></span> <span class="muted">· <?= e(PASSOS_NIVEIS[$passo['nivel']][1]) ?></span></p>
+          <p class="passo-nome"><?= e($lf['nome'] ?: 'Sem nome') ?> <span class="muted">· <?= e(brDateTime($lf['created_at'])) ?></span></p>
+          <p class="passo-motivo"><?= e($passo['motivo']) ?></p>
+          <?php if ($jrF): ?><details class="passo-ctx"><summary>contexto da navegação</summary><p><?= e(jornadaTexto($jrF)) ?></p></details><?php endif; ?>
+          <blockquote class="passo-msg"><?= e($passo['msg']) ?></blockquote>
+          <div class="passo-acoes">
+            <?php if ($wa !== ''): ?><a class="passo-btn" href="<?= e($wa) ?>" target="_blank" rel="noopener"><?= icon('zap') ?> Abrir no WhatsApp</a><?php endif; ?>
+            <button type="button" class="jr-copiar" data-copiar="<?= e($passo['msg']) ?>">copiar mensagem</button>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
     <div class="sec"><h2><?= icon('target') ?> Etapas <span class="muted" style="font-weight:400;font-size:12px;">· clique para filtrar a lista</span></h2></div>
     <div class="funil">
       <?php
@@ -1683,7 +1752,9 @@ if ($gaSite && !empty($gaSite['eventos'])) {
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copiar]");
     if (!b) return;
-    var volta = function () { b.textContent = "copiado!"; setTimeout(function () { b.textContent = "copiar resumo"; }, 1600); };
+    var orig = b.getAttribute("data-rotulo") || b.textContent;
+    b.setAttribute("data-rotulo", orig);
+    var volta = function () { b.textContent = "copiado!"; setTimeout(function () { b.textContent = orig; }, 1600); };
     try { navigator.clipboard.writeText(b.getAttribute("data-copiar")).then(volta, function () {}); } catch (e) {}
   });
   /* 03/12/2026: quem entra no painel e da equipe — este aparelho deixa de contar como
