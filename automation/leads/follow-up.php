@@ -25,8 +25,8 @@ Modos:
 declare(strict_types=1);
 
 const SITE = __DIR__ . '/../../sistemavendadireta';
-const SEQUENCIA_ATIVA = false;          // liga depois que o usuario aprovar os textos
-const SEQUENCIA_DESDE = '2026-12-04';   // nao manda pra lead antigo quando ligar
+const SEQUENCIA_ATIVA = true;           // 03/12/2026: textos aprovados ("manda bala")
+const SEQUENCIA_DESDE = '2026-12-03';   // so lead cadastrado a partir do dia que ligou
 const SVD_WHATS = '5511994566726';
 const URL_SITE = 'https://sistemavendadireta.com.br';
 
@@ -88,6 +88,14 @@ if (!$ensaio) {
         id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER NOT NULL, tipo TEXT NOT NULL,
         chave TEXT NOT NULL, em TEXT NOT NULL, status TEXT NOT NULL, detalhe TEXT)');
     $L->exec('CREATE INDEX IF NOT EXISTS followup_lead ON followup_envios (lead_id, tipo)');
+    // abertura e clique (e/a.php, e/c.php)
+    $colsE = array_column($L->query('PRAGMA table_info(followup_envios)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    foreach (['aberto_em' => 'TEXT', 'aberturas' => 'INTEGER NOT NULL DEFAULT 0', 'clique_em' => 'TEXT',
+              'cliques' => 'INTEGER NOT NULL DEFAULT 0', 'clique_url' => 'TEXT'] as $c => $tipoC) {
+        if (!in_array($c, $colsE, true)) {
+            $L->exec("ALTER TABLE followup_envios ADD COLUMN $c $tipoC");
+        }
+    }
 }
 $jaFoi = static function (int $leadId, string $tipo, ?string $chave = null, ?int $desde = null) use ($L): bool {
     try {
@@ -121,11 +129,13 @@ if ($J) {
 }
 if ($recentes) {
     $in = implode(',', array_fill(0, count($recentes), '?'));
-    $st = $L->prepare("SELECT * FROM leads WHERE visitante IN ($in) AND status IN ('novo','qualificado','demo')");
+    $porVinculo = jornadaLeadsDoVid($recentes);
+    $inV = $porVinculo ? ' OR id IN (' . implode(',', $porVinculo) . ')' : '';
+    $st = $L->prepare("SELECT * FROM leads WHERE (visitante IN ($in)$inV) AND status IN ('novo','qualificado','demo')");
     $st->execute($recentes);
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $lead) {
         $id = (int) $lead['id'];
-        $vids = [(string) $lead['visitante']];
+        $vids = array_merge([(string) $lead['visitante']], jornadaVidsVinculados([$id]));
         if (strlen((string) $lead['telefone_digits']) >= 10) {
             $o = $L->prepare('SELECT visitante FROM leads WHERE telefone_digits = ? AND visitante IS NOT NULL');
             $o->execute([$lead['telefone_digits']]);
@@ -181,16 +191,21 @@ if ((SEQUENCIA_ATIVA || $ensaio) && ($horario || $ensaio)) {
             if ($dias < $dia) {
                 break;
             }
-            [$assunto, $texto, $html] = followupEmail($etapa, $lead, followupLinkSair($id));
             if ($ensaio) {
+                [$assunto] = followupEmail($etapa, $lead, followupLinkSair($id));
                 logf("ENSAIO e-mail $etapa pro lead #$id: $assunto");
                 break;
             }
+            // registra antes: o id do envio vai no pixel de abertura e nos links rastreados
+            $registra($id, 'email', $etapa, 'enviando');
+            $envioId = (int) $L->lastInsertId();
+            [$assunto, $texto, $html] = followupEmail($etapa, $lead, followupLinkSair($id), $envioId);
             $erro = null;
             $ok = svdEnviarEmail((string) $lead['email'], $assunto, $texto, $html, svdEmailEquipe(),
                 ['List-Unsubscribe' => '<' . followupLinkSair($id) . '>', 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click'],
                 $erro, 'Sistema Venda Direta');
-            $registra($id, 'email', $etapa, $ok ? 'enviado' : 'falhou', $ok ? '' : (string) $erro);
+            $L->prepare('UPDATE followup_envios SET status = ?, detalhe = ? WHERE id = ?')
+              ->execute([$ok ? 'enviado' : 'falhou', $ok ? '' : mb_substr((string) $erro, 0, 300), $envioId]);
             logf("e-mail $etapa lead #$id " . ($ok ? 'enviado' : 'FALHOU: ' . $erro));
             break; // um por vez
         }

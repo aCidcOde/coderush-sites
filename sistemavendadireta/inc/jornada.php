@@ -79,6 +79,9 @@ function jornadaPdo(): ?PDO
         )');
         $pdo->exec('CREATE INDEX IF NOT EXISTS passos_vid ON passos (vid, em)');
         $pdo->exec('CREATE INDEX IF NOT EXISTS passos_em ON passos (em)');
+        // aparelho ligado ao lead por clique no e-mail de follow-up (e/c.php): o lead
+        // cadastrou no computador e abriu o e-mail no celular — a jornada junta os dois
+        $pdo->exec('CREATE TABLE IF NOT EXISTS vinculos (vid TEXT NOT NULL, lead_id INTEGER NOT NULL, em TEXT NOT NULL, PRIMARY KEY (vid, lead_id))');
         return $pdo;
     } catch (Throwable $e) {
         $pdo = null;
@@ -90,6 +93,51 @@ function jornadaVid($v): string
 {
     $v = is_string($v) ? strtolower(trim($v)) : '';
     return preg_match('/^[a-f0-9]{16,32}$/', $v) ? $v : '';
+}
+
+function jornadaVincular(string $vid, int $leadId): void
+{
+    $vid = jornadaVid($vid);
+    $pdo = $vid !== '' && $leadId > 0 ? jornadaPdo() : null;
+    if ($pdo) {
+        try {
+            $pdo->prepare('INSERT OR IGNORE INTO vinculos (vid, lead_id, em) VALUES (?, ?, ?)')->execute([$vid, $leadId, date('c')]);
+        } catch (Throwable $e) {
+        }
+    }
+}
+
+/** Aparelhos ligados ao lead por clique em e-mail (alem do aparelho do cadastro). */
+function jornadaVidsVinculados(array $leadIds): array
+{
+    $leadIds = array_values(array_filter(array_map('intval', $leadIds)));
+    $pdo = $leadIds ? jornadaPdo() : null;
+    if (!$pdo) {
+        return [];
+    }
+    try {
+        $st = $pdo->prepare('SELECT vid FROM vinculos WHERE lead_id IN (' . implode(',', array_fill(0, count($leadIds), '?')) . ')');
+        $st->execute($leadIds);
+        return $st->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+/** Lead dono de um aparelho por vinculo de e-mail (ou 0). */
+function jornadaLeadsDoVid(array $vids): array
+{
+    $pdo = $vids ? jornadaPdo() : null;
+    if (!$pdo) {
+        return [];
+    }
+    try {
+        $st = $pdo->prepare('SELECT DISTINCT lead_id FROM vinculos WHERE vid IN (' . implode(',', array_fill(0, count($vids), '?')) . ')');
+        $st->execute(array_values($vids));
+        return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+    } catch (Throwable $e) {
+        return [];
+    }
 }
 
 /** Grava um passo vindo do js/jornada.js. Silencioso: entrada ruim e ignorada. */

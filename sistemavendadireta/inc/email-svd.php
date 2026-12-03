@@ -57,6 +57,18 @@ function svdTokenSair(int $leadId): string
     return substr(hash_hmac('sha256', 'sair:' . $leadId, $chave), 0, 24);
 }
 
+/** Token da abertura/clique de um envio (e/a.php, e/c.php). $extra = url do clique. */
+function svdTokenEnvio(int $envioId, string $extra = ''): string
+{
+    return substr(hash_hmac('sha256', 'envio:' . $envioId . '|' . $extra, svdChave()), 0, 20);
+}
+
+function svdChave(): string
+{
+    svdTokenSair(0); // garante a chave
+    return trim((string) file_get_contents(__DIR__ . '/../storage/followup.key'));
+}
+
 /** Endereco que ja recebe os leads (MAIL_TO_ADDRESS) — o comercial. */
 function svdEmailEquipe(): string
 {

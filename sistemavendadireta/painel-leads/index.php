@@ -253,7 +253,7 @@ require_once __DIR__ . '/../inc/proximos-passos.php';
  */
 function jornadaDoLead(array $lead, array $todos): ?array
 {
-    $vids = [(string) ($lead['visitante'] ?? '')];
+    $vids = array_merge([(string) ($lead['visitante'] ?? '')], jornadaVidsVinculados([(int) $lead['id']]));
     $tel = (string) ($lead['telefone_digits'] ?? '');
     if (strlen($tel) >= 10) {
         foreach ($todos as $outro) {

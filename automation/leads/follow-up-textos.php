@@ -23,7 +23,7 @@ function followupWhats(string $texto): string
 /**
  * E-mail da sequencia. $etapa: d1 | d4 | d10. Devolve [assunto, texto puro, html].
  */
-function followupEmail(string $etapa, array $lead, string $linkSair): array
+function followupEmail(string $etapa, array $lead, string $linkSair, ?int $envioId = null): array
 {
     $nome = passosPrimeiroNome((string) ($lead['nome'] ?? ''));
     $oi = 'Oi' . ($nome !== '' ? ' ' . $nome : '') . ',';
@@ -74,6 +74,17 @@ function followupEmail(string $etapa, array $lead, string $linkSair): array
         $botoes = [['Chamar no WhatsApp', $zap]];
     }
 
+    // 03/12/2026: abertura (pixel) e clique (redirect gravado) — o painel mostra se leu.
+    // Link pro site leva UTM de e-mail (trafego externo: o GA4 e a jornada mostram
+    // "voltou pelo e-mail"). Sem $envioId (previa), link direto.
+    if ($envioId) {
+        foreach ($botoes as $i => [$rot, $url]) {
+            if (strpos($url, URL_SITE) === 0) {
+                $url .= (strpos($url, '?') === false ? '?' : '&') . 'utm_source=email&utm_medium=followup&utm_campaign=' . $etapa;
+            }
+            $botoes[$i][1] = URL_SITE . '/e/c.php?i=' . $envioId . '&u=' . rawurlencode($url) . '&t=' . svdTokenEnvio($envioId, $url);
+        }
+    }
     $quando = !empty($lead['created_at']) ? ' em ' . jornadaQuando((int) strtotime((string) $lead['created_at'])) : '';
     $rodape = 'Você recebeu este e-mail porque se cadastrou no site sistemavendadireta.com.br' . $quando . '.';
 
@@ -113,7 +124,9 @@ function followupEmail(string $etapa, array $lead, string $linkSair): array
         . '<p style="margin:0">Abraço,<br>Equipe Sistema Venda Direta</p></td></tr>'
         . '<tr><td style="padding:18px 26px 22px;font:12px/1.5 Arial,Helvetica,sans-serif;color:#7a869a;border-top:1px solid #e6eaf1">'
         . $e($rodape) . ' <a href="' . $e($linkSair) . '" style="color:#7a869a">Não quero mais receber</a>.</td></tr>'
-        . '</table></td></tr></table></body></html>';
+        . '</table>'
+        . ($envioId ? '<img src="' . $e(URL_SITE . '/e/a.php?i=' . $envioId . '&t=' . svdTokenEnvio($envioId)) . '" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px">' : '')
+        . '</td></tr></table></body></html>';
     return [$assunto, $texto, $html];
 }
 
