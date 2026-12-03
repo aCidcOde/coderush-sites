@@ -39,6 +39,117 @@ def rows(resp):
     return [{"d": [v.value for v in r.dimension_values],
              "m": [v.value for v in r.metric_values]} for r in resp.rows]
 
+# ------------------------------------------------------------ interesse (03/12/2026)
+# Usuario: "fizemos grandes avancos no site, no demo, no simulador.. precisamos medir o
+# que vai nos trazer acesso, interesse". Conta PESSOAS (activeUsers), nao cliques: quem
+# ampliou 10 telas conta 1. Tres grupos — interagiu, abriu um cadastro, virou lead — por
+# semana (7 dias completos x os 7 anteriores; hoje ainda esta pela metade), por canal
+# (IA separada do "Referral" do GA) e por pagina de entrada. As quebras usam as
+# dimensoes personalizadas criadas em 03/12 (modo, metodo, destino, tela, case): so tem
+# dado dali pra frente.
+EV_INTERESSE = ["telas_sistema", "cases_lateral", "cta_interno", "simulador_escolha", "simw_inicio",
+                "simw_resultado", "simulador_plano_uso", "simulador_salvar", "simulador_carregar",
+                "simw_comparar", "simw_compartilhar", "simulador_link", "simulador_ia", "simw_link_ia",
+                "simulador_link_ia", "simulador_plano_pdf", "simulador_zap"]
+EV_CADASTRO = ["simulador_gate_aberto", "demo_gate_aberto", "whatsapp_gate_aberto"]
+EV_PASSOU = ["simulador_aberto", "demo_click", "whatsapp_click"]
+EV_LEAD = ["generate_lead"]
+EVENTOS_INTERESSE = EV_INTERESSE + EV_CADASTRO + EV_PASSOU + EV_LEAD
+FONTES_IA = ("chatgpt", "openai", "claude", "anthropic", "perplexity", "gemini", "copilot", "deepseek", "grok", "meta.ai")
+QUEBRAS = [("simulador_escolha", "modo"), ("simulador_ia", "destino"), ("generate_lead", "metodo"),
+           ("telas_sistema", "tela"), ("cases_lateral", "case"), ("cta_interno", "destino")]
+PERIODOS = {"d7": ("7daysAgo", "yesterday"), "ant7": ("14daysAgo", "8daysAgo"), "d28": ("28daysAgo", "yesterday")}
+
+
+# interno=1 (aparelho da equipe) e interno=robo (navegador automatizado) ficam fora —
+# o site manda o parametro desde 03/12/2026 (inc/analytics.php). A dimensao foi criada
+# no mesmo dia; enquanto a API nao a reconhece, roda sem a exclusao (EXCLUI_INTERNO).
+FORA_INTERNO = {"not_expression": {"filter": {"field_name": "customEvent:interno",
+                                              "in_list_filter": {"values": ["1", "robo"]}}}}
+EXCLUI_INTERNO = True
+
+
+def _filtro_eventos(nomes):
+    ev = {"filter": {"field_name": "eventName", "in_list_filter": {"values": list(nomes)}}} if nomes else None
+    if not EXCLUI_INTERNO:
+        return ev
+    return {"and_group": {"expressions": [FORA_INTERNO, ev]}} if ev else FORA_INTERNO
+
+
+def _run(prop, periodo, dims=(), mets=("activeUsers",), eventos=None, limit=200):
+    ini, fim = PERIODOS[periodo]
+    req = RunReportRequest(property=prop, date_ranges=[DateRange(start_date=ini, end_date=fim)],
+                           dimensions=[Dimension(name=d) for d in dims], metrics=[Metric(name=m) for m in mets],
+                           limit=limit)
+    filtro = _filtro_eventos(eventos)
+    if filtro:
+        req.dimension_filter = filtro
+    return rows(c.run_report(req))
+
+
+def _canal(grupo, fonte):
+    f = (fonte or "").lower()
+    if grupo == "AI Assistant" or any(k in f for k in FONTES_IA):
+        return "AI Assistant"
+    return grupo
+
+
+def interesse(prop):
+    global EXCLUI_INTERNO
+    try:
+        _run(prop, "d7", limit=1)
+    except Exception:
+        EXCLUI_INTERNO = False
+    res = {"periodos": {k: list(v) for k, v in PERIODOS.items()}, "exclui_interno": EXCLUI_INTERNO}
+    # pessoas por evento (e quantas vezes, no 28d)
+    for per in PERIODOS:
+        res[per] = {r["d"][0]: int(r["m"][0]) for r in _run(prop, per, ["eventName"], eventos=EVENTOS_INTERESSE)}
+    res["vezes_d28"] = {r["d"][0]: int(r["m"][0]) for r in _run(prop, "d28", ["eventName"], ["eventCount"], eventos=EVENTOS_INTERESSE)}
+    # totais distintos por grupo (quem fez qualquer um dos eventos do grupo)
+    res["grupos"] = {}
+    for per in PERIODOS:
+        tot = _run(prop, per, mets=("activeUsers", "sessions", "engagedSessions"))
+        g = {"visitantes": int(tot[0]["m"][0]) if tot else 0, "sessoes": int(tot[0]["m"][1]) if tot else 0,
+             "engajadas": int(tot[0]["m"][2]) if tot else 0}
+        for nome, evs in (("interagiram", EV_INTERESSE), ("cadastro", EV_CADASTRO), ("lead", EV_LEAD)):
+            r = _run(prop, per, eventos=evs)
+            g[nome] = int(r[0]["m"][0]) if r else 0
+        res["grupos"][per] = g
+
+    # por canal e por pagina de entrada (28d): visitas, e quantas pessoas de cada um interagiram,
+    # abriram cadastro e viraram lead
+    def tabela(dims, chave):
+        linhas = {}
+        for r in _run(prop, "d28", dims, ("sessions", "activeUsers", "engagedSessions")):
+            k = chave(r["d"])
+            if k in ("(not set)", ""):
+                continue
+            l = linhas.setdefault(k, {"sessoes": 0, "visitantes": 0, "engajadas": 0, "interagiram": 0, "cadastro": 0, "lead": 0})
+            l["sessoes"] += int(r["m"][0]); l["visitantes"] += int(r["m"][1]); l["engajadas"] += int(r["m"][2])
+        for nome, evs in (("interagiram", EV_INTERESSE), ("cadastro", EV_CADASTRO), ("lead", EV_LEAD)):
+            for r in _run(prop, "d28", dims, eventos=evs):
+                k = chave(r["d"])
+                if k in linhas:
+                    linhas[k][nome] += int(r["m"][0])
+        # ordena por visita engajada: robo enche "sessoes" e nao engaja
+        return sorted(({"nome": k, **v} for k, v in linhas.items()), key=lambda x: (x["engajadas"], x["sessoes"]), reverse=True)
+
+    res["canais"] = tabela(["sessionDefaultChannelGroup", "sessionSource"], lambda d: _canal(d[0], d[1]))
+    res["entradas"] = tabela(["landingPage"], lambda d: d[0])[:12]
+    res["fontes_ia"] = [{"fonte": r["d"][0], "sessoes": int(r["m"][0])}
+                        for r in _run(prop, "d28", ["sessionSource"], ("sessions",))
+                        if any(k in r["d"][0].lower() for k in FONTES_IA)]
+    res["quebras"] = {}
+    for ev, dim in QUEBRAS + [(",".join(EV_CADASTRO), "page")]:
+        try:
+            r = _run(prop, "d28", ["customEvent:" + dim], ("eventCount",), eventos=ev.split(","), limit=15)
+            res["quebras"][ev + ":" + dim] = sorted(({"valor": x["d"][0], "eventos": int(x["m"][0])} for x in r
+                                                      if x["d"][0] not in ("", "(not set)")), key=lambda x: -x["eventos"])
+        except Exception:  # dimensao recem-criada demora a aparecer na API
+            res["quebras"][ev + ":" + dim] = []
+    return res
+
+
 out = {"gerado_em": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).isoformat(timespec="seconds"),
        "sites": []}
 
@@ -95,6 +206,7 @@ for prop, host in PROPS:
         sim = report(prop, ["customEvent:sim_faturamento"], ["eventCount"], limit=10, order_metric="eventCount")
         site["faixas_simuladas"] = [{"faixa": r2["d"][0], "eventos": int(r2["m"][0])}
                                     for r2 in rows(sim) if r2["d"][0] not in ("", "(not set)")]
+        site["interesse"] = interesse(prop)
     out["sites"].append(site)
 
 # ---------------------------------------------------------------- Google Ads

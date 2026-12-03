@@ -96,6 +96,17 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    // trafego interno (03/12/2026): aparelho da equipe (abriu o painel de leads ou
+    // entrou com ?interno=1; ?interno=0 desfaz) e navegador automatizado ficam fora
+    // da medicao de interesse — o coletor (ga-stats.py) exclui interno=1|robo
+    var svdInterno = "";
+    try {
+      if (/[?&]interno=1(&|$)/.test(location.search)) localStorage.setItem("svd-interno", "1");
+      if (/[?&]interno=0(&|$)/.test(location.search)) localStorage.removeItem("svd-interno");
+      svdInterno = localStorage.getItem("svd-interno") === "1" ? "1" : "";
+    } catch (e) {}
+    if (!svdInterno && navigator.webdriver) svdInterno = "robo";
+    if (svdInterno) gtag("set", { interno: svdInterno, traffic_type: "internal" });
     gtag('config', 'G-4107EVTE0Q');
     // cta_interno: clique pra pagina de produto sem UTM no link (ver inc/analytics.php)
     document.addEventListener("click", function (ev) {

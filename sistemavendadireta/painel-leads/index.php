@@ -37,7 +37,7 @@ $etapaSel = (string) ($_GET['etapa'] ?? '');
 
 // Abas: cada assunto na sua tela, com o filtro que pertence a ela. Misturar
 // periodo de audiencia com etapa do funil na mesma barra confundia a leitura.
-const ABAS = ['visao' => 'Visão geral', 'trafego' => 'Tráfego', 'ads' => 'Investimento',
+const ABAS = ['visao' => 'Visão geral', 'interesse' => 'Interesse', 'trafego' => 'Tráfego', 'ads' => 'Investimento',
               'funil' => 'Funil de leads', 'historico' => 'Histórico'];
 $aba = (string) ($_GET['aba'] ?? 'visao');
 if (!array_key_exists($aba, ABAS)) { $aba = 'visao'; }
@@ -175,6 +175,7 @@ $authed = ($_SESSION['svd_leads_auth'] ?? false) === true;
 $leads = [];
 $totals = ['total' => 0, 'ultimos7' => 0, 'fechados' => 0, 'receita' => 0.0, 'zap' => 0];
 $porOrigem = [];
+$leadsPorPorta = [];
 $funil = [];
 $dbAviso = '';
 $ga = null;
@@ -206,6 +207,16 @@ if ($authed) {
             $totals['receita'] = (float) $pdo->query('SELECT COALESCE(SUM(close_value), 0) FROM leads WHERE status = "fechado"')->fetchColumn();
             foreach ($pdo->query('SELECT COALESCE(origem, "sem origem") AS origem, COUNT(*) AS qtd FROM leads WHERE status NOT IN ("teste","robo") GROUP BY origem ORDER BY qtd DESC LIMIT 8') as $row) {
                 $porOrigem[] = $row;
+            }
+            // 03/12/2026 (aba Interesse): leads dos ultimos 28 dias por porta — o cadastro
+            // grava a porta em "servico"; anuncio = gclid ou UTM de campanha do Google
+            foreach ($pdo->query('SELECT servico, gclid, utm_source, utm_medium, utm_campaign FROM leads WHERE status NOT IN ("teste","robo","zap") AND created_at >= datetime("now", "-28 days")') as $row) {
+                $sv = (string) $row['servico'];
+                $porta = strpos($sv, 'Simulador') === 0 ? 'simulador' : (strpos($sv, 'Demonstra') === 0 ? 'demo' : (strpos($sv, 'WhatsApp') === 0 ? 'whatsapp' : 'form'));
+                $pago = !empty($row['gclid']) || in_array((string) $row['utm_medium'], ['cpc', 'ppc', 'paid'], true)
+                    || ((string) $row['utm_source'] === 'google' && (string) $row['utm_campaign'] !== '');
+                $leadsPorPorta[$porta]['total'] = ($leadsPorPorta[$porta]['total'] ?? 0) + 1;
+                $leadsPorPorta[$porta]['pago'] = ($leadsPorPorta[$porta]['pago'] ?? 0) + ($pago ? 1 : 0);
             }
         } catch (Throwable $e) {
             $dbAviso = 'Erro ao ler o banco de leads: ' . $e->getMessage();
@@ -435,6 +446,94 @@ function icon(string $name): string
         'lock' => '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     ];
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+/*
+ * ABA INTERESSE — 03/12/2026. Usuario: "fizemos grandes avancos no site, no demo, no
+ * simulador.. precisamos medir o que vai nos trazer acesso, interesse". Dados do bloco
+ * "interesse" do ga-stats.json (automation/leads/ga-stats.py): PESSOAS por acao, semana
+ * completa x anterior, por canal e por pagina de entrada, sem robo nem aparelho da equipe.
+ */
+const ACOES_INTERESSE = [
+    'Interesse' => [
+        'telas_sistema' => ['Ampliou uma tela do sistema', 'fotos reais da demo na home, promoção, sistema MMN e demonstração'],
+        'cases_lateral' => ['Navegou pelos cases na lateral', '/cases/'],
+        'cta_interno' => ['Saiu do blog pra uma página do sistema', 'link dentro do post'],
+        'simulador_escolha' => ['Escolheu guiado ou avançado', 'tela de entrada do simulador'],
+        'simw_inicio' => ['Começou o simulador guiado', ''],
+        'simw_resultado' => ['Chegou ao resultado do guiado', 'viu se o plano se paga'],
+        'simulador_plano_uso' => ['Mexeu no simulador avançado', ''],
+        'simulador_salvar' => ['Salvou um plano', ''],
+        'simulador_carregar' => ['Abriu um plano salvo', 'voltou pra refinar'],
+        'simw_comparar' => ['Comparou planos', ''],
+        'simw_compartilhar' => ['Compartilhou o plano (guiado)', 'celular, WhatsApp ou link'],
+        'simulador_link' => ['Copiou o link do plano (avançado)', ''],
+        'simulador_ia' => ['Levou o plano pra uma IA', 'ChatGPT, Claude ou copiou o texto'],
+        'simw_link_ia' => ['Voltou da IA com um plano (guiado)', 'abriu o link que a IA montou'],
+        'simulador_link_ia' => ['Voltou da IA com um plano (avançado)', 'abriu o link que a IA montou'],
+        'simulador_plano_pdf' => ['Baixou o PDF do plano', ''],
+        'simulador_zap' => ['Clicou no WhatsApp dentro do simulador', ''],
+    ],
+    'Cadastro (nome + WhatsApp)' => [
+        'simulador_gate_aberto' => ['Abriu o cadastro do simulador', ''],
+        'simulador_aberto' => ['Entrou no simulador', 'passou do cadastro ou já era cadastrado'],
+        'demo_gate_aberto' => ['Abriu o cadastro da demonstração', ''],
+        'demo_click' => ['Entrou na demonstração', 'passou do cadastro ou já era cadastrado'],
+        'whatsapp_gate_aberto' => ['Abriu o cadastro do WhatsApp', ''],
+        'whatsapp_click' => ['Foi pro WhatsApp', ''],
+    ],
+    'Lead' => [
+        'generate_lead' => ['Deixou nome e WhatsApp', 'qualquer porta'],
+    ],
+];
+const PORTAS_INTERESSE = [
+    'simulador' => ['Simulador', 'simulador_gate_aberto', 'simulador_aberto'],
+    'demo' => ['Demonstração', 'demo_gate_aberto', 'demo_click'],
+    'whatsapp' => ['WhatsApp', 'whatsapp_gate_aberto', 'whatsapp_click'],
+];
+const CANAIS_INTERESSE = [
+    'Paid Search' => 'Google Ads (busca paga)', 'Organic Search' => 'Google orgânico', 'Direct' => 'Direto (sem origem)',
+    'Referral' => 'Outros sites', 'Unassigned' => 'Não classificado', 'Organic Social' => 'Redes sociais',
+    'Paid Social' => 'Redes sociais pagas', 'AI Assistant' => 'IA (ChatGPT, Claude...)', 'Cross-network' => 'Google Ads (outras redes)',
+    'Email' => 'E-mail', 'Organic Video' => 'Vídeo',
+];
+const QUEBRAS_INTERESSE = [
+    'simulador_gate_aberto,demo_gate_aberto,whatsapp_gate_aberto:page' => 'Onde abriram o cadastro',
+    'generate_lead:metodo' => 'Lead por porta',
+    'simulador_escolha:modo' => 'Simulador escolhido',
+    'simulador_ia:destino' => 'IA usada',
+    'telas_sistema:tela' => 'Telas mais ampliadas',
+    'cases_lateral:case' => 'Cases clicados na lateral',
+    'cta_interno:destino' => 'Do blog pra onde',
+];
+
+/** Variacao absoluta (numeros pequenos: % mentiria — 1 pra 4 nao e "+300%"). */
+function deltaHtml(int $agora, int $antes): string
+{
+    $d = $agora - $antes;
+    if ($d === 0) {
+        return '<span class="muted">=</span>';
+    }
+    return '<span class="' . ($d > 0 ? 'm-bom' : 'm-alerta') . '">' . ($d > 0 ? '▲ +' : '▼ ') . $d . '</span>';
+}
+
+function kpiDelta(string $ic, string $cor, int $agora, int $antes, string $rot): string
+{
+    return '<div class="kpi"><div class="chip ' . $cor . '">' . icon($ic) . '</div><div><b>' . $agora . '</b><span>' . e($rot)
+        . '</span><small class="kpi-delta">' . deltaHtml($agora, $antes) . ' · ' . $antes . ' na semana anterior</small></div></div>';
+}
+
+function rotuloQuebra(string $chave, string $valor): string
+{
+    static $fixos = ['guiado' => 'Guiado', 'avancado' => 'Avançado', 'chatgpt' => 'ChatGPT', 'claude' => 'Claude',
+                     'copiar' => 'Copiou o texto', 'simulador' => 'Simulador', 'demo' => 'Demonstração', 'whatsapp' => 'WhatsApp'];
+    if (strpos($chave, 'telas_sistema') === 0) {
+        if (!defined('TELAS_SISTEMA') && is_file(__DIR__ . '/../inc/telas-sistema.php')) {
+            require_once __DIR__ . '/../inc/telas-sistema.php';
+        }
+        return defined('TELAS_SISTEMA') && isset(TELAS_SISTEMA[$valor]) ? TELAS_SISTEMA[$valor][0] : $valor;
+    }
+    return strpos($chave, ':page') === false ? ($fixos[$valor] ?? $valor) : $valor;
 }
 
 $gaEventos = [];
@@ -699,6 +798,15 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .muted { color: var(--text-soft); }
 
     /* boxes grid */
+    /* aba Interesse (03/12/2026) */
+    .kpi-delta { display: block; margin-top: 5px; font-size: 11.5px; color: var(--text-soft); }
+    .portas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 900px) { .portas { grid-template-columns: minmax(0, 1fr); } }
+    .porta-num { font-size: 14px; margin: 10px 0 8px; line-height: 1.5; }
+    .porta-num b { font-size: 22px; color: var(--amber); }
+    .metricas tr.grupo td { font-weight: 800; color: var(--amber); text-transform: uppercase; font-size: 11px;
+      letter-spacing: .08em; padding-top: 16px; text-align: left; }
+    .metricas small.obs { display: block; font-size: 11.5px; color: var(--text-soft); font-weight: 400; }
     .boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 900px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
     .box { min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
@@ -789,7 +897,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
 
     <?php
     $totalLeads = $totals['total'] + $totals['zap'];
-    $abaIcones = ['visao' => 'gauge', 'trafego' => 'globe', 'ads' => 'money',
+    $abaIcones = ['visao' => 'gauge', 'interesse' => 'target', 'trafego' => 'globe', 'ads' => 'money',
                   'funil' => 'users', 'historico' => 'clock'];
     $historico = is_file(__DIR__ . '/historico.php') ? (require __DIR__ . '/historico.php') : [];
     $abaBadges = ['funil' => (string) $totalLeads, 'historico' => (string) count($historico)];
@@ -864,6 +972,83 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <?php endforeach; ?>
     </div>
     <?php endif; /* fim da aba visao */ ?>
+
+    <?php if ($aba === 'interesse'): $int = $gaSite['interesse'] ?? null; ?>
+      <?php if (!$int || empty($int['grupos'])): ?>
+        <p class="muted">Os números de interesse chegam na próxima coleta do Google Analytics (a cada 3 horas). Use o botão de atualizar no topo para puxar agora.</p>
+      <?php else:
+        $g7 = $int['grupos']['d7']; $gA = $int['grupos']['ant7'];
+        $pp = static fn (string $per, string $ev): int => (int) ($int[$per][$ev] ?? 0);
+        $direto = array_values(array_filter($int['canais'] ?? [], static fn ($l) => $l['nome'] === 'Direct'))[0] ?? null;
+        $tabelaCanal = static function (array $linhas, bool $canal): string {
+            $h = '<div class="tbl-scroll"><table class="metricas"><tr><th>' . ($canal ? 'Canal' : 'Página de entrada')
+               . '</th><th>Visitas</th><th>Engajadas</th><th>Interagiram</th><th>Abriram cadastro</th><th>Leads</th></tr>';
+            foreach ($linhas as $l) {
+                $robo = $l['sessoes'] >= 10 && $l['engajadas'] * 3 < $l['sessoes'];
+                $h .= '<tr><td>' . e($canal ? (CANAIS_INTERESSE[$l['nome']] ?? $l['nome']) : $l['nome']) . '</td><td>' . (int) $l['sessoes']
+                    . '</td><td' . ($robo ? ' class="m-alerta" title="Menos de 1 em 3 visitas engajou: muito robô"' : '') . '>' . (int) $l['engajadas']
+                    . '</td><td>' . (int) $l['interagiram'] . '</td><td>' . (int) $l['cadastro'] . '</td><td>' . (int) $l['lead'] . '</td></tr>';
+            }
+            return $h . '</table></div>';
+        };
+      ?>
+        <p class="nota" style="margin:0 0 18px;">Conta <b>pessoas</b>, não cliques. <b>Semana</b> = os 7 dias completos até ontem, comparados com os 7 anteriores.
+          <b>Visita engajada</b> = ficou mais de 10 s, viu 2 páginas ou converteu; robô não engaja<?php if ($direto && $direto['sessoes'] > 0): ?>
+          (em 28 dias, <?= (int) ($direto['sessoes'] - $direto['engajadas']) ?> das <?= (int) $direto['sessoes'] ?> visitas “diretas” não engajaram)<?php endif; ?>.
+          Aparelhos da equipe saem da conta desde 03/12: abra este painel uma vez em cada celular e computador seu, ou entre no site com <b>?interno=1</b>.</p>
+
+        <div class="kpis kpis-4">
+          <?= kpiDelta('eye', 'c-blue', (int) $g7['engajadas'], (int) $gA['engajadas'], 'Visitas engajadas · semana') ?>
+          <?= kpiDelta('chart', 'c-amber', (int) $g7['interagiram'], (int) $gA['interagiram'], 'Pessoas que interagiram') ?>
+          <?= kpiDelta('target', 'c-amber', (int) $g7['cadastro'], (int) $gA['cadastro'], 'Abriram um cadastro') ?>
+          <?= kpiDelta('check', 'c-green', (int) $g7['lead'], (int) $gA['lead'], 'Viraram lead') ?>
+        </div>
+
+        <div class="sec"><h2><?= icon('users') ?> As três portas · 28 dias</h2><span class="muted">pessoas que abriram o cadastro e que entraram</span></div>
+        <div class="portas">
+          <?php foreach (PORTAS_INTERESSE as $chave => [$rot, $evCad, $evEntrou]): $ld = $leadsPorPorta[$chave] ?? ['total' => 0, 'pago' => 0]; ?>
+            <div class="box">
+              <h3><?= e($rot) ?></h3>
+              <p class="porta-num"><b><?= $pp('d28', $evCad) ?></b> abriram o cadastro → <b><?= $pp('d28', $evEntrou) ?></b> entraram</p>
+              <p class="muted" style="margin:0;font-size:12.5px;"><?= (int) $ld['total'] ?> lead<?= (int) $ld['total'] === 1 ? '' : 's' ?> no banco por esta porta<?= $ld['total'] ? ' (' . (int) $ld['pago'] . ' de anúncio)' : '' ?>. Quem já tinha cadastro entra direto.</p>
+            </div>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="sec"><h2><?= icon('globe') ?> De onde vêm e o que fazem · 28 dias</h2><span class="muted">em vermelho: canal com muito robô</span></div>
+        <div class="box" style="margin-bottom:14px;"><?= $tabelaCanal($int['canais'] ?? [], true) ?></div>
+        <div class="box"><?= $tabelaCanal($int['entradas'] ?? [], false) ?></div>
+
+        <div class="sec"><h2><?= icon('chart') ?> O que fizeram</h2><span class="muted">pessoas por ação</span></div>
+        <div class="box"><div class="tbl-scroll"><table class="metricas">
+          <tr><th>Ação</th><th>Semana</th><th>Anterior</th><th>Variação</th><th>28 dias</th><th>Vezes · 28 d</th></tr>
+          <?php foreach (ACOES_INTERESSE as $grupo => $acoes): ?>
+            <tr class="grupo"><td colspan="6"><?= e($grupo) ?></td></tr>
+            <?php foreach ($acoes as $ev => [$rot, $obs]): ?>
+              <tr><td><?= e($rot) ?><?php if ($obs !== ''): ?><small class="obs"><?= e($obs) ?></small><?php endif; ?></td>
+                <td><?= $pp('d7', $ev) ?></td><td><?= $pp('ant7', $ev) ?></td><td><?= deltaHtml($pp('d7', $ev), $pp('ant7', $ev)) ?></td>
+                <td><?= $pp('d28', $ev) ?></td><td><?= (int) ($int['vezes_d28'][$ev] ?? 0) ?></td></tr>
+            <?php endforeach; ?>
+          <?php endforeach; ?>
+        </table></div></div>
+
+        <div class="sec"><h2><?= icon('target') ?> Detalhes · 28 dias</h2><span class="muted">coletados desde 03/12</span></div>
+        <div class="boxes">
+          <?php foreach (QUEBRAS_INTERESSE as $k => $rot): $lst = $int['quebras'][$k] ?? []; ?>
+            <div class="box">
+              <h3><?= e($rot) ?></h3>
+              <?= $lst ? barList(array_map(static fn ($r) => ['label' => rotuloQuebra($k, (string) $r['valor']), 'value' => $r['eventos']], $lst))
+                       : '<p class="muted">Ainda sem dado: este detalhe começou a ser coletado em 03/12.</p>' ?>
+            </div>
+          <?php endforeach; ?>
+          <div class="box">
+            <h3>Visitas vindas de IA</h3>
+            <?= !empty($int['fontes_ia']) ? barList(array_map(static fn ($r) => ['label' => $r['fonte'], 'value' => $r['sessoes']], $int['fontes_ia']))
+                 : '<p class="muted">Nenhuma visita de ChatGPT, Claude, Perplexity ou Gemini em 28 dias.</p>' ?>
+          </div>
+        </div>
+      <?php endif; ?>
+    <?php endif; /* fim da aba interesse */ ?>
 
     <?php if ($aba === 'trafego' && $gaSite): ?>
       <div class="barra-filtro">
@@ -1443,6 +1628,13 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <?php endif; ?>
     <?php endif; /* fim da aba historico */ ?>
   </div>
+<?php endif; ?>
+<?php if ($authed): ?>
+<script>
+  /* 03/12/2026: quem entra no painel e da equipe — este aparelho deixa de contar como
+     visitante no GA4 (o site manda interno=1; o coletor da aba Interesse exclui). */
+  try { localStorage.setItem("svd-interno", "1"); } catch (e) {}
+</script>
 <?php endif; ?>
 </body>
 </html>
