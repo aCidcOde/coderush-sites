@@ -70,7 +70,7 @@ cd "$TMP"
 timeout 15m "$CLAUDE_BIN" -p "$PROMPT" \
   --model opus \
   --permission-mode dontAsk \
-  --output-format json >"$TMP/claude.json"
+  --output-format json </dev/null >"$TMP/claude.json"
 RC=$?
 set -e
 echo "claude saiu com $RC"
