@@ -39,7 +39,12 @@ ENSAIO=0
 [ "${1:-}" = "--ensaio" ] && ENSAIO=1
 DATA=$(date +%F)
 mkdir -p "$LOG_DIR"
-LOG="$LOG_DIR/$DATA$([ "$ENSAIO" = 1 ] && echo -ensaio).log"
+# 03/12/2026: era "$DATA$([ "$ENSAIO" = 1 ] && echo -ensaio)" — com set -e, a atribuicao
+# herda o codigo 1 do [ ] fora do ensaio e o script morria aqui, antes do log (o cron
+# de 08/12 nao ia publicar nada e ninguem ia saber). So o ensaio funcionava.
+SUF=""
+if [ "$ENSAIO" = 1 ]; then SUF="-ensaio"; fi
+LOG="$LOG_DIR/$DATA$SUF.log"
 exec >>"$LOG" 2>&1
 echo "=== $(date -Is) inicio (ensaio=$ENSAIO)"
 

@@ -23,10 +23,12 @@ export TZ=America/Sao_Paulo
 export HOME=${HOME:-/root}
 
 ENSAIO=0
-[ "${1:-}" = "--ensaio" ] && ENSAIO=1
+SUF=""
+if [ "${1:-}" = "--ensaio" ]; then ENSAIO=1; SUF="-ensaio"; fi
 DATA=$(date +%F)
 mkdir -p "$LOG_DIR"
-LOG="$LOG_DIR/$DATA$([ "$ENSAIO" = 1 ] && echo -ensaio).log"
+# (com set -e, "$( [ ... ] && echo )" numa atribuicao derrubava o script fora do ensaio)
+LOG="$LOG_DIR/$DATA$SUF.log"
 exec >>"$LOG" 2>&1
 echo "=== $(date -Is) inicio (ensaio=$ENSAIO)"
 
@@ -83,7 +85,7 @@ node -e '
   if (!Array.isArray(j.leads)) throw new Error("sem leads");
   fs.writeFileSync(process.argv[2], JSON.stringify(j));
 ' "$TMP/claude.json" "$TMP/saida.json" || falhar "resposta do Claude nao e o JSON esperado"
-cp "$TMP/saida.json" "$LOG_DIR/$DATA$([ "$ENSAIO" = 1 ] && echo -ensaio)-saida.json"
+cp "$TMP/saida.json" "$LOG_DIR/$DATA$SUF-saida.json"
 
 if [ "$ENSAIO" = 1 ]; then
   echo "ensaio: nada gravado; saida em $LOG_DIR/$DATA-ensaio-saida.json"
