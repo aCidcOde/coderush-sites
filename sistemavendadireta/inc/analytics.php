@@ -47,6 +47,8 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
   gtag('config', '<?= htmlspecialchars(SVD_GA4_ID, ENT_QUOTES, 'UTF-8') ?>');
 </script>
 <?php endif; ?>
+<?php /* jornada do visitante (03/12/2026): por onde andou, quantas vezes voltou — inc/jornada.php */ ?>
+<script src="/js/jornada.js?v=<?= (string) @filemtime(__DIR__ . '/../js/jornada.js') ?>" defer></script>
 <?php /*
 ATRIBUICAO GUARDADA NA ENTRADA, em qualquer pagina — 27/10/2026.
 

@@ -1115,7 +1115,8 @@ ${renderFooterLinks(copy, relativeRoot)}
       var d = (a.pathname.match(/^\\/(sistema-mmn|sistema-venda-direta|simulador|cases|blog)\\//) || [])[1];
       if (d && a.pathname !== location.pathname) gtag("event", "cta_interno", { page: location.pathname, destino: d });
     });
-  </script>`
+  </script>
+  <script src="/js/jornada.js" defer></script>`
     : "";
   if (isFluxo) {
     return renderFluxoPostTemplate({

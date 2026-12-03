@@ -229,6 +229,26 @@ if ($authed) {
     $ads = is_array($ga) ? ($ga['ads'] ?? null) : null;
 }
 
+require_once __DIR__ . '/../inc/jornada.php';
+
+/**
+ * Jornada do lead (03/12/2026): o aparelho do cadastro e os dos outros cadastros com o
+ * mesmo WhatsApp (celular + computador), separando antes e depois do cadastro.
+ */
+function jornadaDoLead(array $lead, array $todos): ?array
+{
+    $vids = [(string) ($lead['visitante'] ?? '')];
+    $tel = (string) ($lead['telefone_digits'] ?? '');
+    if (strlen($tel) >= 10) {
+        foreach ($todos as $outro) {
+            if (($outro['telefone_digits'] ?? '') === $tel && !empty($outro['visitante'])) {
+                $vids[] = (string) $outro['visitante'];
+            }
+        }
+    }
+    return jornadaResumo($vids, (string) $lead['created_at']);
+}
+
 /** Formata numero em pt-BR sem repetir number_format em toda linha. */
 function num($v, int $casas = 0): string
 {
@@ -679,6 +699,17 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .mini-tag.tag-ev-zap { background: rgba(37,211,102,.18); color: #86efac; }
     .mini-tag.tag-ev-compartilhar { background: rgba(125,211,252,.18); color: #7dd3fc; }
     .mini-tag.tag-ev-comparar { background: rgba(252,211,77,.18); color: #fde68a; }
+    /* jornada no cartao (03/12/2026) */
+    .card-jornada { margin: 8px 0 0; padding: 7px 9px; border-radius: 8px; background: rgba(96,165,250,.1); font-size: 11.5px; color: rgba(255,255,255,.82); }
+    .card-jornada summary { cursor: pointer; line-height: 1.45; }
+    .card-jornada summary b { color: var(--blue); }
+    .jr-volta { font-weight: 700; color: var(--amber); }
+    .jr-texto { margin: 8px 0 6px; line-height: 1.5; }
+    .card-jornada .jr-copiar { font: inherit; font-size: 11px; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.08); color: #fff; cursor: pointer; transform: none; box-shadow: none; width: auto; }
+    .card-jornada .jr-copiar:hover { border-color: var(--amber); color: var(--amber); }
+    .jr-visitas { margin: 9px 0 0; padding-left: 16px; display: grid; gap: 7px; line-height: 1.45; }
+    .jr-ev { color: #c4b5fd; }
     .card-ia { list-style: none; margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: rgba(196,181,253,.1); font-size: 11px; color: rgba(255,255,255,.75); display: grid; gap: 2px; }
     .card-ia b { color: #c4b5fd; }
     .card-ia a { color: #c4b5fd; }
@@ -1532,6 +1563,24 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
+                <?php
+                // 03/12/2026: por onde andou no site e quantas vezes voltou (inc/jornada.php).
+                // Usuario: "montar o contexto e mandar pro comercial [...] quantas vezes o cara voltou"
+                $jr = jornadaDoLead($lead, $leads);
+                if ($jr): $txtJr = jornadaTexto($jr); ?>
+                <details class="card-jornada">
+                  <summary><b><?= (int) $jr['visitas'] ?> visita<?= $jr['visitas'] === 1 ? '' : 's' ?></b> em <?= (int) $jr['dias'] ?> dia<?= $jr['dias'] === 1 ? '' : 's' ?><?php if ($jr['depois'] > 0): ?> · <span class="jr-volta">voltou <?= (int) $jr['depois'] ?>× depois do cadastro</span><?php endif; ?> · última <?= e(jornadaQuando($jr['ultima'])) ?></summary>
+                  <p class="jr-texto"><?= e($txtJr) ?></p>
+                  <button type="button" class="jr-copiar" data-copiar="<?= e($txtJr) ?>">copiar resumo</button>
+                  <ol class="jr-visitas">
+                    <?php foreach (array_reverse($jr['lista']) as $v): ?>
+                      <li><b><?= e(jornadaQuando($v['inicio'])) ?></b> · <?= e($v['origem'] !== '' ? $v['origem'] : '—') ?><?= $v['tela'] !== '' ? ' · ' . e($v['tela']) : '' ?><?= $v['seg'] >= 10 ? ' · ' . e(jornadaDuracao($v['seg'])) : '' ?>
+                        <?php if ($v['paginas']): ?><br /><?= e(implode(' → ', array_slice($v['paginas'], 0, 8))) ?><?= count($v['paginas']) > 8 ? ' …' : '' ?><?php endif; ?>
+                        <?php if ($v['eventos']): ?><br /><span class="jr-ev"><?= e(implode(' · ', array_values(array_unique(array_map(static fn ($ev) => JORNADA_MARCOS[$ev['nome']], $v['eventos']))))) ?></span><?php endif; ?></li>
+                    <?php endforeach; ?>
+                  </ol>
+                </details>
+                <?php endif; ?>
 
                 <form method="post" class="form-nome">
                   <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>" />
@@ -1631,6 +1680,12 @@ if ($gaSite && !empty($gaSite['eventos'])) {
 <?php endif; ?>
 <?php if ($authed): ?>
 <script>
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-copiar]");
+    if (!b) return;
+    var volta = function () { b.textContent = "copiado!"; setTimeout(function () { b.textContent = "copiar resumo"; }, 1600); };
+    try { navigator.clipboard.writeText(b.getAttribute("data-copiar")).then(volta, function () {}); } catch (e) {}
+  });
   /* 03/12/2026: quem entra no painel e da equipe — este aparelho deixa de contar como
      visitante no GA4 (o site manda interno=1; o coletor da aba Interesse exclui). */
   try { localStorage.setItem("svd-interno", "1"); } catch (e) {}

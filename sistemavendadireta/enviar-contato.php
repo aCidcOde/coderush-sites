@@ -158,11 +158,17 @@ function persistLeadToDatabase(string $baseDir, array $lead): bool
             close_value REAL,
             transaction_id TEXT
         )');
+        // 03/12/2026: visitante = id do aparelho (cookie svd_vid, js/jornada.js) — liga o
+        // lead a trilha de navegacao dele (inc/jornada.php)
+        $colunas = array_column($pdo->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if (!in_array('visitante', $colunas, true)) {
+            $pdo->exec('ALTER TABLE leads ADD COLUMN visitante TEXT');
+        }
         $stmt = $pdo->prepare('INSERT INTO leads (
             created_at, nome, email, telefone, telefone_digits, origem, servico, mensagem,
             ga_client_id, gclid, utm_source, utm_medium, utm_campaign, utm_content,
-            sim_faturamento, page_url, ip, user_agent
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            sim_faturamento, page_url, ip, user_agent, visitante
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $stmt->execute([
             date('c'),
             $lead['nome'] ?? null,
@@ -182,6 +188,7 @@ function persistLeadToDatabase(string $baseDir, array $lead): bool
             $lead['page_url'] ?? null,
             $lead['ip'] ?? null,
             $lead['user_agent'] ?? null,
+            $lead['visitante'] ?? null,
         ]);
         return true;
     } catch (Throwable $exception) {
@@ -400,6 +407,19 @@ $body = implode("\n", [
     'Data: ' . date('Y-m-d H:i:s'),
 ]);
 
+// 03/12/2026: o caminho da pessoa no site ate o cadastro (inc/jornada.php). Usuario:
+// "montar o contexto e mandar pro comercial [...] por onde o cara foi".
+$visitante = '';
+if (is_file(__DIR__ . '/inc/jornada.php')) {
+    require_once __DIR__ . '/inc/jornada.php';
+    $visitante = jornadaVid($_COOKIE['svd_vid'] ?? '');
+    $textoJornada = $visitante !== '' ? jornadaTexto(jornadaResumo([$visitante])) : '';
+    if ($textoJornada !== '') {
+        $body .= "\n\nNavegação no site até o cadastro:\n" . $textoJornada
+            . "\n(o histórico completo, inclusive as voltas depois do cadastro, fica no painel de leads)";
+    }
+}
+
 $replyTo = $email !== '' ? $email : $fromEmail;
 
 $smtpConfig = [
@@ -427,6 +447,7 @@ $leadPayload = [
     'page_url' => $pageUrl,
     'ip' => $_SERVER['REMOTE_ADDR'] ?? 'desconhecido',
     'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'desconhecido',
+    'visitante' => $visitante !== '' ? $visitante : null,
 ];
 
 // Log estruturado SEMPRE (base do funil lead -> venda / ROI), independente do e-mail.

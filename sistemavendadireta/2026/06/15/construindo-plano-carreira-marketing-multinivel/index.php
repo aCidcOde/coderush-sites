@@ -108,6 +108,7 @@
       if (d && a.pathname !== location.pathname) gtag("event", "cta_interno", { page: location.pathname, destino: d });
     });
   </script>
+  <script src="/js/jornada.js" defer></script>
 </head>
 <body class="min-h-screen bg-brand text-white antialiased">
   <header class="border-b border-white/10 bg-brand/95 backdrop-blur">
