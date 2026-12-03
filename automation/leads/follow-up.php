@@ -1,0 +1,198 @@
+<?php
+/*
+[Follow-up do SVD — alerta "voltou ao site" pro comercial + sequencia de e-mail pro lead]
+@since 2026-12-03
+Usuario (03/12): "quantas vezes o cara voltou, ai talvez a gente comecar a pensar em
+mandar e-mail [...] se o lead nao caminhou, a gente mandar mensagem. Vamos montar essa
+camada de estrategia". Decisoes dele no mesmo dia: alerta por e-mail na hora quando o
+lead volta; sequencia D+1, D+4, D+10 pra quem deixou e-mail (textos aprovados antes de ligar).
+
+Roda DENTRO do container, como o usuario do PHP (uid 82) — o mesmo dono dos bancos
+SQLite (root criaria -wal/-shm que o PHP nao consegue gravar). Cron do host, 1/min:
+  docker exec -u 82 coderush-app php /var/www/html/automation/leads/follow-up.php
+Modos:
+  --ensaio          mostra o que faria, nao envia nem grava
+  --previa=<dir>    gera os e-mails da sequencia (HTML) pra revisao, com lead ficticio
+
+1) ALERTA DE VOLTA (ligado): lead ativo (novo, qualificado, reuniao) cujo aparelho abre
+   uma visita nova depois do cadastro. Espera 3 min da visita (pra contar o que ele fez),
+   no maximo 1 aviso por lead a cada 12 h, visita de ate 6 h atras. Aparelho da equipe
+   (interno) nao conta. Vai pro e-mail que ja recebe os leads.
+2) SEQUENCIA (SEQUENCIA_ATIVA): lead "novo" com e-mail, cadastrado a partir de
+   SEQUENCIA_DESDE, sem descadastro. D+1, D+4, D+10, em ordem, no maximo 1 a cada 48 h,
+   dias uteis 9h-18h. Para quando a etapa muda no painel ou a pessoa se descadastra.
+*/
+declare(strict_types=1);
+
+const SITE = __DIR__ . '/../../sistemavendadireta';
+const SEQUENCIA_ATIVA = false;          // liga depois que o usuario aprovar os textos
+const SEQUENCIA_DESDE = '2026-12-04';   // nao manda pra lead antigo quando ligar
+const SVD_WHATS = '5511994566726';
+const URL_SITE = 'https://sistemavendadireta.com.br';
+
+require_once SITE . '/inc/jornada.php';
+require_once SITE . '/inc/proximos-passos.php';
+require_once SITE . '/inc/email-svd.php';
+require_once __DIR__ . '/follow-up-textos.php';
+
+$args = getopt('', ['ensaio', 'previa:']);
+$ensaio = isset($args['ensaio']);
+date_default_timezone_set('UTC');
+
+function logf(string $msg): void
+{
+    echo '[' . date('c') . '] ' . $msg . "\n";
+}
+
+// ------------------------------------------------------------------ previa
+if (isset($args['previa'])) {
+    $dir = rtrim((string) $args['previa'], '/');
+    @mkdir($dir, 0775, true);
+    $lead = ['id' => 0, 'nome' => 'Maria Souza', 'email' => 'maria@exemplo.com', 'servico' => ''];
+    foreach (['simulador' => 'Simulador — cadastro antes de abrir', 'demo' => 'Demonstração — cadastro antes de abrir',
+              'whatsapp' => 'WhatsApp — cadastro antes da conversa'] as $porta => $servico) {
+        $lead['servico'] = $servico;
+        foreach (['d1', 'd4', 'd10'] as $etapa) {
+            if ($etapa !== 'd1' && $porta !== 'simulador') {
+                continue; // D+4 e D+10 sao iguais pras tres portas
+            }
+            [$assunto, $texto, $html] = followupEmail($etapa, $lead, URL_SITE . '/descadastrar/?l=0&t=previa');
+            file_put_contents("$dir/$etapa-$porta.html", "<!-- Assunto: $assunto -->\n" . $html);
+            file_put_contents("$dir/$etapa-$porta.txt", "Assunto: $assunto\n\n" . $texto);
+        }
+    }
+    logf("previa em $dir");
+    exit(0);
+}
+
+// ------------------------------------------------------------------ bancos
+try {
+    $L = new PDO('sqlite:' . SITE . '/storage/leads.sqlite');
+    $L->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $L->setAttribute(PDO::ATTR_TIMEOUT, 5);
+} catch (Throwable $e) {
+    logf('sem banco de leads: ' . $e->getMessage());
+    exit(0);
+}
+$cols = array_column($L->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('visitante', $cols, true)) {
+    exit(0); // nenhum lead com jornada ainda (a coluna nasce no primeiro cadastro)
+}
+foreach (['optout_em', 'status_em'] as $c) {
+    if (!in_array($c, $cols, true) && !$ensaio) {
+        $L->exec("ALTER TABLE leads ADD COLUMN $c TEXT");
+    }
+}
+if (!$ensaio) {
+    $L->exec('CREATE TABLE IF NOT EXISTS followup_envios (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER NOT NULL, tipo TEXT NOT NULL,
+        chave TEXT NOT NULL, em TEXT NOT NULL, status TEXT NOT NULL, detalhe TEXT)');
+    $L->exec('CREATE INDEX IF NOT EXISTS followup_lead ON followup_envios (lead_id, tipo)');
+}
+$jaFoi = static function (int $leadId, string $tipo, ?string $chave = null, ?int $desde = null) use ($L): bool {
+    try {
+        $sql = 'SELECT 1 FROM followup_envios WHERE lead_id = ? AND tipo = ?';
+        $p = [$leadId, $tipo];
+        if ($chave !== null) { $sql .= ' AND chave = ?'; $p[] = $chave; }
+        if ($desde !== null) { $sql .= ' AND em >= ?'; $p[] = date('c', $desde); }
+        $st = $L->prepare($sql . ' LIMIT 1');
+        $st->execute($p);
+        return (bool) $st->fetchColumn();
+    } catch (Throwable $e) {
+        return false; // tabela ainda nao existe (ensaio)
+    }
+};
+$registra = static function (int $leadId, string $tipo, string $chave, string $status, string $detalhe = '') use ($L, $ensaio): void {
+    if ($ensaio) {
+        return;
+    }
+    $L->prepare('INSERT INTO followup_envios (lead_id, tipo, chave, em, status, detalhe) VALUES (?, ?, ?, ?, ?, ?)')
+      ->execute([$leadId, $tipo, $chave, date('c'), $status, mb_substr($detalhe, 0, 300)]);
+};
+$agora = time();
+
+// ------------------------------------------------------------------ 1) alerta de volta
+$J = jornadaPdo();
+$recentes = [];
+if ($J) {
+    $st = $J->prepare('SELECT DISTINCT vid FROM passos WHERE em >= ? AND interno = 0 AND tipo = "pagina"');
+    $st->execute([date('c', $agora - 6 * 3600)]);
+    $recentes = $st->fetchAll(PDO::FETCH_COLUMN);
+}
+if ($recentes) {
+    $in = implode(',', array_fill(0, count($recentes), '?'));
+    $st = $L->prepare("SELECT * FROM leads WHERE visitante IN ($in) AND status IN ('novo','qualificado','demo')");
+    $st->execute($recentes);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $lead) {
+        $id = (int) $lead['id'];
+        $vids = [(string) $lead['visitante']];
+        if (strlen((string) $lead['telefone_digits']) >= 10) {
+            $o = $L->prepare('SELECT visitante FROM leads WHERE telefone_digits = ? AND visitante IS NOT NULL');
+            $o->execute([$lead['telefone_digits']]);
+            $vids = array_merge($vids, $o->fetchAll(PDO::FETCH_COLUMN));
+        }
+        $jr = jornadaResumo($vids, (string) $lead['created_at']);
+        if (!$jr || $jr['depois'] < 1) {
+            continue;
+        }
+        $cad = (int) strtotime((string) $lead['created_at']);
+        $volta = null;
+        foreach (array_reverse($jr['lista']) as $v) {
+            if ($v['inicio'] > $cad + 120) { $volta = $v; break; }
+        }
+        if (!$volta || $agora - $volta['inicio'] < 180 || $agora - $volta['inicio'] > 6 * 3600) {
+            continue;
+        }
+        $chave = 'v' . $volta['inicio'];
+        if ($jaFoi($id, 'alerta_volta', $chave) || $jaFoi($id, 'alerta_volta', null, $agora - 12 * 3600)) {
+            continue;
+        }
+        [$assunto, $corpo] = alertaVolta($lead, $jr, $volta);
+        if ($ensaio) {
+            logf("ENSAIO alerta lead #$id: $assunto\n$corpo\n");
+            continue;
+        }
+        $erro = null;
+        $ok = svdEnviarEmail(svdEmailEquipe(), $assunto, $corpo, null, null, [], $erro, 'Painel SVD');
+        $registra($id, 'alerta_volta', $chave, $ok ? 'enviado' : 'falhou', $ok ? '' : (string) $erro);
+        logf("alerta lead #$id " . ($ok ? 'enviado' : 'FALHOU: ' . $erro));
+    }
+}
+
+// ------------------------------------------------------------------ 2) sequencia
+$brt = new DateTimeImmutable('@' . $agora);
+$brt = $brt->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+$horario = (int) $brt->format('N') <= 5 && (int) $brt->format('G') >= 9 && (int) $brt->format('G') < 18;
+if ((SEQUENCIA_ATIVA || $ensaio) && ($horario || $ensaio)) {
+    $etapas = ['d1' => 1, 'd4' => 4, 'd10' => 10];
+    $st = $L->prepare("SELECT * FROM leads WHERE status = 'novo' AND email IS NOT NULL AND email != '' AND created_at >= ?"
+        . (in_array('optout_em', $cols, true) ? ' AND optout_em IS NULL' : ''));
+    $st->execute([SEQUENCIA_DESDE]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $lead) {
+        $id = (int) $lead['id'];
+        if (!filter_var($lead['email'], FILTER_VALIDATE_EMAIL) || $jaFoi($id, 'email', null, $agora - 48 * 3600)) {
+            continue;
+        }
+        $dias = ($agora - (int) strtotime((string) $lead['created_at'])) / 86400;
+        foreach ($etapas as $etapa => $dia) {
+            if ($jaFoi($id, 'email', $etapa)) {
+                continue;
+            }
+            if ($dias < $dia) {
+                break;
+            }
+            [$assunto, $texto, $html] = followupEmail($etapa, $lead, followupLinkSair($id));
+            if ($ensaio) {
+                logf("ENSAIO e-mail $etapa pro lead #$id: $assunto");
+                break;
+            }
+            $erro = null;
+            $ok = svdEnviarEmail((string) $lead['email'], $assunto, $texto, $html, svdEmailEquipe(),
+                ['List-Unsubscribe' => '<' . followupLinkSair($id) . '>', 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click'],
+                $erro, 'Sistema Venda Direta');
+            $registra($id, 'email', $etapa, $ok ? 'enviado' : 'falhou', $ok ? '' : (string) $erro);
+            logf("e-mail $etapa lead #$id " . ($ok ? 'enviado' : 'FALHOU: ' . $erro));
+            break; // um por vez
+        }
+    }
+}

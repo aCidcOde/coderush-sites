@@ -65,6 +65,16 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
    - Token em `.env` local — e o `claude-semanal.sh` precisa passar a rodar esse site (hoje fixa só o SVD e a worktree não tem `.env`)
    - Smoke: `node automation/blog-bot/run.js --mode=publish --sites=<id>` esperando 201
 
+## Leads SVD: interesse, jornada e follow-up (03/12/2026)
+
+- **Painel** `sistemavendadireta/painel-leads/`. A aba **Interesse** lê o bloco `interesse` do `storage/ga-stats.json`, gerado por `automation/leads/ga-stats.py` (cron a cada 3 h). Conta pessoas, não cliques, e exclui robô e aparelho da equipe. O GA4 recebe `interno=1` do aparelho que abriu o painel ou entrou com `?interno=1`, e `interno=robo` de navegador automatizado.
+- **Jornada**: `js/jornada.js` (cookie `svd_vid`) → `/jornada.php` → `storage/jornada.sqlite` (`inc/jornada.php`). O cadastro grava `leads.visitante`. O cartão do lead mostra visitas, voltas e "copiar resumo"; o e-mail do lead leva a navegação.
+- **Follow-up**: `inc/proximos-passos.php` monta a fila "Próximos passos" no painel. `automation/leads/follow-up.php` roda a cada minuto **dentro do container como uid 82** (`docker exec -u 82 coderush-app php /var/www/html/automation/leads/follow-up.php`); nunca rodar como root nos `.sqlite`. Ele faz duas coisas:
+  - alerta "voltou ao site" pro comercial — ligado;
+  - sequência D+1/D+4/D+10 pro lead com e-mail — `SEQUENCIA_ATIVA`, só ligar com os textos aprovados.
+
+  Textos em `follow-up-textos.php` (prévia: `--previa=<dir>`, ensaio: `--ensaio`). Descadastro em `/descadastrar/`.
+
 ## Scripts úteis
 
 - `node automation/blog-bot/run.js --mode=pauta --sites=<id> --date=AAAA-MM-DD` — escolhe tema e grava o briefing

@@ -182,6 +182,7 @@ $totals = ['total' => 0, 'ultimos7' => 0, 'fechados' => 0, 'receita' => 0.0, 'za
 $porOrigem = [];
 $leadsPorPorta = [];
 $ativosFollow = [];
+$enviosFollow = [];
 $funil = [];
 $dbAviso = '';
 $ga = null;
@@ -213,6 +214,12 @@ if ($authed) {
             $totals['receita'] = (float) $pdo->query('SELECT COALESCE(SUM(close_value), 0) FROM leads WHERE status = "fechado"')->fetchColumn();
             foreach ($pdo->query('SELECT COALESCE(origem, "sem origem") AS origem, COUNT(*) AS qtd FROM leads WHERE status NOT IN ("teste","robo") GROUP BY origem ORDER BY qtd DESC LIMIT 8') as $row) {
                 $porOrigem[] = $row;
+            }
+            // 03/12/2026: o que o follow-up ja mandou (automation/leads/follow-up.php)
+            if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'followup_envios'")->fetchColumn()) {
+                foreach ($pdo->query('SELECT lead_id, tipo, chave, em, status FROM followup_envios ORDER BY id') as $r) {
+                    $enviosFollow[(int) $r['lead_id']][] = $r;
+                }
             }
             // 03/12/2026: leads ativos pra fila "Proximos passos" (independe do filtro de etapa)
             $ativosFollow = $pdo->query('SELECT * FROM leads WHERE status IN ("novo","qualificado","demo") AND created_at >= datetime("now", "-60 days") ORDER BY id DESC LIMIT 150')->fetchAll(PDO::FETCH_ASSOC);
@@ -732,6 +739,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .passo-btn svg { width: 14px; height: 14px; }
     .passo .jr-copiar { font: inherit; font-size: 11px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line);
       background: rgba(255,255,255,.08); color: #fff; cursor: pointer; transform: none; box-shadow: none; width: auto; }
+    .card-envios { margin: 6px 0 0; display: grid; gap: 2px; font-size: 11px; color: var(--text-soft); }
     /* jornada no cartao (03/12/2026) */
     .card-jornada { margin: 8px 0 0; padding: 7px 9px; border-radius: 8px; background: rgba(96,165,250,.1); font-size: 11.5px; color: rgba(255,255,255,.82); }
     .card-jornada summary { cursor: pointer; line-height: 1.45; }
@@ -1649,6 +1657,18 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                     <?php endforeach; ?>
                   </ol>
                 </details>
+                <?php endif; ?>
+                <?php
+                // 03/12/2026: e-mails do follow-up e alertas de volta ja enviados pra este lead
+                $envL = $enviosFollow[(int) $lead['id']] ?? [];
+                if ($envL || !empty($lead['optout_em'])): ?>
+                <p class="card-envios">
+                  <?php foreach ($envL as $ev):
+                      $rotE = $ev['tipo'] === 'alerta_volta' ? 'aviso de volta pro comercial' : 'e-mail ' . strtoupper(str_replace('d', 'D+', (string) $ev['chave'])); ?>
+                    <span class="<?= $ev['status'] === 'enviado' ? '' : 'm-alerta' ?>"><?= e($rotE) ?> · <?= e(brDateTime($ev['em'])) ?><?= $ev['status'] === 'enviado' ? '' : ' (falhou)' ?></span>
+                  <?php endforeach; ?>
+                  <?php if (!empty($lead['optout_em'])): ?><span class="m-alerta">pediu pra não receber e-mail · <?= e(brDateTime($lead['optout_em'])) ?></span><?php endif; ?>
+                </p>
                 <?php endif; ?>
 
                 <form method="post" class="form-nome">
