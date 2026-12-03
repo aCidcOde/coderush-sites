@@ -33,7 +33,7 @@ foreach ($leads as $lead) {
     $item = [
         'id' => $id,
         'etapa' => ['novo' => 'novo (ninguém marcou contato)', 'qualificado' => 'qualificado (já conversaram)', 'demo' => 'reunião agendada'][$lead['status']],
-        'porta' => ['simulador' => 'simulador', 'demo' => 'demonstração', 'whatsapp' => 'WhatsApp', 'form' => 'formulário'][passosPorta($lead)],
+        'porta' => ['simulador' => 'simulador', 'demo' => 'demonstração', 'whatsapp' => 'WhatsApp', 'ia' => 'conversa com IA sobre o site', 'form' => 'formulário'][passosPorta($lead)],
         'cadastro' => date('d/m H:i', $cad),
         'dias_desde_cadastro' => (int) floor(($agora - $cad) / 86400),
         'dias_na_etapa' => (int) floor(($agora - $desde) / 86400),

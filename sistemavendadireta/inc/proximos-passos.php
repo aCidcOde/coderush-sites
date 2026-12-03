@@ -46,6 +46,9 @@ function passosPorta(array $lead): string
     if (stripos($sv, 'Demonstra') === 0) {
         return 'demo';
     }
+    if (stripos($sv, 'IA ') === 0) {
+        return 'ia';
+    }
     return stripos($sv, 'WhatsApp') === 0 || ($lead['status'] ?? '') === 'zap' ? 'whatsapp' : 'form';
 }
 
@@ -78,6 +81,10 @@ function passosMensagem(string $nivel, array $lead, ?array $jr): string
     if ($porta === 'simulador' || $simulou) {
         return $oi . ' Você montou um plano no nosso simulador — quer que a gente revise junto? '
             . 'Em 15 minutos dá pra ver se o plano se paga e o que o sistema precisa ter pra rodar ele.';
+    }
+    if ($porta === 'ia') {
+        return $oi . ' Você abriu uma conversa com IA sobre o nosso sistema — ficou alguma dúvida que eu possa responder? '
+            . 'Se quiser, te mostro o sistema funcionando em 15 minutos.';
     }
     if ($porta === 'demo') {
         return $oi . ' Você abriu a nossa demonstração — conseguiu ver o escritório do consultor e o painel da empresa? '

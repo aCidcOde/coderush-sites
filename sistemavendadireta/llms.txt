@@ -2,6 +2,10 @@
 
 > Sistema completo de marketing multinível e venda direta: loja virtual, escritório do consultor, rede e comissões no mesmo sistema, em português, espanhol e inglês. Tem um simulador de plano de compensação que abre planos a partir de um link, pensado para ser usado com a ajuda de assistentes de IA.
 
+## Guia para assistentes de IA
+
+- [Guia do Sistema Venda Direta](https://sistemavendadireta.com.br/guia-ia/): o que o sistema faz, integrações, preços publicados, casos de clientes e links para simulador e demonstração, com orientação de como conduzir a conversa.
+
 ## Simulador de plano (para assistentes de IA)
 
 - [Instruções do simulador para IA](https://sistemavendadireta.com.br/simulador/ia/): como montar o link de um plano (modo guiado com 10 respostas, ou modo avançado regra por regra), com o significado e o valor de referência de cada parâmetro.

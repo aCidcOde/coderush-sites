@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/inc/promo.php';   // DEMO_URL do hero + calendario do modal
+require_once __DIR__ . '/inc/conversa-ia.php'; // "Abrir no ChatGPT/Claude" do topo (03/12/2026)
 
 $mailStatus = $_GET['mail'] ?? '';
 $mailStatus = in_array($mailStatus, ['ok', 'erro'], true) ? $mailStatus : '';
@@ -431,6 +432,9 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
           </a>
         </div>
         <p class="text-sm text-white/70">Loja, escritório virtual e painel administrativo. Só nome e WhatsApp, e abre na hora.</p>
+        <?php /* 03/12/2026: "o site esta muito grande [...] logo no Hero: voce quer conversar
+                 sobre esse site atraves da IA?" — o clique passa pelo cadastro (so WhatsApp) */ ?>
+        <?= conversaIa('home-hero') ?>
       </div>
       <?php /* 02/12/2026: a animacao generica deu lugar a tela real (demo): painel da
                empresa no computador e o escritorio do consultor no celular */ ?>

@@ -51,13 +51,13 @@ EV_INTERESSE = ["telas_sistema", "cases_lateral", "cta_interno", "simulador_esco
                 "simw_resultado", "simulador_plano_uso", "simulador_salvar", "simulador_carregar",
                 "simw_comparar", "simw_compartilhar", "simulador_link", "simulador_ia", "simw_link_ia",
                 "simulador_link_ia", "simulador_plano_pdf", "simulador_zap"]
-EV_CADASTRO = ["simulador_gate_aberto", "demo_gate_aberto", "whatsapp_gate_aberto"]
-EV_PASSOU = ["simulador_aberto", "demo_click", "whatsapp_click"]
+EV_CADASTRO = ["simulador_gate_aberto", "demo_gate_aberto", "whatsapp_gate_aberto", "ia_gate_aberto"]
+EV_PASSOU = ["simulador_aberto", "demo_click", "whatsapp_click", "site_ia"]
 EV_LEAD = ["generate_lead"]
 EVENTOS_INTERESSE = EV_INTERESSE + EV_CADASTRO + EV_PASSOU + EV_LEAD
 FONTES_IA = ("chatgpt", "openai", "claude", "anthropic", "perplexity", "gemini", "copilot", "deepseek", "grok", "meta.ai")
 QUEBRAS = [("simulador_escolha", "modo"), ("simulador_ia", "destino"), ("generate_lead", "metodo"),
-           ("telas_sistema", "tela"), ("cases_lateral", "case"), ("cta_interno", "destino")]
+           ("telas_sistema", "tela"), ("cases_lateral", "case"), ("cta_interno", "destino"), ("site_ia", "destino")]
 PERIODOS = {"d7": ("7daysAgo", "yesterday"), "ant7": ("14daysAgo", "8daysAgo"), "d28": ("28daysAgo", "yesterday")}
 
 

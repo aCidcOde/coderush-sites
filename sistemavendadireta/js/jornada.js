@@ -104,7 +104,7 @@ Navegador automatizado (navigator.webdriver) nao grava.
 
   // eventos: repassa o que vai pro GA4 e importa pro comercial (o miudo — cada
   // resposta do guiado, cada aba do avancado — fica so no GA4)
-  var VALE = /^(simw?_|simulador_|demo_|whatsapp_|telas_sistema$|cases_lateral$|cta_interno$|generate_lead$)/;
+  var VALE = /^(simw?_|simulador_|demo_|whatsapp_|telas_sistema$|cases_lateral$|cta_interno$|generate_lead$|ia_gate_aberto$|site_ia$)/;
   var IGNORA = /^(simw_resposta|simw_empresa|simw_versao|simw_cenario|simulador_aba|simulador_bloco|simulador_bloco_ligar|simulador_cenario|simulador_bonus|simulador_modelo|simulador_escolha_aberta|simulador_carregar_aberto|simulador_ia_aberto|simulador_acoes|simulador_cenarios_ajustar)$/;
   var PARAMS = ["modo", "metodo", "destino", "tela", "case", "modelo", "origem", "qtd"];
   var vistos = {};

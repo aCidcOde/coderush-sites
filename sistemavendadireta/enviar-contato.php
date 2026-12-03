@@ -388,7 +388,8 @@ $fromName = envValue($env, ['MAIL_FROM_NAME', 'APP_NAME'], 'Site SVD');
 $canal = (string) ($_POST['canal'] ?? '');
 $subject = ($canal === 'whatsapp' ? '[SVD] Novo lead antes do WhatsApp - '
     : ($canal === 'demo' ? '[SVD] Novo lead antes da demonstração - '
-    : ($canal === 'simulador' ? '[SVD] Novo lead antes do simulador - ' : '[SVD] Novo contato via formulario - '))) . $origem;
+    : ($canal === 'simulador' ? '[SVD] Novo lead antes do simulador - '
+    : ($canal === 'ia' ? '[SVD] Novo lead antes da conversa com IA - ' : '[SVD] Novo contato via formulario - ')))) . $origem;
 $body = implode("\n", [
     'Novo contato recebido:',
     '',

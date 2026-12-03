@@ -158,7 +158,8 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
     // apontam pra /demonstracao/ (DEMO_URL em inc/promo.php); o seletor ainda
     // pega link direto pro painel, caso algum volte a aparecer.
     var DEMO = "https://painel.sistemavendadireta.com.br/primeiros-passos?utm_source=site&utm_medium=cadastro&utm_campaign=demo";
-    var SELETOR = 'a[href*="wa.me"], a[href*="/demonstracao/"], a[href*="painel.sistemavendadireta.com.br/primeiros-passos"], a[href*="simulador/"]';
+    // a[data-conversa-ia]: "Abrir no ChatGPT/Claude" do topo da home (inc/conversa-ia.php, 03/12/2026)
+    var SELETOR = 'a[data-conversa-ia], a[href*="wa.me"], a[href*="/demonstracao/"], a[href*="painel.sistemavendadireta.com.br/primeiros-passos"], a[href*="simulador/"]';
     var NA_PAGINA_DEMO = /^\/demonstracao\//.test(window.location.pathname);
     var NA_PAGINA_SIM = /^\/simulador\//.test(window.location.pathname);
     var SIM_LIBERADO = "svd-sim-liberado";
@@ -178,10 +179,27 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
         t: "Antes de abrir o simulador",
         s: "Deixe seu nome e WhatsApp e o simulador abre na hora. Se quiser, a equipe revisa com você o plano que montar.",
         b: "Abrir o simulador"
+      },
+      // 03/12/2026: conversa com IA sobre o site. Usuario: "quero que o cara seja rapido
+      // [...] bota o celular, o bagulho ja vai puxar o GPT dele" — so o WhatsApp e
+      // obrigatorio; sem nome, o lead entra "sem nome" e o comercial renomeia no painel.
+      ia: {
+        t: "Antes de abrir a conversa",
+        s: "Deixe seu WhatsApp e a sua IA abre já sabendo o que o sistema faz. Se ficar alguma dúvida, a equipe te chama.",
+        b: "Abrir no ChatGPT"
       }
     };
+    function nomeIa(link) { return link && link.getAttribute("data-conversa-ia") === "claude" ? "Claude" : "ChatGPT"; }
+    // porta "ia" aceita quem ja deixou so o WhatsApp (o identificado() exige nome)
+    function identificadoTel() {
+      var a = identificado();
+      if (a) { return a; }
+      try { var b = JSON.parse(window.localStorage.getItem(CHAVE) || "null"); if (b && b.whatsapp) { return b; } } catch (e) {}
+      return null;
+    }
 
     function tipoDe(a) {
+      if (a.hasAttribute && a.hasAttribute("data-conversa-ia")) { return "ia"; }
       if (/wa\.me/.test(a.href)) { return "whatsapp"; }
       return /\/simulador\//.test(a.pathname || a.href) ? "simulador" : "demo";
     }
@@ -311,14 +329,20 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       document.getElementById("zg-t").textContent = tx.t;
       document.getElementById("zg-s").textContent = tx.s;
       var botao = document.getElementById("zg-b");
-      botao.textContent = tx.b;
+      botao.textContent = tipo === "ia" ? "Abrir no " + nomeIa(link) : tx.b;
       botao.classList.toggle("demo", tipo !== "whatsapp");
+      // nome opcional so na porta da IA
+      var rotNome = document.querySelector('label[for="zg-nome"]');
+      if (rotNome) { rotNome.innerHTML = tipo === "ia" ? 'Nome <span style="font-weight:400;color:rgba(255,255,255,.6)">(opcional)</span>' : "Nome"; }
+      campoNome.required = tipo !== "ia";
+      erro(campoNome, "");
       botaoLiberar.hidden = true;
       focoAntes = document.activeElement;
       preencher();
       caixa.hidden = false;
       document.documentElement.style.overflow = "hidden";
-      var alvo = !campoNome.value ? campoNome : (!campoTel.value ? campoTel : campoEmail);
+      var alvo = tipo === "ia" ? (!campoTel.value ? campoTel : campoNome)
+        : (!campoNome.value ? campoNome : (!campoTel.value ? campoTel : campoEmail));
       setTimeout(function () { try { alvo.focus(); } catch (e) {} }, 30);
       evento(tipo + "_gate_aberto", { page: ORIGEM });
     }
@@ -331,6 +355,11 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
     // pagina so existe pra levar ate la.
     function seguir(link, tipo, nome) {
       var novaAba = link ? link.target === "_blank" : !NA_PAGINA_DEMO;
+      if (tipo === "ia") {
+        evento("site_ia", { destino: link ? link.getAttribute("data-conversa-ia") : "", page: ORIGEM });
+        if (link) { abrirLink(link.href, true); }
+        return;
+      }
       if (tipo === "simulador") {
         evento("simulador_aberto", { page: ORIGEM });
         destravarSimulador();
@@ -371,6 +400,10 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       // vem preenchida e abre com um clique (usuario, 27/11: "ainda ta acessando
       // sem pedir dados"). O WhatsApp segue passando direto pra quem ja se identificou.
       var quem = identificado();
+      if (tipo === "ia" && identificadoTel()) {
+        seguir(a, tipo, (identificadoTel() || {}).nome || "");
+        return;
+      }
       if (quem && tipo === "whatsapp") {
         seguir(a, tipo, quem.nome);
         return;
@@ -423,7 +456,7 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       var nome = campoNome.value.trim();
       var tel = campoTel.value.trim();
       var email = campoEmail.value.trim();
-      var ok = erro(campoNome, nome.length >= 2 ? "" : "Informe seu nome.");
+      var ok = erro(campoNome, nome.length >= 2 || (tipoPendente === "ia" && nome === "") ? "" : "Informe seu nome.");
       ok = erro(campoTel, telValido(tel) ? "" : "Confira o número com DDD — ex.: (11) 99999-9999.") && ok;
       ok = erro(campoEmail, !email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "" : "E-mail inválido — ou deixe em branco.") && ok;
       if (!ok) {
@@ -455,6 +488,9 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       if (tipo === "simulador") {
         fd.append("servico", "Simulador — cadastro antes de abrir");
         fd.append("mensagem", "Abriu o simulador de plano pela página " + ORIGEM + " [ref " + ref + "]. Retornar pelo WhatsApp informado e oferecer revisar o plano que ele montou.");
+      } else if (tipo === "ia") {
+        fd.append("servico", "IA — cadastro antes da conversa");
+        fd.append("mensagem", "Abriu a conversa com IA (" + nomeIa(link) + ") sobre o site pela página " + ORIGEM + " [ref " + ref + "]. A IA recebeu o resumo do sistema, os preços publicados e os links do simulador e da demonstração. Retornar pelo WhatsApp perguntando se ficou alguma dúvida.");
       } else if (tipo === "demo") {
         fd.append("servico", "Demonstração — cadastro antes de abrir");
         fd.append("mensagem", "Abriu a demonstração pela página " + ORIGEM + " [ref " + ref + "]. Retornar pelo WhatsApp informado e oferecer mostrar o sistema com o plano dele.");

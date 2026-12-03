@@ -265,7 +265,7 @@ if ($authed) {
             // grava a porta em "servico"; anuncio = gclid ou UTM de campanha do Google
             foreach ($pdo->query('SELECT servico, gclid, utm_source, utm_medium, utm_campaign FROM leads WHERE status NOT IN ("teste","robo","zap") AND created_at >= datetime("now", "-28 days")') as $row) {
                 $sv = (string) $row['servico'];
-                $porta = strpos($sv, 'Simulador') === 0 ? 'simulador' : (strpos($sv, 'Demonstra') === 0 ? 'demo' : (strpos($sv, 'WhatsApp') === 0 ? 'whatsapp' : 'form'));
+                $porta = strpos($sv, 'Simulador') === 0 ? 'simulador' : (strpos($sv, 'Demonstra') === 0 ? 'demo' : (strpos($sv, 'WhatsApp') === 0 ? 'whatsapp' : (strpos($sv, 'IA ') === 0 ? 'ia' : 'form')));
                 $pago = !empty($row['gclid']) || in_array((string) $row['utm_medium'], ['cpc', 'ppc', 'paid'], true)
                     || ((string) $row['utm_source'] === 'google' && (string) $row['utm_campaign'] !== '');
                 $leadsPorPorta[$porta]['total'] = ($leadsPorPorta[$porta]['total'] ?? 0) + 1;
@@ -571,6 +571,8 @@ const ACOES_INTERESSE = [
         'demo_click' => ['Entrou na demonstração', 'passou do cadastro ou já era cadastrado'],
         'whatsapp_gate_aberto' => ['Abriu o cadastro do WhatsApp', ''],
         'whatsapp_click' => ['Foi pro WhatsApp', ''],
+        'ia_gate_aberto' => ['Abriu o cadastro da conversa com IA', 'topo da home'],
+        'site_ia' => ['Abriu a conversa com IA sobre o site', 'ChatGPT ou Claude, com o resumo do sistema'],
     ],
     'Lead' => [
         'generate_lead' => ['Deixou nome e WhatsApp', 'qualquer porta'],
@@ -580,6 +582,7 @@ const PORTAS_INTERESSE = [
     'simulador' => ['Simulador', 'simulador_gate_aberto', 'simulador_aberto'],
     'demo' => ['Demonstração', 'demo_gate_aberto', 'demo_click'],
     'whatsapp' => ['WhatsApp', 'whatsapp_gate_aberto', 'whatsapp_click'],
+    'ia' => ['Conversa com IA', 'ia_gate_aberto', 'site_ia'],
 ];
 const CANAIS_INTERESSE = [
     'Paid Search' => 'Google Ads (busca paga)', 'Organic Search' => 'Google orgânico', 'Direct' => 'Direto (sem origem)',
@@ -592,6 +595,7 @@ const QUEBRAS_INTERESSE = [
     'generate_lead:metodo' => 'Lead por porta',
     'simulador_escolha:modo' => 'Simulador escolhido',
     'simulador_ia:destino' => 'IA usada',
+    'site_ia:destino' => 'IA da conversa sobre o site',
     'telas_sistema:tela' => 'Telas mais ampliadas',
     'cases_lateral:case' => 'Cases clicados na lateral',
     'cta_interno:destino' => 'Do blog pra onde',
@@ -971,7 +975,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     /* boxes grid */
     /* aba Interesse (03/12/2026) */
     .kpi-delta { display: block; margin-top: 5px; font-size: 11.5px; color: var(--text-soft); }
-    .portas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .portas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1180px) { .portas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 900px) { .portas { grid-template-columns: minmax(0, 1fr); } }
     .porta-num { font-size: 14px; margin: 10px 0 8px; line-height: 1.5; }
     .porta-num b { font-size: 22px; color: var(--amber); }
@@ -979,6 +984,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       letter-spacing: .08em; padding-top: 16px; text-align: left; }
     .metricas small.obs { display: block; font-size: 11.5px; color: var(--text-soft); font-weight: 400; }
     .boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .boxes.boxes-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 9 quadros: 3x3, sem buraco */
+    @media (max-width: 900px) { .boxes.boxes-3 { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 900px) { .boxes { grid-template-columns: minmax(0, 1fr); } }
     .box { min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
       backdrop-filter: blur(6px); animation: rise .5s ease both; }
@@ -1175,7 +1182,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
           <?= kpiDelta('check', 'c-green', (int) $g7['lead'], (int) $gA['lead'], 'Viraram lead') ?>
         </div>
 
-        <div class="sec"><h2><?= icon('users') ?> As três portas · 28 dias</h2><span class="muted">pessoas que abriram o cadastro e que entraram</span></div>
+        <div class="sec"><h2><?= icon('users') ?> As portas de entrada · 28 dias</h2><span class="muted">pessoas que abriram o cadastro e que entraram</span></div>
         <div class="portas">
           <?php foreach (PORTAS_INTERESSE as $chave => [$rot, $evCad, $evEntrou]): $ld = $leadsPorPorta[$chave] ?? ['total' => 0, 'pago' => 0]; ?>
             <div class="box">
@@ -1204,7 +1211,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
         </table></div></div>
 
         <div class="sec"><h2><?= icon('target') ?> Detalhes · 28 dias</h2><span class="muted">coletados desde 03/12</span></div>
-        <div class="boxes">
+        <div class="boxes boxes-3">
           <?php foreach (QUEBRAS_INTERESSE as $k => $rot): $lst = $int['quebras'][$k] ?? []; ?>
             <div class="box">
               <h3><?= e($rot) ?></h3>
@@ -1680,7 +1687,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
 
             <?php foreach ($porColuna[$chave] as $lead): ?>
               <?php
-              $semNome = in_array(trim((string) $lead['nome']), ['', '(clique WhatsApp)'], true);
+              // "Nao informado": cadastro da conversa com IA (so WhatsApp obrigatorio, 03/12)
+              $semNome = in_array(trim((string) $lead['nome']), ['', '(clique WhatsApp)', 'Nao informado'], true);
               $ref = '';
               if (preg_match('/ref zap:\s*(\S+)/i', (string) $lead['mensagem'], $m)) { $ref = $m[1]; }
               $org = origemLegivel($lead);

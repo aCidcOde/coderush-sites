@@ -48,6 +48,13 @@ function followupEmail(string $etapa, array $lead, string $linkSair, ?int $envio
             'Quer ver tudo isso com o plano de comissões da sua empresa? Em 15 minutos a gente mostra.',
         ];
         $botoes = [['Chamar no WhatsApp', $zap], ['Abrir a demonstração', URL_SITE . '/demonstracao/']];
+    } elseif ($etapa === 'd1' && $porta === 'ia') {
+        $assunto = 'Ficou alguma dúvida da conversa com a IA?';
+        $paras = [
+            'Você abriu uma conversa com IA sobre a Sistema Venda Direta. A IA responde bem o que está no site, mas preço para o seu caso, prazo e migração do que você usa hoje quem confirma é a nossa equipe.',
+            'Se quiser, responda este e-mail com a sua principal dúvida, ou veja o sistema funcionando na demonstração.',
+        ];
+        $botoes = [['Chamar no WhatsApp', $zap], ['Abrir a demonstração', URL_SITE . '/demonstracao/']];
     } elseif ($etapa === 'd1') {
         $assunto = 'Sobre a sua operação de venda direta';
         $paras = [

@@ -45,6 +45,8 @@ const JORNADA_MARCOS = [
     'whatsapp_click' => 'foi pro WhatsApp',
     'simulador_zap' => 'clicou no WhatsApp dentro do simulador',
     'generate_lead' => 'deixou nome e WhatsApp',
+    'ia_gate_aberto' => 'abriu o cadastro da conversa com IA',
+    'site_ia' => 'abriu a conversa com IA sobre o site',
 ];
 
 const JORNADA_PAGINAS = [
