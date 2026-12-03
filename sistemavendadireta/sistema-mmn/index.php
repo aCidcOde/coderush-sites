@@ -205,7 +205,7 @@ $faq = [
             Falar com especialista
           </a>
         </div>
-        <p class="mt-3 text-xs text-white/60">A demonstração é um ambiente completo e não pede cadastro.</p>
+        <p class="mt-3 text-xs text-white/60">A demonstração é um ambiente completo: deixe nome e WhatsApp e ela abre na hora.</p>
       </div>
       <div class="overflow-hidden rounded-3xl border border-white/15 bg-white/5">
         <picture>
@@ -358,7 +358,7 @@ $faq = [
       <p class="mt-4 text-sm text-white/80">
         Quer conferir se o seu plano de comissões fecha a conta antes de contratar?
         <a href="../simulador/" class="font-semibold text-amber-300 underline decoration-amber-300/40 underline-offset-4 hover:text-white">Use o simulador de plano</a> —
-        é gratuito e não pede cadastro.
+        é gratuito e abre depois de um cadastro rápido (nome e WhatsApp).
       </p>
     </section>
 
