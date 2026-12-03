@@ -72,6 +72,7 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
 - **Follow-up**: `inc/proximos-passos.php` monta a fila "Próximos passos" no painel. `automation/leads/follow-up.php` roda a cada minuto **dentro do container como uid 82** (`docker exec -u 82 coderush-app php /var/www/html/automation/leads/follow-up.php`); nunca rodar como root nos `.sqlite`. Ele faz duas coisas:
   - alerta "voltou ao site" pro comercial — ligado;
   - sequência D+1/D+4/D+10 pro lead "novo" com e-mail — ligada em 03/12 (só leads a partir dessa data). Abertura em `e/a.php` (pixel) e clique em `e/c.php` (grava e liga o aparelho ao lead).
+- **Conversa com IA sobre o site** (topo da home, `inc/conversa-ia.php`): "Abrir no ChatGPT/Claude" passa pelo cadastro (porta `ia` do `inc/zap-gate.php`, só o WhatsApp é obrigatório) e abre a IA com o resumo do sistema e os links. A IA lê `/guia-ia/` (markdown, só o que o site publica). Mudou recurso, preço ou case: atualizar o guia.
 - **Análise diária de IA**: `automation/leads/claude-diario.sh` (cron 7h45) faz exporta (sem nome, telefone nem e-mail) → `claude -p` → importa. Grava `ia_analise`, `ia_temperatura` e `ia_passo` no lead e manda o resumo do dia pro e-mail dos leads. O funil virou cartão + modal (`#lead-ID` abre direto). Ensaio: `claude-diario.sh --ensaio`.
 
   Textos em `follow-up-textos.php` (prévia: `--previa=<dir>`, ensaio: `--ensaio`). Descadastro em `/descadastrar/`.
