@@ -217,7 +217,7 @@ if ($authed) {
             }
             // 03/12/2026: o que o follow-up ja mandou (automation/leads/follow-up.php)
             if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'followup_envios'")->fetchColumn()) {
-                foreach ($pdo->query('SELECT lead_id, tipo, chave, em, status FROM followup_envios ORDER BY id') as $r) {
+                foreach ($pdo->query('SELECT * FROM followup_envios ORDER BY id') as $r) {
                     $enviosFollow[(int) $r['lead_id']][] = $r;
                 }
             }
@@ -263,6 +263,22 @@ function jornadaDoLead(array $lead, array $todos): ?array
         }
     }
     return jornadaResumo($vids, (string) $lead['created_at']);
+}
+
+const TEMPERATURAS_IA = ['quente' => 'quente', 'morno' => 'morno', 'frio' => 'frio'];
+const ROTULO_ETAPA = ['novo' => 'novo', 'zap' => 'WhatsApp', 'qualificado' => 'qualificado', 'demo' => 'reunião',
+                      'fechado' => 'venda', 'perdido' => 'perdido', 'teste' => 'teste', 'robo' => 'robô'];
+
+/** Pra onde o clique do e-mail levou, em uma palavra. */
+function rotuloCliqueEmail(string $url): string
+{
+    foreach (['wa.me' => 'WhatsApp', '/simulador/' => 'simulador', '/demonstracao/' => 'demonstração', '/cases/' => 'cases',
+              '/sistema-mmn/' => 'Sistema MMN'] as $k => $rot) {
+        if (strpos($url, $k) !== false) {
+            return $rot;
+        }
+    }
+    return 'site';
 }
 
 /** Formata numero em pt-BR sem repetir number_format em toda linha. */
@@ -715,6 +731,47 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .mini-tag.tag-ev-zap { background: rgba(37,211,102,.18); color: #86efac; }
     .mini-tag.tag-ev-compartilhar { background: rgba(125,211,252,.18); color: #7dd3fc; }
     .mini-tag.tag-ev-comparar { background: rgba(252,211,77,.18); color: #fde68a; }
+    /* cartao enxuto + modal do lead (03/12/2026) */
+    button.card-mini { display: grid; gap: 5px; width: 100%; margin: 0; padding: 11px 12px; text-align: left; font: inherit; font-weight: 400;
+      color: #fff; background: var(--card); border: 1px solid var(--line); border-radius: 13px; cursor: pointer; box-shadow: none; }
+    button.card-mini:hover { border-color: rgba(252,211,77,.55); transform: translateY(-1px); box-shadow: none; }
+    button.card-mini:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .card-mini .card-nome { font-weight: 700; font-size: 13.5px; }
+    .card-mini .card-resumo { font-size: 11px; color: var(--text-soft); }
+    .card-sinais { display: flex; flex-wrap: wrap; gap: 4px; }
+    .card-sinais:empty { display: none; }
+    .sinal { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+    .sinal.t-quente { background: rgba(248,113,113,.2); color: #fca5a5; }
+    .sinal.t-morno { background: rgba(252,211,77,.18); color: var(--amber); }
+    .sinal.t-frio { background: rgba(147,197,253,.16); color: #93c5fd; }
+    .sinal.s-volta { background: rgba(252,211,77,.18); color: var(--amber); }
+    .sinal.s-email { background: rgba(52,211,153,.16); color: var(--green); }
+    .lead-dlg { margin: auto; width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 18px;
+      background: #0b1d42; color: #fff; overflow: auto; }
+    .lead-dlg::backdrop { background: rgba(2,10,28,.72); }
+    .lead-dlg-topo { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding: 16px 20px; background: #0b1d42; border-bottom: 1px solid var(--line); }
+    .lead-dlg-nome { margin: 0; font-size: 18px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .lead-dlg-sub { margin: 3px 0 0; font-size: 12px; }
+    .lead-dlg-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    button.lead-dlg-x { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff;
+      border: 1px solid var(--line); font-size: 20px; line-height: 1; box-shadow: none; }
+    button.lead-dlg-x:hover { border-color: var(--amber); color: var(--amber); transform: none; box-shadow: none; }
+    .lead-dlg-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 16px 20px 0; }
+    @media (max-width: 760px) { .lead-dlg-grade { grid-template-columns: minmax(0, 1fr); } }
+    .lead-dlg-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+    .lead-sec { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 13px; padding: 13px 15px; font-size: 13px; line-height: 1.5; min-width: 0; }
+    .lead-sec h4 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--amber); }
+    .lead-sec p { margin: 0 0 6px; }
+    .lead-sec-ia { border-color: rgba(196,181,253,.35); background: rgba(196,181,253,.07); }
+    .lead-passo { margin-top: 8px !important; }
+    .lead-nota { font-size: 11px; margin-top: 6px !important; }
+    .lead-entrada { margin-top: 8px !important; font-size: 12.5px; }
+    .lead-emails { margin: 0; padding-left: 16px; display: grid; gap: 5px; font-size: 12.5px; }
+    .lead-acoes { margin: 14px 20px 18px; }
+    .lead-sec .jr-visitas { font-size: 12px; }
+    .lead-sec .jr-copiar { font: inherit; font-size: 11px; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.08); color: #fff; cursor: pointer; transform: none; box-shadow: none; width: auto; margin: 0 0 6px; }
     /* fila Proximos passos (03/12/2026) */
     .passos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-bottom: 8px; }
     .passo { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 13px; padding: 13px 15px; font-size: 13px; }
@@ -1583,21 +1640,52 @@ if ($gaSite && !empty($gaSite['eventos'])) {
               if (preg_match('/ref zap:\s*(\S+)/i', (string) $lead['mensagem'], $m)) { $ref = $m[1]; }
               $org = origemLegivel($lead);
               $nomeHtml = $semNome ? '<span class="muted">sem nome</span>' : e($lead['nome']);
-              // Perdido nao tem proximo passo: fica numa linha so e abre no clique
-              // (30/11 — o lead do Yampi, com a reclamacao no nome, ocupava meia tela).
-              $compacto = $chave === 'perdido';
+              $idL = (int) $lead['id'];
+              // 03/12/2026: "ideal agora e so ter o card, quando clica abre um modal com os dados
+              // dele, percurso, entrada, se leu ou nao leu email [...] e uma breve analise de IA"
+              $jr = jornadaDoLead($lead, $leads);
+              $envL = $enviosFollow[$idL] ?? [];
+              $emailsL = array_values(array_filter($envL, static fn ($x) => $x['tipo'] === 'email'));
+              $abriuL = count(array_filter($emailsL, static fn ($x) => !empty($x['aberto_em'])));
+              $clicouL = count(array_filter($emailsL, static fn ($x) => !empty($x['clique_em'])));
+              $tempL = (string) ($lead['ia_temperatura'] ?? '');
+              $waL = passosWhats($lead, '');
               ?>
-              <?php if ($compacto): ?>
-              <details class="card-lead card-compacto">
-                <summary>
-                  <span class="card-nome"><?= $nomeHtml ?></span>
-                  <span class="card-resumo"><?= e(brDateTime($lead['created_at'])) ?> · <?= e($org['rotulo']) ?></span>
-                </summary>
-              <?php else: ?>
-              <article class="card-lead">
-                <p class="card-nome"><?= $nomeHtml ?></p>
-              <?php endif; ?>
-
+              <button type="button" class="card-lead card-mini" data-abre-lead="<?= $idL ?>">
+                <span class="card-nome"><?= $nomeHtml ?></span>
+                <span class="card-resumo"><?= e(brDateTime($lead['created_at'])) ?> · <?= e($org['rotulo']) ?></span>
+                <span class="card-sinais">
+                  <?php if ($tempL !== '' && isset(TEMPERATURAS_IA[$tempL])): ?><span class="sinal t-<?= e($tempL) ?>"><?= e(TEMPERATURAS_IA[$tempL]) ?></span><?php endif; ?>
+                  <?php if ($jr): ?><span class="sinal"><?= (int) $jr['visitas'] ?> visita<?= $jr['visitas'] === 1 ? '' : 's' ?></span><?php endif; ?>
+                  <?php if ($jr && $jr['depois'] > 0): ?><span class="sinal s-volta">voltou <?= (int) $jr['depois'] ?>×</span><?php endif; ?>
+                  <?php if ($clicouL): ?><span class="sinal s-email">clicou no e-mail</span><?php elseif ($abriuL): ?><span class="sinal s-email">abriu e-mail</span><?php elseif ($emailsL): ?><span class="sinal">e-mail não aberto</span><?php endif; ?>
+                </span>
+              </button>
+              <dialog class="lead-dlg" id="lead-<?= $idL ?>" aria-label="Lead <?= e($semNome ? 'sem nome' : (string) $lead['nome']) ?>">
+                <div class="lead-dlg-topo">
+                  <div>
+                    <p class="lead-dlg-nome"><?= $nomeHtml ?> <span class="tag <?= e((string) $lead['status']) ?>"><?= e(ROTULO_ETAPA[$lead['status']] ?? (string) $lead['status']) ?></span></p>
+                    <p class="muted lead-dlg-sub">cadastro em <?= e(brDateTime($lead['created_at'])) ?><?= !empty($lead['servico']) ? ' · ' . e((string) $lead['servico']) : '' ?></p>
+                  </div>
+                  <div class="lead-dlg-btns">
+                    <?php if ($waL !== ''): ?><a class="passo-btn" href="<?= e($waL) ?>" target="_blank" rel="noopener"><?= icon('zap') ?> WhatsApp</a><?php endif; ?>
+                    <button type="button" class="lead-dlg-x" data-fecha-lead aria-label="Fechar">×</button>
+                  </div>
+                </div>
+                <div class="lead-dlg-grade">
+                  <div class="lead-dlg-col">
+                    <section class="lead-sec lead-sec-ia">
+                      <h4>Análise da IA</h4>
+                      <?php if (!empty($lead['ia_analise'])): ?>
+                        <p><?php if ($tempL !== '' && isset(TEMPERATURAS_IA[$tempL])): ?><span class="sinal t-<?= e($tempL) ?>"><?= e(TEMPERATURAS_IA[$tempL]) ?></span> <?php endif; ?><?= e((string) $lead['ia_analise']) ?></p>
+                        <?php if (!empty($lead['ia_passo'])): ?><p class="lead-passo"><b>Próximo passo:</b> <?= e((string) $lead['ia_passo']) ?></p><?php endif; ?>
+                        <p class="muted lead-nota">análise de <?= e(brDateTime($lead['ia_em'] ?? null)) ?> · o Claude lê o comportamento todo dia de manhã, sem nome nem telefone</p>
+                      <?php else: ?>
+                        <p class="muted">Ainda sem análise. O Claude lê o comportamento dos leads ativos todo dia às 7h45 e escreve aqui.</p>
+                      <?php endif; ?>
+                    </section>
+                    <section class="lead-sec">
+                      <h4>Dados e entrada</h4>
                 <p class="card-meta">
                   <?= e(brDateTime($lead['created_at'])) ?>
                   <?php if ($ref !== ''): ?><br />ref <b><?= e($ref) ?></b><?php endif; ?>
@@ -1605,7 +1693,6 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <?php if (!empty($lead['email'])): ?><br /><?= e($lead['email']) ?><?php endif; ?>
                   <?php if ($lead['close_value'] !== null): ?><br />fechado por <b>R$ <?= num((float) $lead['close_value']) ?></b><?php endif; ?>
                 </p>
-
                 <p class="card-origem">
                   <span class="mini-tag <?= e($org['classe']) ?>"><?= e($org['rotulo']) ?></span>
                   <span class="card-onde">na <?= e($org['onde']) ?></span>
@@ -1625,6 +1712,49 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                       if (!empty($qtdTipo[$tipoEv])): ?><span class="mini-tag tag-ev tag-ev-<?= e($tipoEv) ?>"><?= e($rotEv) ?><?= $qtdTipo[$tipoEv] > 1 ? ' ×' . (int) $qtdTipo[$tipoEv] : '' ?></span><?php endif;
                   endforeach; ?>
                 </div>
+                      <?php if ($jr): ?><p class="lead-entrada">Entrou em <b><?= e($jr['entrada'] !== '' ? $jr['entrada'] : '—') ?></b> por <b><?= e($jr['origem']) ?></b> em <?= e(jornadaQuando($jr['primeira'])) ?></p><?php endif; ?>
+                    </section>
+                    <section class="lead-sec">
+                      <h4>E-mails</h4>
+                      <?php if (!$envL && empty($lead['optout_em'])): ?>
+                        <p class="muted"><?= empty($lead['email']) ? 'Sem e-mail no cadastro: a sequência não se aplica. Contato pelo WhatsApp.' : (in_array($lead['status'], ['novo'], true) ? 'Nada enviado ainda. O D+1 sai 1 dia depois do cadastro (dias úteis, 9h às 18h).' : 'A sequência só roda enquanto o lead está como novo.') ?></p>
+                      <?php else: ?>
+                        <ul class="lead-emails">
+                          <?php foreach ($envL as $ev):
+                              $rotE = $ev['tipo'] === 'alerta_volta' ? 'Aviso de volta pro comercial' : 'E-mail ' . strtoupper(str_replace('d', 'D+', (string) $ev['chave'])); ?>
+                            <li>
+                              <b><?= e($rotE) ?></b> · <?= e(brDateTime($ev['em'])) ?>
+                              <?php if ($ev['status'] !== 'enviado'): ?> · <span class="m-alerta"><?= $ev['status'] === 'enviando' ? 'enviando' : 'falhou' ?></span>
+                              <?php elseif ($ev['tipo'] === 'email'): ?>
+                                <?php if (!empty($ev['clique_em'])): ?> · <span class="m-bom">clicou em <?= e(rotuloCliqueEmail((string) ($ev['clique_url'] ?? ''))) ?> · <?= e(brDateTime($ev['clique_em'])) ?></span>
+                                <?php elseif (!empty($ev['aberto_em'])): ?> · <span class="m-bom">abriu <?= e(brDateTime($ev['aberto_em'])) ?><?= (int) ($ev['aberturas'] ?? 0) > 1 ? ' (' . (int) $ev['aberturas'] . '×)' : '' ?></span>
+                                <?php else: ?> · <span class="muted">não abriu</span><?php endif; ?>
+                              <?php endif; ?>
+                            </li>
+                          <?php endforeach; ?>
+                          <?php if (!empty($lead['optout_em'])): ?><li class="m-alerta">Pediu pra não receber e-mail · <?= e(brDateTime($lead['optout_em'])) ?></li><?php endif; ?>
+                        </ul>
+                        <p class="muted lead-nota">Abertura é indício (o Apple Mail baixa a imagem sozinho); clique é certeza.</p>
+                      <?php endif; ?>
+                    </section>
+                  </div>
+                  <div class="lead-dlg-col">
+                    <section class="lead-sec">
+                      <h4>Percurso no site</h4>
+                      <?php if ($jr): $txtJr = jornadaTexto($jr); ?>
+                        <p class="jr-resumo"><b><?= (int) $jr['visitas'] ?> visita<?= $jr['visitas'] === 1 ? '' : 's' ?></b> em <?= (int) $jr['dias'] ?> dia<?= $jr['dias'] === 1 ? '' : 's' ?><?php if ($jr['depois'] > 0): ?> · <span class="jr-volta">voltou <?= (int) $jr['depois'] ?>× depois do cadastro</span><?php endif; ?> · última <?= e(jornadaQuando($jr['ultima'])) ?></p>
+                        <p class="jr-texto"><?= e($txtJr) ?></p>
+                        <button type="button" class="jr-copiar" data-copiar="<?= e($txtJr) ?>">copiar resumo</button>
+                        <ol class="jr-visitas">
+                          <?php foreach (array_reverse($jr['lista']) as $v): ?>
+                            <li><b><?= e(jornadaQuando($v['inicio'])) ?></b> · <?= e($v['origem'] !== '' ? $v['origem'] : '—') ?><?= $v['tela'] !== '' ? ' · ' . e($v['tela']) : '' ?><?= $v['seg'] >= 10 ? ' · ' . e(jornadaDuracao($v['seg'])) : '' ?>
+                              <?php if ($v['paginas']): ?><br /><?= e(implode(' → ', array_slice($v['paginas'], 0, 10))) ?><?= count($v['paginas']) > 10 ? ' …' : '' ?><?php endif; ?>
+                              <?php if ($v['eventos']): ?><br /><span class="jr-ev"><?= e(implode(' · ', array_values(array_unique(array_map(static fn ($ev) => JORNADA_MARCOS[$ev['nome']], $v['eventos']))))) ?></span><?php endif; ?></li>
+                          <?php endforeach; ?>
+                        </ol>
+                      <?php else: ?>
+                        <p class="muted">Sem percurso registrado: a jornada é gravada desde 03/12, e este cadastro é anterior ou veio de um aparelho que bloqueia cookies.</p>
+                      <?php endif; ?>
                 <?php if ($eventosLead): ?>
                 <ul class="card-ia">
                   <?php foreach (array_slice(array_reverse($eventosLead), 0, 5) as $ev):
@@ -1640,37 +1770,11 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
-                <?php
-                // 03/12/2026: por onde andou no site e quantas vezes voltou (inc/jornada.php).
-                // Usuario: "montar o contexto e mandar pro comercial [...] quantas vezes o cara voltou"
-                $jr = jornadaDoLead($lead, $leads);
-                if ($jr): $txtJr = jornadaTexto($jr); ?>
-                <details class="card-jornada">
-                  <summary><b><?= (int) $jr['visitas'] ?> visita<?= $jr['visitas'] === 1 ? '' : 's' ?></b> em <?= (int) $jr['dias'] ?> dia<?= $jr['dias'] === 1 ? '' : 's' ?><?php if ($jr['depois'] > 0): ?> · <span class="jr-volta">voltou <?= (int) $jr['depois'] ?>× depois do cadastro</span><?php endif; ?> · última <?= e(jornadaQuando($jr['ultima'])) ?></summary>
-                  <p class="jr-texto"><?= e($txtJr) ?></p>
-                  <button type="button" class="jr-copiar" data-copiar="<?= e($txtJr) ?>">copiar resumo</button>
-                  <ol class="jr-visitas">
-                    <?php foreach (array_reverse($jr['lista']) as $v): ?>
-                      <li><b><?= e(jornadaQuando($v['inicio'])) ?></b> · <?= e($v['origem'] !== '' ? $v['origem'] : '—') ?><?= $v['tela'] !== '' ? ' · ' . e($v['tela']) : '' ?><?= $v['seg'] >= 10 ? ' · ' . e(jornadaDuracao($v['seg'])) : '' ?>
-                        <?php if ($v['paginas']): ?><br /><?= e(implode(' → ', array_slice($v['paginas'], 0, 8))) ?><?= count($v['paginas']) > 8 ? ' …' : '' ?><?php endif; ?>
-                        <?php if ($v['eventos']): ?><br /><span class="jr-ev"><?= e(implode(' · ', array_values(array_unique(array_map(static fn ($ev) => JORNADA_MARCOS[$ev['nome']], $v['eventos']))))) ?></span><?php endif; ?></li>
-                    <?php endforeach; ?>
-                  </ol>
-                </details>
-                <?php endif; ?>
-                <?php
-                // 03/12/2026: e-mails do follow-up e alertas de volta ja enviados pra este lead
-                $envL = $enviosFollow[(int) $lead['id']] ?? [];
-                if ($envL || !empty($lead['optout_em'])): ?>
-                <p class="card-envios">
-                  <?php foreach ($envL as $ev):
-                      $rotE = $ev['tipo'] === 'alerta_volta' ? 'aviso de volta pro comercial' : 'e-mail ' . strtoupper(str_replace('d', 'D+', (string) $ev['chave'])); ?>
-                    <span class="<?= $ev['status'] === 'enviado' ? '' : 'm-alerta' ?>"><?= e($rotE) ?> · <?= e(brDateTime($ev['em'])) ?><?= $ev['status'] === 'enviado' ? '' : ' (falhou)' ?></span>
-                  <?php endforeach; ?>
-                  <?php if (!empty($lead['optout_em'])): ?><span class="m-alerta">pediu pra não receber e-mail · <?= e(brDateTime($lead['optout_em'])) ?></span><?php endif; ?>
-                </p>
-                <?php endif; ?>
-
+                    </section>
+                  </div>
+                </div>
+                <section class="lead-sec lead-acoes">
+                  <h4>Ações</h4>
                 <form method="post" class="form-nome">
                   <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>" />
                   <input type="text" name="nome_oportunidade" maxlength="90"
@@ -1679,6 +1783,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <button type="submit" name="renomear_lead" value="1" title="Salvar o nome">salvar</button>
                 </form>
 
+                <form method="post" class="card-acoes">
                 <form method="post" class="card-acoes">
                   <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>" />
                   <?php
@@ -1700,7 +1805,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                     <button type="submit" name="marcar_lead" value="novo" class="btn-etapa" title="Reabrir a oportunidade">↺ reabrir</button>
                   <?php endif; ?>
                 </form>
-              <?php if ($compacto): ?></details><?php else: ?></article><?php endif; ?>
+                </section>
+              </dialog>
             <?php endforeach; ?>
           </div>
         <?php endforeach; ?>
@@ -1769,6 +1875,25 @@ if ($gaSite && !empty($gaSite['eventos'])) {
 <?php endif; ?>
 <?php if ($authed): ?>
 <script>
+  (function () {
+    function abre(id) {
+      var d = document.getElementById("lead-" + id);
+      if (!d || !d.showModal) return;
+      d.showModal();
+      try { history.replaceState(null, "", "#lead-" + id); } catch (e) {}
+    }
+    document.addEventListener("click", function (ev) {
+      var c = ev.target.closest && ev.target.closest("[data-abre-lead]");
+      if (c) { abre(c.getAttribute("data-abre-lead")); return; }
+      var d = ev.target.closest && ev.target.closest("dialog.lead-dlg");
+      if (d && (ev.target === d || ev.target.closest("[data-fecha-lead]"))) d.close();
+    });
+    document.addEventListener("close", function (ev) {
+      if (ev.target.matches && ev.target.matches("dialog.lead-dlg")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+    }, true);
+    var m = location.hash.match(/^#lead-(\d+)$/);
+    if (m) abre(m[1]);
+  })();
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-copiar]");
     if (!b) return;
