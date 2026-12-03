@@ -1124,7 +1124,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
         <a href="blog/" class="text-sm font-semibold text-white/85 hover:text-white">Ver todos os posts</a>
       </div>
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3 destaca-md2 destaca-lg3">
 <!-- BLOG-HOME-CARDS:START -->
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" data-blog-image="imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg" data-blog-slug="escolher-fornecedor-sistema-marketing-multinivel" data-blog-date="2026-12-02">
   <div class="relative" style="background:#040c1e url('imagens/posts/fundos/escolher-fornecedor-sistema-marketing-multinivel.webp') center/cover no-repeat">

@@ -39,7 +39,11 @@ function telasSistema(array $chaves, string $base = '', array $opc = []): string
 .ts-sec h2{font-family:var(--font-heading,Montserrat),system-ui,sans-serif;font-weight:700;font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:0}
 .ts-barra-tit{height:4px;width:72px;border-radius:4px;background:#fcd34d;margin-top:8px}
 .ts-sub{margin:14px 0 0;max-width:48rem;color:rgba(255,255,255,.88);line-height:1.6}
-.ts-grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:22px}
+/* colunas pelo total de telas: nunca sobra buraco na ultima linha (usuario, 03/12) */
+.ts-grade{display:grid;gap:16px;grid-template-columns:1fr;margin-top:22px}
+@media (min-width:640px){.ts-grade.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:760px){.ts-grade.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.ts-grade.c4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ts-card{display:flex;flex-direction:column;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);border-radius:20px;padding:10px;color:#fff;font:inherit;cursor:zoom-in;transition:transform .15s,background .15s,border-color .15s}
 .ts-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.09);border-color:rgba(252,211,77,.5)}
 .ts-card:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}
@@ -88,7 +92,10 @@ function telasSistema(array $chaves, string $base = '', array $opc = []): string
     if (!empty($opc['sub'])) {
         $h .= '<p class="ts-sub">' . $esc($opc['sub']) . '</p>';
     }
-    $h .= '<div class="ts-grade" data-ts-grade="' . $id . '">';
+    // 8, 12... vira 4 (2 no tablet); 3, 6, 9 vira 3; o resto, 4
+    $n = count(array_filter($chaves, static fn ($k) => isset(TELAS_SISTEMA[$k])));
+    $cols = ($n % 4 === 0) ? 'c4' : (($n % 3 === 0) ? 'c3' : 'c4');
+    $h .= '<div class="ts-grade ' . $cols . '" data-ts-grade="' . $id . '">';
     foreach ($chaves as $k) {
         if (!isset(TELAS_SISTEMA[$k])) {
             continue;

@@ -72,7 +72,7 @@ if (!isset($case) || !is_array($case)) {
             <?php if (!empty($case['highlightsLabel'])): ?>
               <p class="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-white/70"><?= htmlspecialchars($case['highlightsLabel'], ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
-            <ul class="<?= !empty($case['highlightsLabel']) ? 'mt-3' : 'mt-6' ?> grid gap-2 text-sm text-white/90 sm:grid-cols-2">
+            <ul class="<?= !empty($case['highlightsLabel']) ? 'mt-3' : 'mt-6' ?> grid gap-2 text-sm text-white/90 sm:grid-cols-2 fecha-2">
               <?php foreach ($case['highlights'] as $highlight): ?>
                 <li class="flex items-start gap-2 rounded-xl border border-white/20 bg-white/5 px-3 py-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><?= htmlspecialchars($highlight, ENT_QUOTES, 'UTF-8') ?></span></li>
               <?php endforeach; ?>
@@ -80,7 +80,8 @@ if (!isset($case) || !is_array($case)) {
           <?php endif; ?>
 
           <?php if (!empty($case['metrics'])): ?>
-            <div class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <?php $nm = count($case['metrics']); /* 3 numeros = 3 colunas, nao 3 de 4 */ ?>
+            <div class="mt-7 grid gap-3 sm:grid-cols-2 <?= $nm === 3 ? 'lg:grid-cols-3' : ($nm === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-4') ?> fecha-sm2">
               <?php foreach ($case['metrics'] as $metric): ?>
                 <div class="rounded-2xl border border-white/20 bg-white/5 px-4 py-3">
                   <p class="font-[var(--font-heading)] text-2xl font-semibold"><?= htmlspecialchars($metric['value'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -94,7 +95,7 @@ if (!isset($case) || !is_array($case)) {
                    projetos pra completar o conteudo"). So paginas publicas — tela de login
                    nao entra, e nenhuma foto mostra dado pessoal. */ ?>
           <?php if (!empty($case['shots'])): ?>
-            <div class="mt-7 grid gap-4<?= count($case['shots']) > 1 ? ' md:grid-cols-2' : ' max-w-3xl' ?>">
+            <div class="mt-7 grid gap-4<?= count($case['shots']) > 1 ? ' md:grid-cols-2 fecha-2-md' : ' max-w-3xl' ?>">
               <?php foreach ($case['shots'] as $shot): ?>
                 <figure class="overflow-hidden rounded-2xl border border-white/20 bg-white/5">
                   <img src="../<?= htmlspecialchars($shot['src'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($shot['alt'], ENT_QUOTES, 'UTF-8') ?>" class="block w-full" style="height:auto" width="1200" height="750" loading="lazy" decoding="async" />
@@ -108,7 +109,7 @@ if (!isset($case) || !is_array($case)) {
 
           <?php if (!empty($case['details'])): ?>
           <h3 class="mt-8 font-[var(--font-heading)] text-xl font-semibold"><?= htmlspecialchars($case['detailsLabel'] ?? 'O que foi entregue', ENT_QUOTES, 'UTF-8') ?></h3>
-          <div class="mt-4 grid gap-4<?= count($case['details']) > 1 ? ' md:grid-cols-2' : '' ?>">
+          <div class="mt-4 grid gap-4<?= count($case['details']) > 1 ? ' md:grid-cols-2 fecha-2-md' : '' ?>">
             <?php foreach ($case['details'] as $detail): ?>
               <div class="rounded-2xl border border-white/20 bg-white/5 p-5">
                 <h4 class="font-[var(--font-heading)] text-base font-semibold"><?= htmlspecialchars($detail['title'], ENT_QUOTES, 'UTF-8') ?></h4>

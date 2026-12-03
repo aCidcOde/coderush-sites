@@ -257,3 +257,21 @@ Ajustes de responsividade e performance para paginas publicas estaticas.
   .integration-logo img { height: 20px; }
   .integration-logo img.integration-icone { height: 16px; width: 16px; }
 }
+
+/* Grade sem buraco na ultima linha (03/12/2026). Usuario: "veja todas as linhas que tem
+   esse problema e resolva". fecha-*: o ultimo item estica ate o fim da linha.
+   destaca-*: o PRIMEIRO item (o mais novo) fica largo e a conta fecha embaixo — vale
+   pra lista que cresce sozinha (blog), sem mexer no markup a cada post. */
+@media (min-width:640px){.fecha-2>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:768px){.fecha-2-md>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:640px) and (max-width:1023.98px){.fecha-sm2>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:768px) and (max-width:1023.98px){
+  .fecha-md2>:last-child:nth-child(odd){grid-column:1/-1}
+  .destaca-md2:has(>:last-child:nth-child(odd))>:first-child{grid-column:1/-1}
+}
+@media (min-width:1024px){
+  .fecha-lg3>:last-child:nth-child(3n+1){grid-column:1/-1}
+  .fecha-lg3>:last-child:nth-child(3n+2){grid-column:span 2}
+  .destaca-lg3:has(>:last-child:nth-child(3n+1))>:first-child{grid-column:1/-1}
+  .destaca-lg3:has(>:last-child:nth-child(3n+2))>:first-child{grid-column:span 2}
+}

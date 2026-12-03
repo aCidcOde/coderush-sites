@@ -126,7 +126,7 @@ $faq = [
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" />
   <?php $cssVersion = (string) @filemtime(__DIR__ . '/../css/site-tailwind.css'); ?>
   <link rel="stylesheet" href="../css/site-tailwind.css?v=<?= htmlspecialchars($cssVersion, ENT_QUOTES, 'UTF-8') ?>" />
-  <link rel="stylesheet" href="../css/site-optimizations.css?v=<?= htmlspecialchars($cssVersion, ENT_QUOTES, 'UTF-8') ?>" />
+  <link rel="stylesheet" href="../css/site-optimizations.css?v=<?= (string) @filemtime(__DIR__ . '/../css/site-optimizations.css') ?>" />
   <link rel="stylesheet" href="../css/styles.css?v=<?= htmlspecialchars($cssVersion, ENT_QUOTES, 'UTF-8') ?>" />
 
   <script type="application/ld+json">
@@ -260,6 +260,12 @@ $faq = [
             ['Suporte 24h com IA',
              'Um agente de IA (Claude) fica ligado no servidor do seu sistema, com permissões de suporte, e a sua equipe conversa '
              . 'com ele a qualquer hora — inclusive no fechamento de comissão do fim de semana. Ele trabalha sobre o seu sistema de verdade, não sobre um manual genérico.'],
+            ['Centro de distribuição com venda no balcão',
+             'Ponto de entrega com caixa do balcão, estoque do próprio centro e pedidos de reposição. O CD vende, entrega e presta '
+             . 'conta no painel dele, e a venda continua contando para a rede de quem indicou.'],
+            ['Relatórios que respondem perguntas',
+             'Mais de 30 relatórios organizados pela pergunta que respondem: quem ativou no mês, o que ficou represado, quanto cada nível '
+             . 'pagou. Busca por CPF, rastreio ou comissão, sem pedir extração para o suporte.'],
             ['Multi-idioma, multimoeda e documento por país',
              'PT, EN e ES, moeda local sem casas decimais quando o país exige, e CPF/CNPJ, C.I./RUC ou SSN/EIN conforme a operação. '
              . 'Rodando hoje no Brasil, no Paraguai e na Bolívia — não é promessa de roadmap.'],

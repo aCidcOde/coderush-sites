@@ -1053,7 +1053,7 @@
             campo("economia.valorPB", "Valor do PB", { un: "R$", step: 0.01, min: 0, ajuda: "Quanto 1 ponto paga nos bônus." }) + "</div>" +
             '<p class="sim-pontos-ex" id="pl-pontos-ex"></p>' +
             '<details class="sim-pontos-mais"' + (estado.pontosMais ? " open" : "") + "><summary>Mais opções do ponto</summary>" +
-            '<div class="sim-grid sim-g2" style="margin-top:12px">' +
+            '<div class="sim-grid sim-g3" style="margin-top:12px">' +
             campo("economia.reaisPorPB", "Preço de 1 PB no pedido", { un: "R$", step: 0.01, min: 0.01, ajuda: "Kit de 100 PB = 100 × este valor." }) +
             campo("pbBonifSobreQual.adesao", "Pontos do kit que pagam bônus", { un: "%", min: 0, max: 100 }) +
             campo("pbBonifSobreQual.recompra", "Pontos das compras do mês que pagam bônus", { un: "%", min: 0, max: 100 }) +

@@ -479,7 +479,9 @@ function stylesheetLinks(root, site, prefix) {
 
   return candidateFiles
     .filter((relativePath) => fs.existsSync(path.resolve(root, site.siteRoot, relativePath)))
-    .map((relativePath) => `  <link rel="stylesheet" href="${prefix}${relativePath}" />`)
+    // ?v= pela data do arquivo (03/12/2026): sem isso o Cloudflare segurava o CSS velho
+    // depois de mudanca (regra nova de grade nao chegava no blog)
+    .map((relativePath) => `  <link rel="stylesheet" href="${prefix}${relativePath}?v=${Math.floor(fs.statSync(path.resolve(root, site.siteRoot, relativePath)).mtimeMs / 1000)}" />`)
     .join("\n");
 }
 
@@ -1254,7 +1256,7 @@ ${renderNavLinks(copy, "../")}
       <div class="mt-2 h-1 w-[72px] rounded-full ${copy.headingBarClass}"></div>
       <p class="mt-4 max-w-3xl text-sm leading-7 text-white/85">${esc(copy.homeSectionDescription)}</p>
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3 destaca-md2 destaca-lg3">
 ${INDEX_MARKERS.start}
 ${INDEX_MARKERS.end}
       </div>

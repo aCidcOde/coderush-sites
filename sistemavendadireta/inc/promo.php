@@ -234,7 +234,7 @@ function promoVitrine(string $prefixo = '../'): string
 
     $cards = array_filter($cards, static fn (array $c): bool => !in_array($c['alt'], CLIENTES_OCULTOS, true));
 
-    $html = '<div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">';
+    $html = '<div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3 fecha-md2">';
     foreach ($cards as $c) {
         $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $html .= '<article class="flex flex-col rounded-2xl border border-white/20 bg-white/5 p-5">'
@@ -259,7 +259,21 @@ function promoVitrine(string $prefixo = '../'): string
         }
         $html .= '</article>';
     }
-    return $html . '</div>';
+// 03/12/2026: a linha de 3 nao fica com buraco — completa com chamadas (todos os
+    // cases / a proxima operacao), na mesma caixa dos cards
+    $faltam = (3 - count($cards) % 3) % 3;
+    $chamadas = [
+        ['Ver todos os cases', 'Venda direta, MMN, ERP, SaaS e IA: o que foi entregue em cada operação, com escopo real.', $prefixo . 'cases/', 'Ver os cases'],
+        ['A próxima pode ser a sua', 'Moeda, idioma, nota fiscal e plano de comissões: a gente ajusta a plataforma à sua regra.', $prefixo . 'sistema-venda-direta/#falar', 'Falar com a gente'],
+    ];
+    foreach (array_slice($chamadas, 0, $faltam) as [$t, $txt, $href, $cta]) {
+        $html .= '<article class="flex flex-col justify-center rounded-2xl border border-white/35 bg-white/5 p-5" style="border-style:dashed">'
+            . '<h3 class="font-[var(--font-heading)] text-lg font-semibold">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</h3>'
+            . '<p class="mt-2 text-sm leading-relaxed text-white/85">' . htmlspecialchars($txt, ENT_QUOTES, 'UTF-8') . '</p>'
+            . '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="mt-4 inline-flex items-center rounded-full border border-white/60 px-4 py-2 text-sm font-semibold hover:bg-white/10" style="align-self:flex-start">' . htmlspecialchars($cta, ENT_QUOTES, 'UTF-8') . ' &rarr;</a>'
+            . '</article>';
+    }
+        return $html . '</div>';
 }
 
 /** [total, ja fechadas] da promocao vigente, ou null quando ela nao tem contador. */

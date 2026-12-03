@@ -43,7 +43,7 @@ Pagina indice do blog com listagem de todos os posts locais do projeto.
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" />
   <link rel="stylesheet" href="../css/site-tailwind.css" />
 
-  <link rel="stylesheet" href="../css/site-optimizations.css" />
+  <link rel="stylesheet" href="../css/site-optimizations.css?v=20261203" />
   <link rel="stylesheet" href="../css/styles.css" />
 
   <script type="application/ld+json">
@@ -89,7 +89,7 @@ Pagina indice do blog com listagem de todos os posts locais do projeto.
       <div class="mt-2 h-1 w-[72px] rounded-full bg-white"></div>
       <p class="mt-4 max-w-3xl text-sm leading-relaxed text-white/90">Como montar e operar uma rede de venda direta ou MMN — plano de comissão, consultores, loja, nota fiscal, ERP e IA —, escrito por quem mantém o Sistema Venda Direta há 10 anos.</p>
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3 destaca-md2 destaca-lg3">
 <!-- BLOG-INDEX-CARDS:START -->
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" data-blog-image="imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg" data-blog-slug="escolher-fornecedor-sistema-marketing-multinivel" data-blog-date="2026-12-02">
   <div class="relative" style="background:#040c1e url('../imagens/posts/fundos/escolher-fornecedor-sistema-marketing-multinivel.webp') center/cover no-repeat">
