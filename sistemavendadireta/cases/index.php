@@ -310,6 +310,7 @@ $seoLdGraph = [
         © Sistema Venda Direta - Todos os direitos reservados.
       </div>
     </div>
+    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)"><a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
   </footer>
 
   <a href="https://wa.me/+5511994566726" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp" class="fixed bottom-3 right-3 z-[70] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,0,0,0.35)] ring-2 ring-white/30 sm:bottom-4 sm:right-4 sm:h-14 sm:w-14 sm:justify-center sm:px-0">

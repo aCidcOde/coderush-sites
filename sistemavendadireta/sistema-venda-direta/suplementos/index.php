@@ -522,6 +522,7 @@ $seoDescription = 'Sistema para distribuidora de suplementos com consultores: es
                 <?= $promoActive ? 'Quero garantir o desconto' : 'Quero uma proposta' ?>
               </button>
               <p class="text-center text-xs text-white/60">Sem compromisso. Respondemos em horário comercial.</p>
+              <p style="margin-top:10px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.75)">Usamos seus dados para retornar o contato. Veja a <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a>.</p>
             </form>
 
             <?php if ($mailStatus === 'ok'): ?>
@@ -597,6 +598,7 @@ $seoDescription = 'Sistema para distribuidora de suplementos com consultores: es
         <?= $promoSlots > 0 ? 'limitada a ' . (int) $promoSlots . ' implantações no período. ' : '' ?>Não cumulativa com outras condições comerciais.<?php endif; ?>
       </p>
     </div>
+    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)"><a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
   </footer>
 
   <a href="<?= htmlspecialchars($whatsappHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp" class="fixed bottom-3 right-3 z-[70] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,0,0,0.35)] ring-2 ring-white/30 sm:bottom-4 sm:right-4">

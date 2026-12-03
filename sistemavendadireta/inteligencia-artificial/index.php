@@ -441,6 +441,7 @@ Landing page v1 com a identidade visual SVD e novo posicionamento de negocio ori
         © Sistema Venda Direta - Todos os direitos reservados.
       </div>
     </div>
+    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)"><a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
   </footer>
   <!-- BLOG-FOOTER END -->
 

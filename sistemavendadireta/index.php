@@ -1044,6 +1044,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
             <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold uppercase tracking-wide text-brand transition hover:-translate-y-0.5 hover:bg-white/90">
               Quero falar com o comercial
             </button>
+            <p style="margin-top:10px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.75)">Usamos seus dados para retornar o contato. Veja a <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a>.</p>
           </form>
 
           <?php if ($mailStatus === 'ok'): ?>
@@ -1212,6 +1213,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
 
       <?php /* 02/12/2026: sai a faixa com coderush.com.br e codafacil.dev (usuario: "remove isso do rodape") */ ?>
     </div>
+    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)"><a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
   </footer>
   <!-- BLOG-FOOTER END -->
 

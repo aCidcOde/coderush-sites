@@ -59,6 +59,44 @@ if (isset($_POST['senha'])) {
     $error = 'Senha incorreta.';
 }
 
+// LGPD (03/12/2026): pedido de exclusao do titular (/privacidade/, item 6). Apaga o lead,
+// o historico de e-mails/alertas e o percurso no site (aparelho do cadastro + aparelhos
+// ligados por clique em e-mail). Fica so o registro de que houve exclusao (id e data,
+// sem dado pessoal) em storage/lgpd-exclusoes.log, pra prestar contas.
+if ($authed && isset($_POST['apagar_lead']) && ($_POST['confirma'] ?? '') === 'APAGAR') {
+    $leadId = (int) ($_POST['lead_id'] ?? 0);
+    if ($leadId > 0) {
+        try {
+            require_once __DIR__ . '/../inc/jornada.php';
+            $db = new PDO('sqlite:' . __DIR__ . '/../storage/leads.sqlite');
+            $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $sel = $db->prepare('SELECT visitante FROM leads WHERE id = ?');
+            $sel->execute([$leadId]);
+            $vids = array_values(array_filter(array_merge([(string) $sel->fetchColumn()], jornadaVidsVinculados([$leadId])),
+                static fn ($v) => jornadaVid($v) !== ''));
+            $db->prepare('DELETE FROM leads WHERE id = ?')->execute([$leadId]);
+            if ($db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'followup_envios'")->fetchColumn()) {
+                $db->prepare('DELETE FROM followup_envios WHERE lead_id = ?')->execute([$leadId]);
+            }
+            $jp = jornadaPdo();
+            if ($jp) {
+                if ($vids) {
+                    $in = implode(',', array_fill(0, count($vids), '?'));
+                    $jp->prepare("DELETE FROM passos WHERE vid IN ($in)")->execute($vids);
+                    $jp->prepare("DELETE FROM vinculos WHERE vid IN ($in)")->execute($vids);
+                }
+                $jp->prepare('DELETE FROM vinculos WHERE lead_id = ?')->execute([$leadId]);
+            }
+            @file_put_contents(__DIR__ . '/../storage/lgpd-exclusoes.log',
+                sprintf("[%s] lead #%d excluido a pedido do titular (%d aparelho(s))\n", date('c'), $leadId, count($vids)), FILE_APPEND | LOCK_EX);
+        } catch (Throwable $e) {
+            @file_put_contents(__DIR__ . '/../storage/contact-errors.log', sprintf("[%s] exclusao LGPD falhou: %s\n", date('c'), $e->getMessage()), FILE_APPEND);
+        }
+    }
+    header('Location: ./' . abaUrl('funil', ['apagado' => 1]), true, 303);
+    exit;
+}
+
 // Marcar estagio do lead: grava no sqlite e enfileira o evento pro GA4
 // (o watcher no host e quem tem credencial e dispara via Measurement Protocol).
 if ($authed && isset($_POST['marcar_lead'])) {
@@ -769,6 +807,10 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .lead-entrada { margin-top: 8px !important; font-size: 12.5px; }
     .lead-emails { margin: 0; padding-left: 16px; display: grid; gap: 5px; font-size: 12.5px; }
     .lead-acoes { margin: 14px 20px 18px; }
+    .lead-lgpd { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+    .lead-lgpd button { width: auto; margin: 0; padding: 5px 12px; font-size: 11px; font-weight: 600; border-radius: 99px;
+      background: transparent; color: #fca5a5; border: 1px solid rgba(248,113,113,.45); box-shadow: none; }
+    .lead-lgpd button:hover { background: rgba(248,113,113,.12); transform: none; box-shadow: none; }
     .lead-sec .jr-visitas { font-size: 12px; }
     .lead-sec .jr-copiar { font: inherit; font-size: 11px; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line);
       background: rgba(255,255,255,.08); color: #fff; cursor: pointer; transform: none; box-shadow: none; width: auto; margin: 0 0 6px; }
@@ -1595,6 +1637,9 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       </a>
     </div>
 
+    <?php if (!empty($_GET['apagado'])): ?>
+      <p class="aviso-refresh">Dados do lead apagados (cadastro, percurso e e-mails). Cópias de segurança e dados já enviados ao Google seguem o prazo deles.</p>
+    <?php endif; ?>
     <?php if (!empty($_GET['marcado'])): ?>
       <p class="aviso-refresh">Etapa registrada — o evento correspondente vai pro Google em até 1 minuto.</p>
     <?php endif; ?>
@@ -1805,6 +1850,11 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                     <button type="submit" name="marcar_lead" value="novo" class="btn-etapa" title="Reabrir a oportunidade">↺ reabrir</button>
                   <?php endif; ?>
                 </form>
+                  <form method="post" class="lead-lgpd" onsubmit="return confirm('Apagar todos os dados deste lead? Cadastro, percurso no site e histórico de e-mails somem do painel e não tem volta. Use só a pedido da pessoa (LGPD).');">
+                    <input type="hidden" name="lead_id" value="<?= $idL ?>" />
+                    <input type="hidden" name="confirma" value="APAGAR" />
+                    <button type="submit" name="apagar_lead" value="1">Apagar dados (pedido LGPD)</button>
+                  </form>
                 </section>
               </dialog>
             <?php endforeach; ?>

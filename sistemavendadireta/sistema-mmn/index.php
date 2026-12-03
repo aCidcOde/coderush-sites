@@ -463,6 +463,7 @@ $faq = [
               Quero uma proposta
             </button>
             <p class="text-center text-xs text-white/60">Sem compromisso. Respondemos em horário comercial.</p>
+            <p style="margin-top:10px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.75)">Usamos seus dados para retornar o contato. Veja a <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a>.</p>
           </form>
         </div>
       </div>
@@ -480,6 +481,7 @@ $faq = [
         <a href="../sistema-venda-direta/" class="text-amber-300 hover:text-amber-200"><?= htmlspecialchars(promoRotulo('Planos e instalação'), ENT_QUOTES, 'UTF-8') ?></a>
       </div>
     </div>
+    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)"><a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
   </footer>
 
 <script>

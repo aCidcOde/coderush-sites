@@ -134,7 +134,7 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       <p class="zg-e" id="zg-email-erro"></p>
       <div class="zg-hp" aria-hidden="true"><label for="zg-website">Não preencha</label><input id="zg-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
       <button type="submit" id="zg-b" class="zg-b">Abrir o WhatsApp</button>
-      <p class="zg-p">Usamos seus dados para retornar o contato e enviar novidades do Sistema Venda Direta, inclusive em anúncios. Você pode pedir a exclusão quando quiser.</p>
+      <p class="zg-p">Usamos seus dados para retornar o contato e enviar novidades do Sistema Venda Direta, inclusive em anúncios. Você pode pedir a exclusão quando quiser. Veja a <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a>.</p>
     </form>
   </div>
 </div>

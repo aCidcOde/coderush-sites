@@ -27,6 +27,35 @@ Navegador automatizado (navigator.webdriver) nao grava.
     for (i = 0; i < a.length; i++) s += ("0" + a[i].toString(16)).slice(-2);
     return s;
   }
+  // Aviso de privacidade (LGPD, 03/12/2026): uma vez por navegador, ate "Entendi".
+  // Discreto, embaixo a esquerda; no celular deixa livre o botao flutuante do WhatsApp.
+  (function aviso() {
+    if (ls("svd-aviso-privacidade") === "1" || location.pathname.indexOf("/privacidade/") === 0) return;
+    var st = document.createElement("style");
+    st.textContent = ".svd-aviso{position:fixed;left:16px;bottom:16px;z-index:40;max-width:380px;padding:14px 16px;border-radius:16px;"
+      + "background:#0b1d42;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 30px rgba(0,0,0,.35);font:14px/1.5 Roboto,system-ui,sans-serif}"
+      + ".svd-aviso p{margin:0 0 10px}.svd-aviso a{color:#fcd34d;text-decoration:underline}"
+      + ".svd-aviso button{all:unset;cursor:pointer;display:inline-block;padding:7px 16px;border-radius:999px;background:#fcd34d;color:#04173a;font-weight:700;font-size:13px}"
+      + ".svd-aviso button:focus-visible{outline:2px solid #fff;outline-offset:2px}"
+      + "@media(max-width:640px){.svd-aviso{left:12px;right:84px;bottom:12px;max-width:none;font-size:13px;padding:12px 14px}}"
+      + (location.pathname.indexOf("/simulador/") === 0 ? ".svd-aviso{bottom:96px}@media(max-width:640px){.svd-aviso{bottom:96px}}" : "");
+    var d = document.createElement("div");
+    d.className = "svd-aviso";
+    d.setAttribute("role", "region");
+    d.setAttribute("aria-label", "Aviso de privacidade");
+    d.innerHTML = '<p>Usamos cookies para medir o uso do site e entender o que você procura. Veja a <a href="/privacidade/">Política de Privacidade</a>.</p><button type="button">Entendi</button>';
+    d.querySelector("button").addEventListener("click", function () { ls("svd-aviso-privacidade", "1"); d.remove(); });
+    document.head.appendChild(st);
+    document.body.appendChild(d);
+  })();
+
+  // "Desligar a medicao" (/privacidade/): sem jornada e sem o cookie dela
+  if (ls("svd-sem-medicao") === "1") {
+    try { document.cookie = "svd_vid=; path=/; max-age=0"; } catch (e) {}
+    window.SVDJORNADA = { vid: "", evento: function () {} };
+    return;
+  }
+
   var doCookie = (document.cookie.match(/(?:^|;\s*)svd_vid=([a-f0-9]{16,32})/) || [])[1];
   var vid = doCookie || ls("svd-vid") || "";
   if (!/^[a-f0-9]{16,32}$/.test(vid)) vid = novoId();

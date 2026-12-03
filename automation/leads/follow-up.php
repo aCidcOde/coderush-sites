@@ -211,3 +211,21 @@ if ((SEQUENCIA_ATIVA || $ensaio) && ($horario || $ensaio)) {
         }
     }
 }
+
+// ------------------------------------------------------------------ 3) prazos de guarda (LGPD)
+// Os da /privacidade/: IP e navegador do cadastro, 6 meses; lead parado ha 24 meses e
+// anonimizado (cliente que fechou fica: contrato e lei). A navegacao (13 meses) e limpa
+// pelo proprio inc/jornada.php. Uma vez por dia, 3h10.
+$hora = (new DateTimeImmutable('@' . $agora))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('H:i');
+if ($hora === '03:10' && !$ensaio) {
+    $L->prepare('UPDATE leads SET ip = NULL, user_agent = NULL WHERE created_at < ? AND (ip IS NOT NULL OR user_agent IS NOT NULL)')
+      ->execute([date('c', $agora - 183 * 86400)]);
+    $limite = date('c', $agora - 730 * 86400);
+    $st = $L->prepare("UPDATE leads SET nome = 'Anonimizado (LGPD)', email = NULL, telefone = NULL, telefone_digits = NULL,
+        mensagem = NULL, ga_client_id = NULL, gclid = NULL, page_url = NULL, ip = NULL, user_agent = NULL, visitante = NULL, eventos = NULL
+        WHERE status != 'fechado' AND nome != 'Anonimizado (LGPD)' AND created_at < ? AND COALESCE(status_em, created_at) < ?");
+    $st->execute([$limite, $limite]);
+    if ($st->rowCount() > 0) {
+        logf('LGPD: ' . $st->rowCount() . ' lead(s) anonimizado(s) por prazo');
+    }
+}

@@ -99,6 +99,8 @@
     // trafego interno (03/12/2026): aparelho da equipe (abriu o painel de leads ou
     // entrou com ?interno=1; ?interno=0 desfaz) e navegador automatizado ficam fora
     // da medicao de interesse — o coletor (ga-stats.py) exclui interno=1|robo
+    // LGPD (03/12/2026): "desligar a medicao" na /privacidade/ — sem GA4 neste navegador
+    try { if (localStorage.getItem("svd-sem-medicao") === "1") window["ga-disable-G-4107EVTE0Q"] = true; } catch (e) {}
     var svdInterno = "";
     try {
       if (/[?&]interno=1(&|$)/.test(location.search)) localStorage.setItem("svd-interno", "1");
