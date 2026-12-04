@@ -600,7 +600,7 @@ function buildJsonLd(site, contract, canonicalUrl, imageUrl) {
       dateModified: `${contract.date}T09:00:00-03:00`,
       mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
       image: [imageUrl],
-      author: { "@type": "Organization", name: site.name },
+      author: { "@type": "Organization", name: site.name, url: `${site.baseUrl}/` },
       publisher: { "@type": "Organization", name: site.name }
     },
     null,
@@ -1199,7 +1199,14 @@ ${renderFaq(contract.content.faq)}
     </article>
 
 ${site.id === "sistemavendadireta" ? `
-    <?php /* Faixa da promocao vigente. Some sozinha quando PROMO_DEADLINE passa,
+${site.id === "sistemavendadireta" ? `    <?php /* 04/12/2026 (SEO, core update de novembro): quem escreve — experiencia real
+             visivel no post, nao so "Organization" no JSON-LD */ ?>
+    <aside class="mt-6 rounded-2xl border border-white/15 bg-white/5 p-5" aria-label="Quem escreve">
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">Quem escreve</p>
+      <p class="mt-2 text-sm leading-relaxed text-white/85">Equipe do <strong>Sistema Venda Direta</strong>, que desenvolve e mantém sistemas de venda direta e marketing multinível há 10 anos, com operações rodando no Brasil, no Paraguai e na Bolívia. <a href="/cases/" class="underline">Veja as operações</a>.</p>
+    </aside>
+
+` : ""}    <?php /* Faixa da promocao vigente. Some sozinha quando PROMO_DEADLINE passa,
              virando convite neutro — nenhum post fica anunciando oferta vencida.
              Voltou ao template em 30/09/2026: os 7 posts mais recentes tinham
              saido SEM ela, e sao justamente os mais lidos. */ ?>

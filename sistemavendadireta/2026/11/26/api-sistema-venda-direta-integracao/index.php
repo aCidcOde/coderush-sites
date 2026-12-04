@@ -40,7 +40,8 @@
   ],
   "author": {
     "@type": "Organization",
-    "name": "Sistema Venda Direta"
+    "name": "Sistema Venda Direta",
+    "url": "https://sistemavendadireta.com.br/"
   },
   "publisher": {
     "@type": "Organization",
@@ -246,6 +247,13 @@
       </div>
     </article>
 
+
+    <?php /* 04/12/2026 (SEO, core update de novembro): quem escreve — experiencia real
+             visivel no post, nao so "Organization" no JSON-LD */ ?>
+    <aside class="mt-6 rounded-2xl border border-white/15 bg-white/5 p-5" aria-label="Quem escreve">
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">Quem escreve</p>
+      <p class="mt-2 text-sm leading-relaxed text-white/85">Equipe do <strong>Sistema Venda Direta</strong>, que desenvolve e mantém sistemas de venda direta e marketing multinível há 10 anos, com operações rodando no Brasil, no Paraguai e na Bolívia. <a href="/cases/" class="underline">Veja as operações</a>.</p>
+    </aside>
 
     <?php /* Faixa da promocao vigente. Some sozinha quando PROMO_DEADLINE passa,
              virando convite neutro — nenhum post fica anunciando oferta vencida.

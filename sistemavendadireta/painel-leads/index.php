@@ -691,10 +691,16 @@ function deltaHtml(int $agora, int $antes): string
     return '<span class="' . ($d > 0 ? 'm-bom' : 'm-alerta') . '">' . ($d > 0 ? '▲ +' : '▼ ') . $d . '</span>';
 }
 
-function kpiDelta(string $ic, string $cor, int $agora, int $antes, string $rot): string
+function kpiDelta(string $ic, string $cor, int $agora, int $antes, string $rot, string $rotAntes = 'na semana anterior'): string
 {
-    return '<div class="kpi"><div class="chip ' . $cor . '">' . icon($ic) . '</div><div><b>' . $agora . '</b><span>' . e($rot)
-        . '</span><small class="kpi-delta">' . deltaHtml($agora, $antes) . ' · ' . $antes . ' na semana anterior</small></div></div>';
+    return '<div class="kpi"><div class="chip ' . $cor . '">' . icon($ic) . '</div><div><b>' . num($agora) . '</b><span>' . e($rot)
+        . '</span><small class="kpi-delta">' . deltaHtml($agora, $antes) . ' · ' . num($antes) . ' ' . e($rotAntes) . '</small></div></div>';
+}
+
+/** Posicao no Google: 1 = primeiro resultado. Verde ate 10 (1a pagina), vermelho acima de 20. */
+function posClasse(?float $p): string
+{
+    return $p === null ? 'muted' : ($p <= 10 ? 'm-bom' : ($p > 20 ? 'm-alerta' : ''));
 }
 
 function rotuloQuebra(string $chave, string $valor): string
@@ -1296,6 +1302,50 @@ if ($gaSite && !empty($gaSite['eventos'])) {
             <?php endforeach; ?>
           <?php endforeach; ?>
         </table></div></div>
+
+        <?php
+        // 04/12/2026: Google organico (Search Console via ga-stats.py). Usuario: "SEO rank
+        // sera que ta bom das nossas paginas?" — os termos de MMN cairam com o core update
+        // de novembro; aqui se ve a recuperacao semana a semana.
+        $seo = $ga['organico'] ?? null;
+        if ($seo && empty($seo['erro']) && !empty($seo['d28'])): $s28 = $seo['d28']; $s0 = $seo['ant28'];
+            $pAgora = (float) $s28['posicao']; $pAntes = (float) $s0['posicao']; ?>
+        <div class="sec"><h2><?= icon('globe') ?> Google orgânico</h2><span class="muted">Search Console · 28 dias até <?= e(date('d/m', strtotime((string) $seo['ate']))) ?> (o Google atrasa 3 dias) · comparado com os 28 anteriores</span></div>
+        <div class="kpis kpis-4">
+          <?= kpiDelta('target', 'c-green', (int) $s28['cliques'], (int) $s0['cliques'], 'Cliques do Google', 'nos 28 anteriores') ?>
+          <?= kpiDelta('eye', 'c-blue', (int) $s28['impressoes'], (int) $s0['impressoes'], 'Vezes que apareceu', 'nos 28 anteriores') ?>
+          <div class="kpi"><div class="chip c-amber"><?= icon('chart') ?></div><div><b><?= num($pAgora, 1) ?></b><span>Posição média</span>
+            <small class="kpi-delta"><?php if (abs($pAgora - $pAntes) < 0.1): ?><span class="muted">=</span><?php elseif ($pAgora < $pAntes): ?><span class="m-bom">▲ subiu</span><?php else: ?><span class="m-alerta">▼ caiu</span><?php endif; ?> · era <?= num($pAntes, 1) ?> (menor é melhor)</small></div></div>
+          <div class="kpi"><div class="chip c-blue"><?= icon('users') ?></div><div><b><?= num((float) $s28['ctr'], 1) ?>%</b><span>Clicam quando aparece</span>
+            <small class="kpi-delta">era <?= num((float) $s0['ctr'], 1) ?>%</small></div></div>
+        </div>
+        <div class="box" style="margin-bottom:14px;">
+          <h3><?= icon('globe') ?> Posição nas buscas que importam, semana a semana</h3>
+          <div class="tbl-scroll"><table class="metricas">
+            <tr><th>Busca</th><?php foreach ($seo['semanas'] as $sem): ?><th><?= e($sem) ?></th><?php endforeach; ?><th>28 dias</th><th>Página que aparece</th></tr>
+            <?php foreach ($seo['termos'] as $t): ?>
+              <tr><td><?= e($t['termo']) ?><small class="obs"><?= (int) $t['impr28'] ?> vezes · <?= (int) $t['cliques28'] ?> clique<?= (int) $t['cliques28'] === 1 ? '' : 's' ?> em 28 dias</small></td>
+                <?php foreach ($t['semanas'] as $w): ?><td class="<?= posClasse($w ? (float) $w['pos'] : null) ?>"><?= $w ? num((float) $w['pos'], 1) : '—' ?></td><?php endforeach; ?>
+                <td class="<?= posClasse($t['pos28'] !== null ? (float) $t['pos28'] : null) ?>"><b><?= $t['pos28'] !== null ? num((float) $t['pos28'], 1) : '—' ?></b></td>
+                <td><?= e($t['pagina'] !== '' ? $t['pagina'] : '—') ?></td></tr>
+            <?php endforeach; ?>
+          </table></div>
+          <p class="nota">Posição 1 = primeiro resultado do Google; verde = primeira página (até 10), vermelho = depois da 20ª. Semana começa na segunda; com poucas buscas por semana o número oscila — olhe a tendência. A queda de novembro coincide com a atualização do Google de 10 a 24/11 (core update).</p>
+        </div>
+        <div class="box">
+          <h3><?= icon('file') ?> Páginas que mais aparecem no Google · 28 dias</h3>
+          <div class="tbl-scroll"><table class="metricas">
+            <tr><th>Página</th><th>Cliques</th><th>Vezes</th><th>Posição</th><th>Antes</th></tr>
+            <?php foreach ($seo['paginas'] as $pg): ?>
+              <tr><td><?= e($pg['pagina']) ?></td><td><?= (int) $pg['cliques'] ?></td><td><?= (int) $pg['impressoes'] ?></td>
+                <td class="<?= posClasse((float) $pg['posicao']) ?>"><?= num((float) $pg['posicao'], 1) ?></td>
+                <td class="muted"><?= $pg['antes'] !== null ? num((float) $pg['antes'], 1) : 'nova' ?></td></tr>
+            <?php endforeach; ?>
+          </table></div>
+        </div>
+        <?php elseif ($seo && !empty($seo['erro'])): ?>
+          <p class="muted">Google orgânico: o Search Console não respondeu na última coleta (<?= e((string) $seo['erro']) ?>).</p>
+        <?php endif; ?>
 
         <div class="sec"><h2><?= icon('target') ?> Detalhes · 28 dias</h2><span class="muted">coletados desde 03/12</span></div>
         <div class="boxes boxes-3">

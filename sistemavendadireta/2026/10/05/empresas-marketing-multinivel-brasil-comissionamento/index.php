@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Empresas de marketing multinível no Brasil e comissionamento</title>
-  <meta name="description" content="No Brasil, destacam-se empresas como Herbalife, Amway e Mary Kay. Essas organizações operam com modelos variados de comissionamento, que influenciam diretamente" />
+  <title>Marketing multinível no Brasil: principais empresas e comissões</title>
+  <meta name="description" content="Herbalife, Amway e Mary Kay estão entre as maiores de MMN no Brasil. Veja como o comissionamento de cada modelo afeta a rede e o que pesa ao montar a sua." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="https://sistemavendadireta.com.br/2026/10/05/empresas-marketing-multinivel-brasil-comissionamento/" />
   <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg" />
   <link rel="alternate icon" href="../../../../favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="../../../../apple-touch-icon.png" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Empresas de marketing multinível no Brasil e comissionamento" />
-  <meta property="og:description" content="No Brasil, destacam-se empresas como Herbalife, Amway e Mary Kay. Essas organizações operam com modelos variados de comissionamento, que influenciam diretamente" />
+  <meta property="og:title" content="Marketing multinível no Brasil: principais empresas e comissões" />
+  <meta property="og:description" content="Herbalife, Amway e Mary Kay estão entre as maiores de MMN no Brasil. Veja como o comissionamento de cada modelo afeta a rede e o que pesa ao montar a sua." />
   <meta property="og:url" content="https://sistemavendadireta.com.br/2026/10/05/empresas-marketing-multinivel-brasil-comissionamento/" />
   <meta property="og:image" content="https://sistemavendadireta.com.br/imagens/posts/empresas-marketing-multinivel-brasil-comissionamento.jpg" />
   <meta property="og:site_name" content="Sistema Venda Direta" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Empresas de marketing multinível no Brasil e comissionamento" />
-  <meta name="twitter:description" content="No Brasil, destacam-se empresas como Herbalife, Amway e Mary Kay. Essas organizações operam com modelos variados de comissionamento, que influenciam diretamente" />
+  <meta name="twitter:title" content="Marketing multinível no Brasil: principais empresas e comissões" />
+  <meta name="twitter:description" content="Herbalife, Amway e Mary Kay estão entre as maiores de MMN no Brasil. Veja como o comissionamento de cada modelo afeta a rede e o que pesa ao montar a sua." />
   <meta name="twitter:image" content="https://sistemavendadireta.com.br/imagens/posts/empresas-marketing-multinivel-brasil-comissionamento.jpg" />
   <link rel="stylesheet" href="../../../../css/site-tailwind.css" />
   <link rel="stylesheet" href="../../../../css/styles.css" />
@@ -27,7 +27,7 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "Empresas de marketing multinível no Brasil e comissionamento | Sistema Venda Direta",
+  "headline": "Marketing multinível no Brasil: principais empresas e comissões | Sistema Venda Direta",
   "description": "No Brasil, destacam-se empresas como Herbalife, Amway e Mary Kay. Essas organizações operam com modelos variados de comissionamento, que influenciam diretamente",
   "datePublished": "2026-10-05T09:00:00-03:00",
   "dateModified": "2026-10-05T09:00:00-03:00",
@@ -40,7 +40,8 @@
   ],
   "author": {
     "@type": "Organization",
-    "name": "Sistema Venda Direta"
+    "name": "Sistema Venda Direta",
+    "url": "https://sistemavendadireta.com.br/"
   },
   "publisher": {
     "@type": "Organization",
@@ -220,6 +221,13 @@
       </div>
     </article>
 
+
+    <?php /* 04/12/2026 (SEO, core update de novembro): quem escreve — experiencia real
+             visivel no post, nao so "Organization" no JSON-LD */ ?>
+    <aside class="mt-6 rounded-2xl border border-white/15 bg-white/5 p-5" aria-label="Quem escreve">
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">Quem escreve</p>
+      <p class="mt-2 text-sm leading-relaxed text-white/85">Equipe do <strong>Sistema Venda Direta</strong>, que desenvolve e mantém sistemas de venda direta e marketing multinível há 10 anos, com operações rodando no Brasil, no Paraguai e na Bolívia. <a href="/cases/" class="underline">Veja as operações</a>.</p>
+    </aside>
 
     <?php /* Faixa da promocao vigente. Some sozinha quando PROMO_DEADLINE passa,
              virando convite neutro — nenhum post fica anunciando oferta vencida.

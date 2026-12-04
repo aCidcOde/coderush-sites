@@ -209,6 +209,71 @@ for prop, host in PROPS:
         site["interesse"] = interesse(prop)
     out["sites"].append(site)
 
+# ------------------------------------------------------- Google organico (04/12/2026)
+# Usuario: "SEO rank sera que ta bom das nossas paginas?". Leitura de 04/12: os termos de
+# MMN cairam junto com o core update do Google (10 a 24/11); a aba Interesse mostra a
+# recuperacao semana a semana. Search Console atrasa ~3 dias: as janelas terminam la.
+TERMOS_SEO = ["sistema venda direta", "sistema de venda direta", "sistema mmn", "software mmn", "plataforma mmn",
+              "sistema de marketing multinivel", "sistema para marketing multinivel", "software de marketing multinivel"]
+
+
+def _organico():
+    from google.oauth2 import service_account
+    from googleapiclient.discovery import build
+    cred = service_account.Credentials.from_service_account_file(
+        os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/webmasters.readonly"])
+    sc = build("searchconsole", "v1", credentials=cred, cache_discovery=False)
+    site = "sc-domain:sistemavendadireta.com.br"
+    so_site = {"dimension": "page", "operator": "includingRegex", "expression": r"^https://sistemavendadireta\.com\.br/"}
+    fim = datetime.date.today() - datetime.timedelta(days=3)
+    ini = fim - datetime.timedelta(days=27)
+    fim0, ini0 = ini - datetime.timedelta(days=1), ini - datetime.timedelta(days=28)
+
+    def q(dims, a, b, filtros=(), limit=1000):
+        body = {"startDate": a.isoformat(), "endDate": b.isoformat(), "dimensions": list(dims), "rowLimit": limit,
+                "dimensionFilterGroups": [{"filters": [so_site] + list(filtros)}]}
+        return sc.searchanalytics().query(siteUrl=site, body=body).execute().get("rows", [])
+
+    def total(a, b):
+        r = q([], a, b)
+        t = r[0] if r else {}
+        return {"cliques": int(t.get("clicks", 0)), "impressoes": int(t.get("impressions", 0)),
+                "ctr": round(t.get("ctr", 0) * 100, 2), "posicao": round(t.get("position", 0), 1)}
+
+    res = {"ate": fim.isoformat(), "d28": total(ini, fim), "ant28": total(ini0, fim0), "termos": [], "paginas": []}
+    # semanas completas (segunda a domingo) ate o fim da janela
+    ult_dom = fim - datetime.timedelta(days=(fim.weekday() + 1) % 7)
+    semanas = [(ult_dom - datetime.timedelta(days=6 + 7 * i), ult_dom - datetime.timedelta(days=7 * i)) for i in range(7, -1, -1)]
+    res["semanas"] = [a.strftime("%d/%m") for a, _ in semanas]
+    for t in TERMOS_SEO:
+        filtro = [{"dimension": "query", "operator": "equals", "expression": t}]
+        por_sem = []
+        for a, b in semanas:
+            r = q([], a, b, filtro)
+            # posicao 0 vem em linha vazia do Google: e "sem dado", nao primeiro lugar
+            por_sem.append({"pos": round(r[0]["position"], 1), "impr": int(r[0]["impressions"])}
+                           if r and r[0].get("impressions", 0) > 0 and r[0].get("position", 0) >= 1 else None)
+        r28 = q(["page"], ini, fim, filtro, limit=5)
+        top = max(r28, key=lambda x: x["impressions"]) if r28 else None
+        tot = q([], ini, fim, filtro)
+        res["termos"].append({"termo": t, "semanas": por_sem,
+                              "pos28": round(tot[0]["position"], 1) if tot else None, "impr28": int(tot[0]["impressions"]) if tot else 0,
+                              "cliques28": int(tot[0]["clicks"]) if tot else 0,
+                              "pagina": top["keys"][0].replace("https://sistemavendadireta.com.br", "") if top else ""})
+    ant = {r["keys"][0]: r for r in q(["page"], ini0, fim0)}
+    for r in sorted(q(["page"], ini, fim), key=lambda x: -x["impressions"])[:10]:
+        a = ant.get(r["keys"][0])
+        res["paginas"].append({"pagina": r["keys"][0].replace("https://sistemavendadireta.com.br", ""), "cliques": int(r["clicks"]),
+                               "impressoes": int(r["impressions"]), "posicao": round(r["position"], 1),
+                               "antes": round(a["position"], 1) if a else None})
+    return res
+
+
+try:
+    out["organico"] = _organico()
+except Exception as e:  # Search Console fora do ar nao derruba o resto do painel
+    out["organico"] = {"erro": str(e)[:200]}
+
 # ---------------------------------------------------------------- Google Ads
 # Investimento vem da API do Ads (numero oficial cobrado), nao do GA: o GA so
 # enxerga sessao, e clique pago nem sempre vira sessao (bounce antes do tag).

@@ -15,9 +15,11 @@ function escapeRegex(value) {
 const FOCUS_LABELS = [
   { match: /\b(langchain|langgraph|agentes? inteligentes?|agentes? de ia|agente)\b/i, label: "agentes de IA" },
   { match: /\b(n8n|automação de processos?|orquestração)\b/i, label: "automação de processos" },
+  // 04/12/2026: MMN/venda direta antes de PHP — o post do SVD que citava PHP de passagem
+  // saia com "Leia tambem sobre PHP e Laravel" (assunto errado pro Google e pro leitor)
+  { match: /\b(crm|comissionamento|mmn|venda direta|vendas? diretas?|marketing multinível)\b/i, label: "vendas diretas" },
   { match: /\b(php|laravel)\b/i, label: "PHP e Laravel" },
   { match: /\b(arquitetura|sistemas? legados?|modernização)\b/i, label: "arquitetura de software" },
-  { match: /\b(crm|comissionamento|mmn|venda direta|vendas? diretas?|marketing multinível)\b/i, label: "vendas diretas" },
   { match: /\b(governança|compliance|segurança)\b/i, label: "governança de tecnologia" },
   { match: /\b(ia|inteligência artificial|llm|gpt|copilot)\b/i, label: "IA aplicada" }
 ];
