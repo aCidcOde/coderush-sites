@@ -337,6 +337,24 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
     .svd-novo::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:svd-pulso 1.6s ease-in-out infinite}
     @keyframes svd-pulso{50%{opacity:.25}}
     @media (prefers-reduced-motion:reduce){.svd-novo::before{animation:none}}
+    /* cartao das operacoes no ar (04/12/2026) */
+    .op-card{display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);border-radius:20px;overflow:hidden}
+    .op-logo{display:flex;align-items:center;justify-content:center;min-height:148px;padding:26px 24px;background:#fff}
+    .op-logo.escuro{background:#0f172a}
+    .op-logo img{display:block;width:auto;height:auto;max-height:96px;max-width:min(100%,340px);object-fit:contain}
+    .op-corpo{display:flex;flex-direction:column;flex:1;padding:20px 22px 22px}
+    .op-nome{margin:0;font-family:var(--font-heading,Montserrat),system-ui,sans-serif;font-weight:700;font-size:1.4rem;line-height:1.25}
+    .op-seg{margin:6px 0 0;font-size:.88rem;font-weight:600;line-height:1.45;color:#fcd34d}
+    .op-resumo{margin:12px 0 0;font-size:.98rem;line-height:1.65;color:rgba(255,255,255,.9)}
+    .op-lista{display:grid;gap:10px;margin:16px 0 0;padding:16px 0 0;list-style:none;border-top:1px solid rgba(255,255,255,.15)}
+    .op-lista li{display:flex;align-items:flex-start;gap:10px;font-size:.95rem;line-height:1.5;color:rgba(255,255,255,.92)}
+    .op-lista svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px;color:#fcd34d}
+    .op-acao{margin-top:auto;padding-top:20px}
+    .op-btn{display:flex;align-items:center;justify-content:center;padding:11px 20px;border:1px solid rgba(255,255,255,.7);border-radius:999px;color:#fff;text-decoration:none;
+      font-weight:600;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;transition:background .15s}
+    .op-btn:hover{background:rgba(255,255,255,.1)}
+    .op-btn:focus-visible{outline:3px solid #fcd34d;outline-offset:2px}
+    @media (max-width:640px){.op-logo{min-height:128px;padding:22px 18px}.op-logo img{max-height:84px}.op-corpo{padding:18px 18px 20px}}
   </style>
 
   <script type="application/ld+json"><?= json_encode($seoLdGraph, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
@@ -650,8 +668,12 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
 
       <div class="mt-6 grid gap-4 md:grid-cols-2">
         <?php foreach ($clientCases as $case): ?>
-          <article class="flex flex-col rounded-2xl border border-white/20 bg-white/5 p-5">
-            <div class="flex items-center justify-center rounded-xl <?= (($case['logoBg'] ?? '') === 'escuro') ? 'bg-slate-900' : 'bg-white' ?> px-5 py-4">
+          <?php /* 04/12/2026: "poe o logo maior, embaixo as informacoes de uma forma boa pra
+                   ler" — faixa do logo mais alta, nome em destaque, segmento em texto normal
+                   (nao mais caixa alta espacada), lista com check sem uma caixa por item e o
+                   botao sempre no rodape do cartao. Estilo em .op-* (<style> do topo). */ ?>
+          <article class="op-card">
+            <div class="op-logo<?= (($case['logoBg'] ?? '') === 'escuro') ? ' escuro' : '' ?>">
               <picture>
                 <?php /* source so quando o arquivo existe: <source> apontando pra 404 NAO
          cai no <img>, mostra imagem quebrada */ ?>
@@ -661,43 +683,31 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
                 <img
                   src="<?= htmlspecialchars($case['logoFallback'], ENT_QUOTES, 'UTF-8') ?>"
                   alt="<?= htmlspecialchars($case['name'], ENT_QUOTES, 'UTF-8') ?>"
-                  class="h-14 w-auto max-w-full object-contain sm:h-14"
                   width="<?= (int) $case['logoWidth'] ?>"
                   height="<?= (int) $case['logoHeight'] ?>"
                   loading="lazy"
                 />
               </picture>
             </div>
-
-            <p class="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-white/70"><?= htmlspecialchars($case['segment'], ENT_QUOTES, 'UTF-8') ?></p>
-            <h3 class="mt-1 font-[var(--font-heading)] text-lg font-semibold"><?= htmlspecialchars($case['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-            <p class="mt-2 text-sm leading-relaxed text-white/90"><?= htmlspecialchars($case['summary'], ENT_QUOTES, 'UTF-8') ?></p>
-
-            <ul class="mt-4 grid gap-2 text-sm text-white/90">
+            <div class="op-corpo">
+              <h3 class="op-nome"><?= htmlspecialchars($case['name'], ENT_QUOTES, 'UTF-8') ?></h3>
+              <p class="op-seg"><?= htmlspecialchars($case['segment'], ENT_QUOTES, 'UTF-8') ?></p>
+              <p class="op-resumo"><?= htmlspecialchars($case['summary'], ENT_QUOTES, 'UTF-8') ?></p>
               <?php /* home mostra 4: desde 26/11/2026 os cases trazem 7 a 12 implementacoes
                        recentes, e a lista inteira fica em /cases/ */ ?>
-              <?php foreach (array_slice($case['highlights'], 0, 4) as $highlight): ?>
-                <li class="flex items-start gap-2 rounded-xl border border-white/20 bg-white/5 px-3 py-2"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><?= htmlspecialchars($highlight, ENT_QUOTES, 'UTF-8') ?></span></li>
-              <?php endforeach; ?>
-            </ul>
-
-            <?php if (!empty($case['url'])): ?>
-              <a
-                href="<?= htmlspecialchars($case['url'], ENT_QUOTES, 'UTF-8') ?>"
-                target="_blank"
-                rel="noopener"
-                class="mt-5 inline-flex items-center justify-center rounded-full border border-white/70 px-5 py-2.5 text-sm font-semibold uppercase tracking-wide hover:bg-white/10"
-              >
-                Visitar operação
-              </a>
-            <?php else: ?>
-              <a
-                href="cases/#<?= htmlspecialchars($case['slug'], ENT_QUOTES, 'UTF-8') ?>"
-                class="mt-5 inline-flex items-center justify-center rounded-full border border-white/70 px-5 py-2.5 text-sm font-semibold uppercase tracking-wide hover:bg-white/10"
-              >
-                Ver o case completo
-              </a>
-            <?php endif; ?>
+              <ul class="op-lista">
+                <?php foreach (array_slice($case['highlights'], 0, 4) as $highlight): ?>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><?= htmlspecialchars($highlight, ENT_QUOTES, 'UTF-8') ?></span></li>
+                <?php endforeach; ?>
+              </ul>
+              <div class="op-acao">
+                <?php if (!empty($case['url'])): ?>
+                  <a href="<?= htmlspecialchars($case['url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="op-btn">Visitar operação</a>
+                <?php else: ?>
+                  <a href="cases/#<?= htmlspecialchars($case['slug'], ENT_QUOTES, 'UTF-8') ?>" class="op-btn">Ver o case completo</a>
+                <?php endif; ?>
+              </div>
+            </div>
           </article>
         <?php endforeach; ?>
       </div>
