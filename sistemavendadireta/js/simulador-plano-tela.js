@@ -1627,4 +1627,21 @@
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+
+  // 04/12/2026: "ficou 2 botoes de avancar". O "Continuar" do resumo lateral (fixo, pra
+  // nao precisar descer o passo inteiro) some quando o do rodape do passo entra na tela,
+  // e volta quando ele sai: um so a vista. No celular o lateral ja nao aparece (CSS).
+  (function () {
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        var sec = en.target.closest("section");
+        if (!sec) return;
+        Array.prototype.forEach.call(sec.querySelectorAll(".sim-so-lado"), function (b) {
+          b.classList.toggle("sim-lado-oculto", en.isIntersecting);
+        });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".sim-passo-nav"), function (n) { io.observe(n); });
+  })();
 })();
