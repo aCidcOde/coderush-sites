@@ -339,7 +339,7 @@ function textoVendedor(array $lead, ?array $jr, array $envios, array $org): stri
     $l[] = '*Etapa no painel:* ' . (ROTULO_ETAPA[$lead['status']] ?? $lead['status']);
     $l[] = '*Origem:* ' . $org['rotulo'] . (!empty($lead['utm_campaign']) ? ' · campanha ' . $lead['utm_campaign'] : '');
     if ($jr) {
-        $l[] = '*Entrou por:* ' . ($jr['entrada'] !== '' ? $jr['entrada'] : '—') . ' (' . $jr['origem'] . ', ' . jornadaQuando($jr['primeira']) . ')';
+        $l[] = '*Entrou por:* ' . ($jr['entrada'] !== '' ? $jr['entrada'] : '—') . ', em ' . jornadaQuando($jr['primeira']) . ', vindo de ' . $jr['origem'];
     } elseif (!empty($org['onde'])) {
         $l[] = '*Entrou por:* ' . $org['onde'];
     }
@@ -1835,7 +1835,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                 </p>
                 <p class="card-origem">
                   <span class="mini-tag <?= e($org['classe']) ?>"><?= e($org['rotulo']) ?></span>
-                  <span class="card-onde">na <?= e($org['onde']) ?></span>
+                  <span class="card-onde"><?= $org['onde'] === 'não identificada' ? 'página de entrada não identificada' : 'na ' . e($org['onde']) ?></span>
                 </p>
                 <div class="card-tags">
                   <?php if (!empty($lead['utm_campaign'])): ?><span class="mini-tag"><?= e($lead['utm_campaign']) ?></span><?php endif; ?>
