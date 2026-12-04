@@ -307,6 +307,86 @@ const TEMPERATURAS_IA = ['quente' => 'quente', 'morno' => 'morno', 'frio' => 'fr
 const ROTULO_ETAPA = ['novo' => 'novo', 'zap' => 'WhatsApp', 'qualificado' => 'qualificado', 'demo' => 'reunião',
                       'fechado' => 'venda', 'perdido' => 'perdido', 'teste' => 'teste', 'robo' => 'robô'];
 
+/** Faixa da calculadora de mensalidade (pagina da promocao), por extenso. */
+function faixaFaturamento(string $f): string
+{
+    $mapa = ['ate-50k' => 'até R$ 50 mil/mês', '50k-100k' => 'R$ 50 a 100 mil/mês', '100k-200k' => 'R$ 100 a 200 mil/mês',
+             '200k-350k' => 'R$ 200 a 350 mil/mês', '350k-500k' => 'R$ 350 a 500 mil/mês', '500k-1M' => 'R$ 500 mil a 1 milhão/mês',
+             'acima-1M' => 'acima de R$ 1 milhão/mês'];
+    return $mapa[$f] ?? $f;
+}
+
+/**
+ * Mensagem pronta pro WhatsApp do vendedor (04/12/2026). Usuario: "poe um card pra eu
+ * copiar e colar no zap do Alessandro, que e o vendedor. Traz os dados, quando entrou,
+ * o percurso, a analise, dados de entrada". Formato do WhatsApp: *negrito*, uma linha
+ * por informacao, sem tabela.
+ */
+function textoVendedor(array $lead, ?array $jr, array $envios, array $org): string
+{
+    $nome = trim((string) $lead['nome']);
+    $semNome = in_array($nome, ['', '(clique WhatsApp)', 'Nao informado'], true);
+    $tel = (string) ($lead['telefone'] ?? '');
+    $waLead = preg_replace('/\?text=.*$/', '', passosWhats($lead, ''));
+    $l = ['*Lead SVD — ' . ($semNome ? 'sem nome' : $nome) . '*', ''];
+    if ($tel !== '') {
+        $l[] = '*WhatsApp:* ' . $tel . ($waLead !== '' ? ' — ' . $waLead : '');
+    }
+    if (!empty($lead['email'])) {
+        $l[] = '*E-mail:* ' . $lead['email'];
+    }
+    $l[] = '*Cadastro:* ' . brDateTime($lead['created_at']) . (!empty($lead['servico']) ? ' — ' . preg_replace('/ — .*$/', '', (string) $lead['servico']) : '');
+    $l[] = '*Etapa no painel:* ' . (ROTULO_ETAPA[$lead['status']] ?? $lead['status']);
+    $l[] = '*Origem:* ' . $org['rotulo'] . (!empty($lead['utm_campaign']) ? ' · campanha ' . $lead['utm_campaign'] : '');
+    if ($jr) {
+        $l[] = '*Entrou por:* ' . ($jr['entrada'] !== '' ? $jr['entrada'] : '—') . ' (' . $jr['origem'] . ', ' . jornadaQuando($jr['primeira']) . ')';
+    } elseif (!empty($org['onde'])) {
+        $l[] = '*Entrou por:* ' . $org['onde'];
+    }
+    if (!empty($lead['sim_faturamento'])) {
+        $l[] = '*Faturamento que simulou:* ' . faixaFaturamento((string) $lead['sim_faturamento']);
+    }
+    if (!empty($lead['ia_analise'])) {
+        $l[] = '';
+        $l[] = '*Análise' . (!empty($lead['ia_temperatura']) ? ' (' . $lead['ia_temperatura'] . ')' : '') . ':* ' . $lead['ia_analise'];
+        if (!empty($lead['ia_passo'])) {
+            $l[] = '*Próximo passo:* ' . $lead['ia_passo'];
+        }
+    }
+    $l[] = '';
+    if ($jr) {
+        $l[] = '*Percurso no site:* ' . $jr['visitas'] . ($jr['visitas'] === 1 ? ' visita' : ' visitas') . ' em ' . $jr['dias'] . ($jr['dias'] === 1 ? ' dia' : ' dias')
+            . ($jr['depois'] > 0 ? ', voltou ' . $jr['depois'] . 'x depois do cadastro' : '');
+        foreach (array_slice(array_reverse($jr['lista']), 0, 6) as $v) {
+            $fez = array_values(array_unique(array_map(static fn ($ev) => JORNADA_MARCOS[$ev['nome']], $v['eventos'])));
+            $l[] = '• ' . jornadaQuando($v['inicio']) . ' — ' . ($v['origem'] !== '' ? $v['origem'] : 'origem ?') . ($v['tela'] !== '' ? ', ' . $v['tela'] : '')
+                . ($v['seg'] >= 10 ? ', ' . jornadaDuracao($v['seg']) : '')
+                . ($v['paginas'] ? ': ' . implode(' → ', array_slice(array_values(array_unique($v['paginas'])), 0, 5)) : '')
+                . ($fez ? ' | ' . implode(', ', $fez) : '');
+        }
+    } else {
+        $l[] = '*Percurso no site:* não registrado (cadastro antes de 03/12 ou navegador sem cookie)';
+    }
+    $emails = array_values(array_filter($envios, static fn ($x) => $x['tipo'] === 'email'));
+    if ($emails || !empty($lead['optout_em'])) {
+        $l[] = '';
+        $partes = [];
+        foreach ($emails as $e) {
+            $partes[] = strtoupper(str_replace('d', 'D+', (string) $e['chave'])) . ' ' . date('d/m', (int) strtotime((string) $e['em']))
+                . (!empty($e['clique_em']) ? ' (clicou em ' . rotuloCliqueEmail((string) ($e['clique_url'] ?? '')) . ')' : (!empty($e['aberto_em']) ? ' (abriu)' : ' (não abriu)'));
+        }
+        $l[] = '*E-mails:* ' . ($partes ? implode(' · ', $partes) : '') . (!empty($lead['optout_em']) ? ($partes ? ' · ' : '') . 'pediu pra não receber' : '');
+    }
+    $passo = proximoPasso($lead, $jr);
+    $msg = $passo['msg'] ?? passosMensagem('d1', $lead, $jr);
+    $l[] = '';
+    $l[] = '*Mensagem sugerida pra mandar pro lead:*';
+    $l[] = $msg;
+    $l[] = '';
+    $l[] = 'Painel: https://sistemavendadireta.com.br/painel-leads/?aba=funil#lead-' . (int) $lead['id'];
+    return implode("\n", $l);
+}
+
 /** Pra onde o clique do e-mail levou, em uma palavra. */
 function rotuloCliqueEmail(string $url): string
 {
@@ -774,7 +854,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .mini-tag.tag-ev-compartilhar { background: rgba(125,211,252,.18); color: #7dd3fc; }
     .mini-tag.tag-ev-comparar { background: rgba(252,211,77,.18); color: #fde68a; }
     /* cartao enxuto + modal do lead (03/12/2026) */
-    button.card-mini { display: grid; gap: 5px; width: 100%; margin: 0; padding: 11px 12px; text-align: left; font: inherit; font-weight: 400;
+    /* espaco entre os cartoes da coluna (usuario, 04/12: "descola os cards") */
+    button.card-mini { display: grid; gap: 5px; width: 100%; margin: 0 0 10px; padding: 11px 12px; text-align: left; font: inherit; font-weight: 400;
       color: #fff; background: var(--card); border: 1px solid var(--line); border-radius: 13px; cursor: pointer; box-shadow: none; }
     button.card-mini:hover { border-color: rgba(252,211,77,.55); transform: translateY(-1px); box-shadow: none; }
     button.card-mini:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
@@ -811,6 +892,12 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .lead-entrada { margin-top: 8px !important; font-size: 12.5px; }
     .lead-emails { margin: 0; padding-left: 16px; display: grid; gap: 5px; font-size: 12.5px; }
     .lead-acoes { margin: 14px 20px 18px; }
+    .lead-vendedor { margin: 14px 20px 0; border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.06); }
+    .lead-vendedor h4 { color: var(--green); }
+    .lead-msg { margin: 0 0 10px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.55 ui-monospace, Menlo, Consolas, monospace;
+      color: rgba(255,255,255,.9); background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .lead-vendedor .jr-copiar { font: inherit; font-size: 12px; padding: 6px 13px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.1); color: #fff; cursor: pointer; transform: none; box-shadow: none; width: auto; margin: 0; }
     .lead-lgpd { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
     .lead-lgpd button { width: auto; margin: 0; padding: 5px 12px; font-size: 11px; font-weight: 600; border-radius: 99px;
       background: transparent; color: #fca5a5; border: 1px solid rgba(248,113,113,.45); box-shadow: none; }
@@ -1826,6 +1913,16 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                     </section>
                   </div>
                 </div>
+                <?php $txtVend = textoVendedor($lead, $jr, $envL, $org); ?>
+                <section class="lead-sec lead-vendedor">
+                  <h4>Mandar pro vendedor</h4>
+                  <p class="muted lead-nota" style="margin:0 0 8px !important;">Mensagem pronta pro WhatsApp: dados, entrada, percurso, análise e o que mandar pro lead.</p>
+                  <pre class="lead-msg"><?= e($txtVend) ?></pre>
+                  <div class="passo-acoes">
+                    <button type="button" class="jr-copiar" data-copiar="<?= e($txtVend) ?>">copiar mensagem</button>
+                    <a class="passo-btn" href="https://wa.me/?text=<?= e(rawurlencode($txtVend)) ?>" target="_blank" rel="noopener"><?= icon('zap') ?> Abrir no WhatsApp e escolher o vendedor</a>
+                  </div>
+                </section>
                 <section class="lead-sec lead-acoes">
                   <h4>Ações</h4>
                 <form method="post" class="form-nome">
