@@ -418,7 +418,10 @@ não tem interesse. Para a leitura da campanha isso muda três coisas:
   chegada — **nunca apontar sitelink pra domínio fora do site**: o clique some do
   GA4 e não há onde capturar o contato. Anúncio: "Veja a Demonstração Agora"
   (título fixo na posição 2) e destaque "Demonstração na hora". Calculadora e
-  simulador continuam sem cadastro.
+  simulador continuavam sem cadastro (até 02/12: o simulador passou a pedir nome e
+  WhatsApp; em 03/12 entrou a porta "conversa com IA" no topo da home, que só pede o
+  WhatsApp — `generate_lead` com `metodo=simulador` / `metodo=ia`). A calculadora de
+  preço das páginas de segmento segue sem cadastro.
 - **Nenhum link aponta pro painel (27/11, tarde).** Todo botão de demonstração
   (home, LPs, simulador, posts, blog-bot) vai pra `/demonstracao/?de=<botão>`,
   página `noindex` que abre o cadastro na chegada; o endereço do painel só sai do
@@ -431,6 +434,18 @@ não tem interesse. Para a leitura da campanha isso muda três coisas:
 - **Comparar antes/depois com a mesma régua:** antes, `demo_click` contava todo
   clique no link; agora conta só quem passou do cadastro. Queda de `demo_click`
   é esperada — a medida de sucesso é `generate_lead` com `metodo=demo`.
+
+### Leitura de 04/12/2026: a promoção de fim de ano acertou o clique
+
+Números da campanha "SVD - Promocao Fim de Ano", 27/11 a 03/12 (R$ 30/dia):
+- **Investimento e cliques:** R$ 221, 45 cliques, CTR de 9,9% e CPC de R$ 4,92.
+- **Conversões:** 3 no Ads (R$ 74 cada). Batem com o banco até 03/12. O lead de 04/12 ainda não tinha entrado no Ads, por causa do atraso GA4 → Ads (ler conversão com 1 a 2 dias de folga).
+- **Qualidade:** os 2 leads de 29/11 viraram "perdido"; os de 03/12 e 04/12 estão qualificados. A demonstração e o cadastro antes do WhatsApp trazem gente com nome, e o comercial consegue conversar.
+- **Verba:** parcela de impressões de 45% e **22% perdidos por orçamento**. Há demanda sem atender com R$ 30/dia. Subir verba é decisão do usuário; registrar a sugestão, não mexer.
+- **Régua desde 03/12 (painel de leads):** quem lê a campanha usa a aba **Interesse**:
+  - ela conta pessoas e visitas engajadas, porque o "Direct" do GA4 é quase todo robô (71 sessões, 4 engajadas numa semana);
+  - o modal de cada lead mostra a jornada, a análise diária e o "voltou ao site", e serve para julgar a qualidade do clique pago;
+  - a página de entrada das campanhas está em "De onde vêm e o que fazem": /sistema-mmn e /sistema-venda-direta.
 
 ### Pausar sem desmontar
 
