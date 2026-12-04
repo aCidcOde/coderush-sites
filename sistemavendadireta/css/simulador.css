@@ -60,11 +60,17 @@
 .sim-in.curto { width: 92px; }
 .sim-moeda { position: relative; display: block; }
 .sim-sufixo { position: relative; display: block; }
-.sim-sufixo > .sim-in { padding-right: 46px; font-variant-numeric: tabular-nums; }
-.sim-sufixo > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; font-size: .85rem; color: var(--sim-text-2); pointer-events: none; }
+/* 04/12/2026: "%" e "pts" grudados no fim do campo, "R$" no comeco — pedaco do proprio
+   campo (fundo e divisor), nao texto solto. Campos de texto: sem as setinhas do number. */
+.sim-sufixo > .sim-in { padding-right: 54px; font-variant-numeric: tabular-nums; }
+.sim-sufixo > i, .sim-moeda > i { position: absolute; top: 1px; bottom: 1px; display: flex; align-items: center; justify-content: center; min-width: 40px; padding: 0 10px;
+  font-style: normal; font-weight: 700; font-size: .85rem; color: var(--sim-text); background: rgba(255, 255, 255, .12); pointer-events: none; }
+.sim-sufixo > i { right: 1px; border-left: 1px solid rgba(255, 255, 255, .2); border-radius: 0 11px 11px 0; }
 .sim-eq { display: block; margin-top: 4px; font-size: .78rem; font-weight: 600; color: #fde68a; }
-.sim-moeda > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; font-size: .95rem; color: var(--sim-text-2); pointer-events: none; }
-.sim-moeda > .sim-in { padding-left: 40px; font-variant-numeric: tabular-nums; }
+.sim-moeda > i { left: 1px; border-right: 1px solid rgba(255, 255, 255, .2); border-radius: 11px 0 0 11px; }
+.sim-moeda > .sim-in { padding-left: 54px; font-variant-numeric: tabular-nums; }
+.sim-niveis .sim-sufixo > .sim-in { padding-right: 30px; }
+.sim-niveis .sim-sufixo > i { min-width: 24px; padding: 0 6px; font-size: .75rem; }
 select.sim-in option { color: #111; }
 .sim-campo { display: block; }
 .sim-campo > span { display: flex; justify-content: space-between; gap: 8px; font-size: .82rem; color: var(--sim-text-2); margin-bottom: 5px; }

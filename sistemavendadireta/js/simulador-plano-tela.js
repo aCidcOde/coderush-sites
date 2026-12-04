@@ -405,6 +405,24 @@
     var dig = String(txt).replace(/\D/g, "").slice(-12);
     return (parseInt(dig || "0", 10) || 0) / Math.pow(10, casas);
   }
+  // numero com virgula (04/12/2026). Usuario: "% [...] com mascara com virgula pro cara
+  // digitar o valor quebrado [...] campo text pra nao ter o pra cima e pra baixo do input
+  // number". % e pontos: mascara livre ("12,5"; ponto vira virgula); fora do foco, milhar
+  // separado ("900.000"). O valor guardado continua numero (a conta e o link nao mudam).
+  function fmtNum(v, casas, agrupar) {
+    return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas, useGrouping: !!agrupar }).format(+v || 0);
+  }
+  function lerNum(txt) { var v = parseFloat(String(txt).replace(/\./g, "").replace(",", ".")); return isFinite(v) ? v : NaN; }
+  function mascaraNum(el) {
+    var casas = +el.dataset.num, s = String(el.value).replace(/\./g, ",").replace(/[^\d,]/g, ""), i = s.indexOf(",");
+    if (i >= 0) s = casas ? s.slice(0, i + 1) + s.slice(i + 1).replace(/,/g, "").slice(0, casas) : s.slice(0, i);
+    if (s !== el.value) { el.value = s; try { el.setSelectionRange(s.length, s.length); } catch (e) {} }
+  }
+  function inNum(path, v, casas, extra) {
+    return '<input class="sim-in" type="text" inputmode="' + (casas ? "decimal" : "numeric") + '" autocomplete="off"' +
+      (path ? ' data-path="' + path + '"' : "") + ' data-num="' + casas + '" value="' + (v == null || v === "" ? "" : fmtNum(v, casas, true)) + '"' + (extra || "") + ">";
+  }
+  function comSufixo(input, suf) { return '<span class="sim-sufixo">' + input + '<i aria-hidden="true">' + esc(suf) + "</i></span>"; }
   function fmtPts(v) { return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(+v || 0); }
   function textoEqPts(v) { return "= " + brl2((+v || 0) * estado.cfg.economia.reaisPorPB) + " em compras"; }
   function textoEqReais(v) { return "≈ " + fmtPts(v) + " pontos"; }
@@ -439,7 +457,7 @@
     // regra em pontos: "pts" dentro do campo e o valor em reais embaixo
     if (!opc.tipo && opc.un === "PB") {
       return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + "</span>" +
-        '<span class="sim-sufixo"><input class="sim-in" type="number" inputmode="decimal" data-path="' + path + '" value="' + esc(v) + '" min="0" step="any"' + est + '><i aria-hidden="true">pts</i></span>' +
+        comSufixo(inNum(path, v, 2, est), "pts") +
         (opc.semReais ? "" : '<small class="sim-eq" data-eq-pts="' + path + '">' + textoEqPts(v) + "</small>") + ajuda + "</label>";
     }
     if (opc.tipo === "check") {
@@ -455,14 +473,18 @@
       return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + '</span><input class="sim-in" data-texto="1" data-path="' + path + '"' + est + ' value="' + esc(v) + '" maxlength="' + (opc.max || 80) + '"' +
         (opc.placeholder ? ' placeholder="' + esc(opc.placeholder) + '"' : "") + ">" + ajuda + "</label>";
     }
-    return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + un + '</span><input class="sim-in" type="number" inputmode="decimal" data-path="' + path + '" value="' + esc(v) + '"' +
-      (opc.min != null ? ' min="' + opc.min + '"' : "") + (opc.max != null ? ' max="' + opc.max + '"' : "") + ' step="' + (opc.step || "any") + '">' + ajuda + "</label>";
+    // %: o simbolo vai grudado no campo; o resto da unidade ("dos pontos") fica no rotulo
+    var ePct = opc.un && /^%/.test(opc.un), resto = ePct ? opc.un.replace(/^%\s*/, "") : opc.un;
+    var casasN = opc.casas != null ? opc.casas : (opc.step === 1 ? 0 : 2);
+    var inp = inNum(path, v, casasN, est);
+    return '<label class="sim-campo"><span>' + esc(rotulo) + ajudaQ(path, rotulo) + (resto ? "<small>" + esc(resto) + "</small>" : "") + "</span>" +
+      (ePct ? comSufixo(inp, "%") : inp) + ajuda + "</label>";
   }
   // tabela de niveis ou geracoes, com botoes de por e tirar
   function tabelaNiveis(path, rot, plural, max) {
     var arr = obter(path);
     return '<div class="sim-niveis">' + arr.map(function (v, i) {
-      return '<label><span>' + rot + " " + (i + 1) + '</span><input class="sim-in" type="number" step="any" min="0" data-path="' + path + "." + i + '" value="' + v + '" aria-label="' + rot + " " + (i + 1) + ', em %"></label>';
+      return '<label><span>' + rot + " " + (i + 1) + "</span>" + comSufixo(inNum(path + "." + i, v, 2, ' aria-label="' + rot + " " + (i + 1) + ', em %"'), "%") + "</label>";
     }).join("") + "</div>" +
       '<div class="sim-mini-acoes">' +
       '<button type="button" class="sim-mini" data-acao="mais" data-lista="' + path + '"' + (arr.length >= max ? " disabled" : "") + ">+ " + rot.toLowerCase() + "</button>" +
@@ -498,7 +520,22 @@
   document.addEventListener("focusin", function (ev) {
     var el = ev.target;
     if (el && el.dataset && el.dataset.moeda != null) setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
+    // numero: no foco, sem o ponto do milhar (edita "900000"), e ja selecionado
+    if (el && el.dataset && el.dataset.num != null) {
+      var n = lerNum(el.value);
+      if (isFinite(n)) el.value = fmtNum(n, +el.dataset.num, false);
+      setTimeout(function () { try { el.select(); } catch (e) {} }, 0);
+    }
   });
+  // campos sem data-path (conferencia da carreira): mascara antes de quem le o valor
+  document.addEventListener("input", function (ev) {
+    var el = ev.target;
+    if (el && el.dataset && el.dataset.num != null && !el.dataset.path) mascaraNum(el);
+  }, true);
+  document.addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (el && el.dataset && el.dataset.num != null && !el.dataset.path) { var n = lerNum(el.value); if (isFinite(n)) el.value = fmtNum(n, +el.dataset.num, true); }
+  }, true);
   document.addEventListener("change", aoMudar);
   function aoMudar(ev) {
     var el = ev.target;
@@ -517,6 +554,11 @@
         el.value = fmtMoeda(reaisDigitados, casas);
         try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
       }
+    } else if (el.dataset.num != null) {
+      if (ev.type === "input") mascaraNum(el);
+      v = lerNum(el.value);
+      if (!isFinite(v)) return;
+      if (ev.type === "change") el.value = fmtNum(v, +el.dataset.num, true);
     } else {
       v = parseFloat(String(el.value).replace(",", "."));
       if (!isFinite(v)) return;
@@ -763,9 +805,9 @@
 
   // calculadora de carreira: a pessoa testa a propria rede
   function renderCarreira() {
-    var cfg = estado.cfg, pessoal = parseFloat($("#c-pessoal").value) || 0;
-    var compra = parseFloat($("#c-compra").value) || 0;
-    var linhas = $$("#c-linhas input").map(function (i) { return parseFloat(i.value) || 0; });
+    var cfg = estado.cfg, pessoal = lerNum($("#c-pessoal").value) || 0;
+    var compra = lerNum($("#c-compra").value) || 0;
+    var linhas = $$("#c-linhas input").map(function (i) { return lerNum(i.value) || 0; });
     var t = SIM.tituloAlcancado(pessoal, linhas, cfg.titulos);
     var prof = SIM.profundidadePorCompras([compra], cfg.ativacao, cfg.bonus.rede.niveis.length);
     var carreira = cfg.bonus.carreira.ligado && !cfg.bonus.pool.cenarioAlternativo;
@@ -1031,7 +1073,7 @@
       c.titulos.map(function (t, i) {
         return '<tr><td><span class="sim-cor" style="background:' + corTitulo(i) + '"></span> <input class="sim-in" data-texto="1" data-estrutural="change" data-path="titulos.' + i + '.nome" value="' + esc(t.nome) + '" maxlength="30" aria-label="Nome do título ' + (i + 1) + '"></td>' +
           ["meta", "vml", "linhas", "taxa"].map(function (f) {
-            return '<td><input class="sim-in curto" type="number" step="any" min="0" data-path="titulos.' + i + "." + f + '" value="' + esc(t[f]) + '" aria-label="' + esc(t.nome) + ", " + ROT_TIT[f] + '"></td>';
+            return "<td>" + inNum("titulos." + i + "." + f, t[f], f === "linhas" ? 0 : 2, ' aria-label="' + esc(t.nome) + ", " + ROT_TIT[f] + '"').replace('class="sim-in"', 'class="sim-in curto"') + "</td>";
           }).join("") +
           "<td>" + (n > 1 ? '<button type="button" class="sim-mini" data-acao="tirar" data-lista="titulos" data-i="' + i + '" aria-label="Tirar o título ' + esc(t.nome) + '">✕</button>' : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
@@ -1439,7 +1481,10 @@
     $$("[data-path]").forEach(function (el) {
       if (el.closest("#b-lista") || el.closest("#p-grupos") || el.closest("#p-cenarios") || el.closest("#pl-blocos")) return;
       var v = obter(el.dataset.path);
-      if (el.type === "checkbox") el.checked = !!v; else el.value = v == null ? "" : v;
+      if (el.type === "checkbox") el.checked = !!v;
+      else if (el.dataset.num != null) el.value = v == null ? "" : fmtNum(v, +el.dataset.num, true);
+      else if (el.dataset.moeda != null && !el.dataset.pts) el.value = fmtMoeda(v, +el.dataset.moeda);
+      else if (!el.dataset.pts) el.value = v == null ? "" : v;
     });
     montarModelos(); montarPlano(); montarBonus(); montarPremissas(); renderTitulosEmpresa(); atualizar();
   }
@@ -1520,7 +1565,7 @@
     // calculadora de carreira
     function linhaCarreira(v) {
       var l = document.createElement("label"); l.className = "sim-campo";
-      l.innerHTML = "<span>Linha " + ($$("#c-linhas label").length + 1) + '<small>pontos no mês</small></span><input class="sim-in" type="number" min="0" step="any" value="' + v + '">';
+      l.innerHTML = "<span>Linha " + ($$("#c-linhas label").length + 1) + "<small>pontos no mês</small></span>" + comSufixo(inNum("", v, 2), "pts");
       $("#c-linhas").appendChild(l);
     }
     [900, 700, 400].forEach(linhaCarreira);

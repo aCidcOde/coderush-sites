@@ -339,8 +339,8 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
         <div class="sim-grid sim-g2" style="margin-top:12px">
           <div>
             <div class="sim-grid sim-g2">
-              <label class="sim-campo"><span>Seu volume pessoal<small>pontos no mês</small></span><input id="c-pessoal" class="sim-in" type="number" min="0" step="any" value="100" /></label>
-              <label class="sim-campo"><span>Sua maior compra única<small>pontos</small></span><input id="c-compra" class="sim-in" type="number" min="0" step="any" value="65" /></label>
+              <label class="sim-campo"><span>Seu volume pessoal<small>pontos no mês</small></span><span class="sim-sufixo"><input id="c-pessoal" class="sim-in" type="text" inputmode="decimal" autocomplete="off" data-num="2" value="100" /><i aria-hidden="true">pts</i></span></label>
+              <label class="sim-campo"><span>Sua maior compra única<small>pontos</small></span><span class="sim-sufixo"><input id="c-compra" class="sim-in" type="text" inputmode="decimal" autocomplete="off" data-num="2" value="65" /><i aria-hidden="true">pts</i></span></label>
             </div>
             <div id="c-linhas" class="sim-grid sim-g2" style="margin-top:10px"></div>
             <div class="nao-imprime" style="display:flex;gap:8px;margin-top:10px">
