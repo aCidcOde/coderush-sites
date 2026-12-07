@@ -22,7 +22,7 @@ return [
     [
         'data' => '2026-12-07',
         'area' => 'medicao',
-        'titulo' => 'Google Tag Manager em todas as páginas; o GA4 passa a vir pelo GTM',
+        'titulo' => 'Google Tag Manager em todas as páginas; GA4 e Google Ads passam a vir só pelo GTM',
         'porque' => 'O pessoal do Google criou o contêiner GTM-5GVDDWJR na reunião. Usuário: "adicionar isso em '
             . 'todas as paginas" e "pode remover o analytics do site, senão dá conflito.. vou pôr no tag manager" '
             . '/ "remove só o analytics" (avisado antes de que o GA4 ficaria sem medição até a tag ser publicada no GTM).',
@@ -33,7 +33,13 @@ return [
             . 'GA4 vindo do GTM, os eventos do site (generate_lead, whatsapp_click, whatsapp_botao, demo_click…) iam '
             . 'só pro Google Ads e o GA4 recebia só a page_view. O gtag() do site passou a mandar todo evento sem '
             . 'destino com send_to do GA4, e eles voltaram a chegar. NÃO criar no GTM tag de evento que o site já '
-            . 'manda nem conversão de WhatsApp: conta em dobro. Voltar o GA4 pro código: SVD_GA4_PELO_GTM = false.',
+            . 'manda nem conversão de WhatsApp: conta em dobro. Voltar o GA4 pro código: SVD_GA4_PELO_GTM = false. '
+            . 'Na sequência o usuário pediu o mesmo pro Google Ads ("tem que remover as do google ads, vai ficar só pelo '
+            . 'tag manager"): a tag AW e a conversão do WhatsApp saíram do código. Pro GTM o site manda no dataLayer '
+            . 'svd_whatsapp_aberto (WhatsApp abriu, depois do cadastro), svd_cadastro e svd_demo_aberta, com svd_pagina, '
+            . 'svd_botao e svd_metodo. A conversão do WhatsApp no GTM tem que usar o svd_whatsapp_aberto (rótulo '
+            . 'k1oFCNfL9M8CELiu0eUD) e o Vinculador de conversões em todas as páginas. Até a consultora publicar, a '
+            . 'conversão do WhatsApp não dispara. Voltar: SVD_ADS_PELO_GTM = false.',
     ],
     [
         'data' => '2026-12-07',

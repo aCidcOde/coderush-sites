@@ -56,6 +56,19 @@ senao conta em dobro).
 */
 const SVD_GA4_PELO_GTM = true;
 
+/*
+GOOGLE ADS PELO GTM — 07/12/2026, logo depois do GA4. O usuario, com a consultora
+do Google: "tem que remover as do google ads, vai ficar so pelo tag manager".
+Sai do codigo a tag AW-1018451768 e a conversao "Whatsapp - Sistema Venda Direta"
+(svdConversaoAds vira no-op). No GTM a conversao usa o acionador de evento
+personalizado svd_whatsapp_aberto (inc/zap-gate.php) — nunca "clique em wa.me",
+que conta quem desiste na caixa de cadastro — com ID 1018451768 e rotulo
+k1oFCNfL9M8CELiu0eUD, mais o Vinculador de conversoes em todas as paginas (e ele
+que grava o _gcl_aw; sem ele a conversao perde o anuncio).
+Voltar o Ads pro codigo: SVD_ADS_PELO_GTM = false (e pausar a tag do Ads no GTM).
+*/
+const SVD_ADS_PELO_GTM = true;
+
 if (SVD_GA4_ID !== ''): ?>
 <!-- Google tag (gtag.js) -->
 <?php /*
@@ -113,9 +126,14 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
 <?php if (!SVD_GA4_PELO_GTM): ?>
   gtag('config', '<?= htmlspecialchars(SVD_GA4_ID, ENT_QUOTES, 'UTF-8') ?>');
 <?php endif; ?>
-  // Google Ads (07/12/2026) — ver SVD_ADS_ID no topo
+  // quem e medido (07/12/2026): fora equipe, robo e quem desligou a medicao.
+  // Vale pro Ads no codigo (se SVD_ADS_PELO_GTM = false) e pro GTM.
   var svdAds = !svdInterno;
   try { if (localStorage.getItem("svd-sem-medicao") === "1") svdAds = false; } catch (e) {}
+<?php if (SVD_ADS_PELO_GTM): ?>
+  // Google Ads pelo GTM — ver SVD_ADS_PELO_GTM no topo. Sem tag nem conversao aqui.
+  window.svdConversaoAds = function () {};
+<?php else: ?>
 <?php if (SVD_GA4_PELO_GTM): ?>
   // sem o GA4 no codigo, a biblioteca do gtag vem pela tag do Ads (so pra quem e medido)
   if (svdAds) {
@@ -132,6 +150,7 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
     var alvo = (<?= json_encode(SVD_ADS_CONVERSOES, JSON_UNESCAPED_SLASHES) ?>)[tipo];
     if (svdAds && alvo && typeof gtag === "function") gtag("event", "conversion", { send_to: alvo, transport_type: "beacon" });
   };
+<?php endif; ?>
   // Google Tag Manager (07/12/2026) — ver SVD_GTM_ID no topo
   if (svdAds || /[?&]gtm_debug=/.test(location.search)) {
     (function (d) {

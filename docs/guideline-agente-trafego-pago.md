@@ -544,6 +544,14 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - O **GA4 passou a vir pelo GTM**, a pedido do usuário. Com o GA4 do GTM, `gtag('event')` sem `send_to` ia só para o Ads, e o GA4 recebia só a page_view. O `gtag()` do site agora acrescenta `send_to` do GA4 em todo evento sem destino.
 - **No GTM, não criar tag de evento que o site já manda nem conversão de WhatsApp**: conta em dobro.
 - Voltar o GA4 para o código: `SVD_GA4_PELO_GTM = false`, e apagar a tag do GA4 no GTM.
+- **O Google Ads também saiu do código** (`SVD_ADS_PELO_GTM`), a pedido do usuário com a consultora do Google. A página só carrega o GTM.
+- Acionadores que o site manda no `dataLayer` para o GTM (`inc/zap-gate.php`), com `svd_pagina`, `svd_botao` e `svd_metodo`:
+  - `svd_whatsapp_aberto`: o WhatsApp abriu, depois do cadastro;
+  - `svd_cadastro`;
+  - `svd_demo_aberta`.
+- A conversão "Whatsapp - Sistema Venda Direta" no GTM: tag de conversão do Ads com ID `1018451768` e rótulo `k1oFCNfL9M8CELiu0eUD`, acionador de evento personalizado `svd_whatsapp_aberto`, e o **Vinculador de conversões** em todas as páginas. Nunca usar o acionador de clique em `wa.me`: ele conta quem desiste na caixa de cadastro.
+- Enquanto não estiver publicado no GTM, a conversão não dispara.
+- Conversão otimizada (telefone/e-mail) pelo GTM ainda não está montada: o site só faz o `gtag('set','user_data')`.
 - O `gbraid`/`wbraid` (iPhone, YouTube/Discover) vira `google/cpc` na atribuição. Antes, esse lead entrava como direto.
 
 ### Pausar sem desmontar
