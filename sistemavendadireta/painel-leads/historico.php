@@ -39,7 +39,11 @@ return [
             . 'svd_whatsapp_aberto (WhatsApp abriu, depois do cadastro), svd_cadastro e svd_demo_aberta, com svd_pagina, '
             . 'svd_botao e svd_metodo. A conversão do WhatsApp no GTM tem que usar o svd_whatsapp_aberto (rótulo '
             . 'k1oFCNfL9M8CELiu0eUD) e o Vinculador de conversões em todas as páginas. Até a consultora publicar, a '
-            . 'conversão do WhatsApp não dispara. Voltar: SVD_ADS_PELO_GTM = false.',
+            . 'conversão do WhatsApp não dispara. Voltar: SVD_ADS_PELO_GTM = false. Formulário: o acionador de envio de '
+            . 'formulário do GTM disparava, mas a página troca na hora e o pedido principal da conversão se perdia '
+            . '(teste no Chrome); o site passou a mandar svd_formulario_enviado na tela de sucesso (?mail=ok), uma vez por '
+            . 'sessão. Visto no mesmo teste: a tag do Ads do GTM manda remarketing (rmkt/collect), e a /privacidade/ diz '
+            . 'que não usamos dado pra anúncio personalizado — decidir: desligar no GTM ou atualizar a política.',
     ],
     [
         'data' => '2026-12-07',

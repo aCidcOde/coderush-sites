@@ -551,6 +551,8 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
   - `svd_demo_aberta`.
 - A conversão "Whatsapp - Sistema Venda Direta" no GTM: tag de conversão do Ads com ID `1018451768` e rótulo `k1oFCNfL9M8CELiu0eUD`, acionador de evento personalizado `svd_whatsapp_aberto`, e o **Vinculador de conversões** em todas as páginas. Nunca usar o acionador de clique em `wa.me`: ele conta quem desiste na caixa de cadastro.
 - Enquanto não estiver publicado no GTM, a conversão não dispara.
+- **Formulário da página:** o acionador de envio de formulário do GTM perde o pedido principal da conversão, porque a página troca na hora (POST e redirect). O teste no Chrome mostrou só o `1p-conversion` saindo. Use `svd_formulario_enviado`, que o `inc/analytics.php` manda na tela de sucesso (`?mail=ok`), uma vez por sessão.
+- **A tag do Ads no GTM manda remarketing** (`rmkt/collect`, `viewthroughconversion`), mas a /privacidade/ diz que não usamos dado para anúncio personalizado. Ou desliga a personalização no GTM, ou atualiza a política. Decisão do usuário.
 - Conversão otimizada (telefone/e-mail) pelo GTM ainda não está montada: o site só faz o `gtag('set','user_data')`.
 - O `gbraid`/`wbraid` (iPhone, YouTube/Discover) vira `google/cpc` na atribuição. Antes, esse lead entrava como direto.
 

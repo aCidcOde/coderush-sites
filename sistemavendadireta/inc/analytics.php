@@ -160,6 +160,20 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
       d.head.appendChild(s);
     })(document);
   }
+  // Formulario da pagina aceito (07/12/2026): o enviar-contato.php grava o lead e volta
+  // com ?mail=ok. Acionador do GTM pra conversao "Formulario Contato - SVD": o de envio
+  // de formulario do GTM disparava, mas a pagina troca na hora (POST + redirect) e o
+  // pedido principal da conversao se perdia (teste no Chrome: so o 1p-conversion saia).
+  // Uma vez por endereco na sessao: recarregar a tela de sucesso nao conta de novo.
+  try {
+    if (/[?&]mail=ok(&|$)/.test(location.search)) {
+      var svdFormOk = "svd-form-ok:" + location.pathname + location.search;
+      if (!sessionStorage.getItem(svdFormOk)) {
+        sessionStorage.setItem(svdFormOk, "1");
+        dataLayer.push({ event: "svd_formulario_enviado", svd_pagina: location.pathname });
+      }
+    }
+  } catch (e) {}
 </script>
 <?php endif; ?>
 <?php /* jornada do visitante (03/12/2026): por onde andou, quantas vezes voltou — inc/jornada.php */ ?>
