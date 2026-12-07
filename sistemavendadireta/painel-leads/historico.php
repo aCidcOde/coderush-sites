@@ -20,6 +20,78 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-07',
+        'area' => 'medicao',
+        'titulo' => 'Google Tag Manager em todas as páginas; o GA4 passa a vir pelo GTM',
+        'porque' => 'O pessoal do Google criou o contêiner GTM-5GVDDWJR na reunião. Usuário: "adicionar isso em '
+            . 'todas as paginas" e "pode remover o analytics do site, senão dá conflito.. vou pôr no tag manager" '
+            . '/ "remove só o analytics" (avisado antes de que o GA4 ficaria sem medição até a tag ser publicada no GTM).',
+        'efeito' => 'GTM carrega pelo inc/analytics.php, fora pra equipe, robô e quem desligou a medição (o Tag '
+            . 'Assistant com ?gtm_debug= carrega sempre). Os 23 posts usavam um bloco de GA4 próprio, sem a tag do '
+            . 'Google Ads (a conversão do WhatsApp não disparava neles) e, nos 21 anteriores a 03/12, sem o "desligar '
+            . 'a medição"; agora carregam o mesmo include, e o template do blog-bot também. Teste no Chrome: com o '
+            . 'GA4 vindo do GTM, os eventos do site (generate_lead, whatsapp_click, whatsapp_botao, demo_click…) iam '
+            . 'só pro Google Ads e o GA4 recebia só a page_view. O gtag() do site passou a mandar todo evento sem '
+            . 'destino com send_to do GA4, e eles voltaram a chegar. NÃO criar no GTM tag de evento que o site já '
+            . 'manda nem conversão de WhatsApp: conta em dobro. Voltar o GA4 pro código: SVD_GA4_PELO_GTM = false.',
+    ],
+    [
+        'data' => '2026-12-07',
+        'area' => 'ads',
+        'titulo' => 'Performance Max criada com o Google: "SVD - Performance MAX", R$ 20/dia, maximizar conversões',
+        'porque' => 'Proposta do especialista do Google na reunião de 07/12 (criada às 15h20): levar o anúncio '
+            . 'além da Pesquisa (YouTube, Display, Gmail, Discover, Maps). Contraria o "não aceitar Performance Max '
+            . 'agora" da pauta; decisão do usuário com o Google.',
+        'efeito' => 'Verba própria de R$ 20/dia, sem data de fim, Brasil (presença OU interesse), português. 1 grupo '
+            . 'de recursos (final: home, com expansão de URL ligada): 15 títulos, 5 títulos longos, 5 descrições, '
+            . '18 imagens (9 geradas pela IA do Google, 7 de banco de imagem, 2 telas antigas da loja de 2023, uma '
+            . 'com marca d\'água iStock), 6 vídeos do YouTube gerados pelo Google, logo, WhatsApp. Sinal de público: '
+            . '12 temas de busca voltados a indústria/fabricante B2B + 1 público. Exclui 18–24 e 65+ anos e a renda '
+            . '50% mais baixa. Sem palavra negativa (as 146 da Pesquisa não valem aqui). Metas da campanha: lead, '
+            . 'contato (WhatsApp), compra e ligação. Leitura: automation/ads/pmax.py.',
+    ],
+    [
+        'data' => '2026-12-07',
+        'area' => 'ads',
+        'titulo' => 'Reunião com o Google: Pesquisa em maximizar conversões, verba R$ 30 → R$ 20, AI Max e WhatsApp no anúncio',
+        'porque' => 'Ajustes feitos pelo especialista do Google com o usuário na reunião de 07/12 (14h33–15h20). '
+            . 'De manhã a leitura era perda por ranking de 39–55% com verba sobrando.',
+        'efeito' => 'Lance: maximizar cliques (teto R$ 10) → maximizar conversões, sem CPA alvo; entrou em '
+            . 'aprendizado. Verba R$ 30 → R$ 20/dia (total da conta com a PMax: R$ 40/dia). AI Max ligado: busca '
+            . 'além das palavras-chave, textos gerados pelo Google e expansão de URL final; termos proibidos nesses '
+            . 'textos: ChatGPT, Ferramenta Gratuita, Grátis. WhatsApp no anúncio (botão "Posso ajudar?", 11 99456-6726) '
+            . 'na conta toda: esse clique vai direto pro WhatsApp, sem passar pelo site nem pelo cadastro. Logo, nome da '
+            . 'empresa e 2 imagens na Pesquisa. Títulos: saiu a contagem regressiva "Desconto Acaba em…" dos dois '
+            . 'anúncios; Sistema MMN ganhou "Aplicativo para MMN", "Site de Marketing Multinivel" e "Script Marketing '
+            . 'Multinivel" (saíram "Plano Binário e Unilevel" e "Sistema Binário Multinível"); Venda Direta trocou o '
+            . 'título fixo 1 "Sistema de Venda Direta" por "Aplicativo de Venda Direta" e ganhou "Escritorio Virtual '
+            . 'MMN". Grupo Sistema MMN: exclui 18–24 e 65+ anos e a renda 50% mais baixa. Horário 06–24h e as 146 '
+            . 'negativas continuam.',
+    ],
+    [
+        'data' => '2026-12-07',
+        'area' => 'medicao',
+        'titulo' => 'Tag do Google Ads no site e gatilho do WhatsApp: a conversão "Whatsapp - Sistema Venda Direta" passa a disparar',
+        'porque' => 'O pessoal do Google: "esse botão precisa ser rastreado, tem que ter um gatilho". A conversão era '
+            . 'PRINCIPAL na conta, mas o site nunca tinha carregado a tag do Ads (só o GA4): zero disparo desde sempre.',
+        'efeito' => 'Tag AW-1018451768 (sem personalização de anúncio; fora pra equipe, robô e quem desligou a '
+            . 'medição). A conversão dispara quando o WhatsApp abre de fato. Evento whatsapp_botao no clique, antes do '
+            . 'cadastro, com o botão (flutuante, cabeçalho, formulário, meio da página); dimensão "botao" no GA4 e '
+            . 'quadro "Qual botão de WhatsApp" na aba Interesse. Atenção: um lead novo pelo WhatsApp conta 2 conversões '
+            . 'principais (generate_lead + WhatsApp), e desde a reunião isso pesa no lance.',
+    ],
+    [
+        'data' => '2026-12-07',
+        'area' => 'ads',
+        'titulo' => 'Teto do maximizar cliques R$ 8 → R$ 10, horário 06h–24h, 6 negativas e "sistema para multinivel"',
+        'porque' => 'Leitura de 23/11 a 06/12: perda de parcela por ranking de 39–55% desde 03/12, com 0% por verba; '
+            . 'madrugada (00–06h) com 12% do gasto e nenhuma conversão; R$ 45+ em termos sem lead útil (stc, '
+            . '"empresa de multinível", "mkt multinivel").',
+        'efeito' => 'Aplicado de manhã (automation/ads/teto-horario.py, negativas.py, palavras.py). O teto durou até '
+            . 'a tarde: na reunião com o Google o lance virou maximizar conversões e o teto deixou de existir. '
+            . 'Horário, negativas e a palavra nova continuam valendo.',
+    ],
+    [
         'data' => '2026-12-02',
         'area' => 'site',
         'titulo' => 'Fotos reais do sistema no site (home, Sistema MMN, promoção e demonstração)',

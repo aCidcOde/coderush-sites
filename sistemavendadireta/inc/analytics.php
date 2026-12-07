@@ -168,6 +168,13 @@ fazendo o mesmo, e repetir e inofensivo (so acrescenta chave que veio na URL).
         var v = p.get(k);
         if (v && !(interno && k !== "gclid")) { s[k] = v; mudou = true; }
       });
+      // 07/12/2026: no iPhone (e no YouTube/Discover da Performance Max) o Google manda
+      // gbraid/wbraid no lugar do gclid. Sem isto o lead entrava como "Direto ou organico".
+      // Vira utm google/cpc (o painel mostra "Google Ads (sem gclid)"); o gclid real, se
+      // vier, continua mandando.
+      if (!s.gclid && !s.utm_medium && (p.get("gbraid") || p.get("wbraid"))) {
+        s.utm_source = "google"; s.utm_medium = "cpc"; s.utm_content = p.get("gbraid") ? "gbraid" : "wbraid"; mudou = true;
+      }
       if (mudou) sessionStorage.setItem(chave, JSON.stringify(s));
     } catch (e) {}
   })();

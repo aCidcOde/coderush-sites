@@ -214,6 +214,15 @@ def montar(ga, cid):
             L.append(f"  {brl(c):>10}  {k}c  {t}")
         L.append("")
 
+    # ── Performance Max e AI Max (07/12/2026): o Google escolhe termo, canal e pagina ──
+    # automation/ads/pmax.py; os alertas dele entram no "PRECISA DE OLHO" abaixo.
+    try:
+        from pmax import resumo_diario
+        linhas_ia, alertas_ia = resumo_diario(ga, cid, ontem)
+    except Exception as e:
+        linhas_ia, alertas_ia = [], [f"leitura da PMax/AI Max falhou: {str(e)[:120]}"]
+    L += linhas_ia
+
     # ── alertas: so o que exige acao ──
     #
     # Revisto em 10/10/2026. O relatorio de 09/10 estava CERTO — mostrou "gastou 82%
@@ -275,6 +284,7 @@ def montar(ga, cid):
         al.append(f"{dias_sem} dias sem nenhum lead real (ultimo em {ultimo}; nem formulario, "
                   f"nem WhatsApp, nem demonstracao)")
 
+    al += alertas_ia
     if al:
         L.append("PRECISA DE OLHO")
         L += [f"  - {a}" for a in al]

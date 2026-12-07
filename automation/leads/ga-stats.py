@@ -385,6 +385,23 @@ def _ads_snapshot():
         a = r.conversion_action
         ads["conversoes_config"].append({"nome": a.name, "status": a.status.name,
                                          "categoria": a.category.name, "principal": a.primary_for_goal})
+
+    # lead -> campanha (07/12/2026): com a Performance Max e o AI Max, "Google Ads" no
+    # card nao diz mais nada. click_view liga o gclid do lead ao clique: campanha, grupo,
+    # palavra e rede (automation/ads/pmax.py). Reaproveita o que ja foi ligado antes.
+    try:
+        import sys as _sys
+        _sys.path.insert(0, "/data/coderush-sites/automation/ads")
+        from pmax import mapear_gclids
+        anteriores = {}
+        if os.path.isfile(OUT):
+            try:
+                anteriores = ((json.load(open(OUT, encoding="utf-8")) or {}).get("ads") or {}).get("cliques") or {}
+            except Exception:
+                anteriores = {}
+        ads["cliques"] = mapear_gclids(svc, ADS_CID, ja=anteriores)
+    except Exception as e:
+        ads["cliques_erro"] = str(e)[:160]
     return ads
 
 

@@ -280,6 +280,8 @@ if ($authed) {
     $ga = is_file($gaStatsPath) ? json_decode((string) file_get_contents($gaStatsPath), true) : null;
     $gaSite = is_array($ga) ? ($ga['sites'][0] ?? null) : null;
     $ads = is_array($ga) ? ($ga['ads'] ?? null) : null;
+    // gclid -> campanha/grupo/palavra (ga-stats.py, 07/12/2026) — usado em origemLegivel()
+    $GLOBALS['adsCliques'] = is_array($ads['cliques'] ?? null) ? $ads['cliques'] : [];
 }
 
 require_once __DIR__ . '/../inc/jornada.php';
@@ -450,6 +452,18 @@ function origemLegivel(array $lead): array
     $ondeLabel = $paginas[$pagina] ?? ($pagina !== '' ? $pagina : 'não identificada');
 
     if (!empty($lead['gclid'])) {
+        // 07/12/2026: com a Performance Max e o AI Max no ar, diz QUAL campanha trouxe o
+        // lead (click_view, via ga-stats.py). Sem o clique ligado ainda: rotulo antigo.
+        $clique = ($GLOBALS['adsCliques'] ?? [])[(string) $lead['gclid']] ?? null;
+        if (is_array($clique)) {
+            if (($clique['tipo'] ?? '') === 'PERFORMANCE_MAX') {
+                $rot = 'Google Ads · Performance Max' . (!empty($clique['rede']) ? ' · ' . $clique['rede'] : '');
+            } else {
+                $rot = 'Google Ads · Pesquisa' . (!empty($clique['grupo']) ? ' · ' . $clique['grupo'] : '')
+                    . (!empty($clique['palavra']) ? ' · "' . $clique['palavra'] . '"' : '');
+            }
+            return ['rotulo' => $rot, 'classe' => 'ads', 'onde' => $ondeLabel];
+        }
         $g = $grupo !== '' ? ' · grupo ' . $grupo : '';
         return ['rotulo' => 'Google Ads' . $g, 'classe' => 'ads', 'onde' => $ondeLabel];
     }
