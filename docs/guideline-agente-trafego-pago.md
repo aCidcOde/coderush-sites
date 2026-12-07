@@ -478,7 +478,7 @@ Período lido: 23/11 a 06/12. Sem mudança na conta desde 30/11.
 - **Parceiros de pesquisa:** seguem ligados (ver a seção 4).
 - A página do grupo Venda Direta ficou para depois da reunião com o Google: a ideia é testá-la como experimento A/B.
 
-**Critério de reversão, lido em 14/12:**
+**Critério de reversão, lido em 14/12** (ANULADO na mesma tarde: a reunião com o Google trocou o lance para maximizar conversões e o teto deixou de existir; ver a seção seguinte):
 - O teto volta a R$ 8 se o **CPC médio subir sem os cliques subirem**, ou se a perda por verba voltar acima de 20% com a perda por ranking parada.
 - Sucesso é a perda por ranking abaixo de 35% com CPC médio até R$ 6,50.
 - O horário é revisto se a parcela de impressões cair sem queda de lead.
@@ -497,6 +497,54 @@ Na reunião de 07/12, o Google apontou que o botão de WhatsApp não tinha gatil
 - Testado no Chrome com o envio bloqueado. O rótulo `k1oFCNfL9M8CELiu0eUD` sai no `pagead/conversion`.
 
 **Contagem dupla:** lead novo pelo WhatsApp gera `generate_lead` (principal) e "Whatsapp - SVD" (principal), então **2 conversões para 1 pessoa**. No maximizar cliques isso não mexe no lance, só infla a coluna "Conversões". Antes de migrar para lance por conversão, deixar o WhatsApp como secundária, ou ler por ação (`segments.conversion_action_name`).
+
+### Reunião com o Google (07/12/2026, 14h33–15h20): Performance Max, AI Max e lance por conversão
+
+Mudanças feitas pelo especialista do Google com o usuário. Lidas no `change_event` (cliente `GOOGLE_ADS_WEB_CLIENT`; o que saiu pela API às 11h foi a leitura da manhã). Decisão do usuário: contraria o "não aceitar PMax nem ampla com lance inteligente antes de 15 conversões/mês" da pauta, e vale como foi decidido. O trabalho agora é medir.
+
+**Pesquisa ("SVD - Promocao Fim de Ano"):**
+- Lance: maximizar cliques (teto R$ 10) → **maximizar conversões, sem CPA alvo**. Em aprendizado desde 07/12.
+- Verba: R$ 30 → **R$ 20/dia**.
+- **AI Max ligado**: busca além das palavras-chave, texto gerado pelo Google e expansão de URL final. Termos proibidos no texto gerado: ChatGPT, Ferramenta Gratuita, Grátis.
+- Títulos: saiu a contagem regressiva dos dois anúncios. Venda Direta: título fixo 1 virou "Aplicativo de Venda Direta". Sistema MMN: entraram "Aplicativo para MMN", "Site de Marketing Multinivel" e "Script Marketing Multinivel".
+- Grupo Sistema MMN: exclui 18–24 e 65+ anos e a renda 50% mais baixa.
+- Logo, nome da empresa, 2 imagens e **WhatsApp no anúncio** (botão "Posso ajudar?", 11 99456-6726), este na conta toda.
+
+**Performance Max ("SVD - Performance MAX"), nova:** R$ 20/dia, maximizar conversões, **sem data de fim**. Brasil por **presença ou interesse** (a Pesquisa é só presença desde 30/11). 1 grupo de recursos com destino na home e expansão de URL ligada. 18 imagens: 9 geradas pela IA do Google, 7 de banco e 2 telas da loja de 2023, uma com marca d'água iStock. 6 vídeos gerados pelo Google. Sinais: 12 temas de busca de indústria/fabricante B2B e 1 público. **Nenhuma palavra negativa**: as 146 da Pesquisa não valem para ela.
+
+**Verba total: R$ 40/dia** (era R$ 30).
+
+**Riscos que a leitura diária vigia** (`pmax.py`, também no relatório diário):
+- **Termo de quem quer trabalhar ou estudar MMN** ("renda extra", "como entrar", "curso", "revendedora") comprado pela PMax ou pelo AI Max. Neste nicho é o desperdício clássico. A PMax aceita negativa de palavra na campanha: replicar ali as da Pesquisa quando aparecerem.
+- **Termo que é negativa na Pesquisa** aparecendo na PMax.
+- **Página de destino fora da lista** (expansão de URL caindo em post do blog ou em /privacidade/).
+- **App e site de baixa qualidade** nos posicionamentos da PMax.
+- **Clique no WhatsApp do anúncio**: vai direto para a conversa, sem passar pelo site. Não gera lead no painel nem gclid, e o comercial precisa registrar à mão.
+
+**Metas de conversão viraram lance.** A Pesquisa usa as metas da conta, e entre elas há "lance" em PURCHASE, PHONE_CALL_LEAD, SUBMIT_LEAD_FORM, CONTACT, YouTube (inscrição e visualização seguinte) e GOOGLE_HOSTED. A PMax tem as próprias metas: lead, contato, compra, ligação e GOOGLE_HOSTED. Consequências:
+- A **contagem dupla** do WhatsApp (acima) agora pesa no lance.
+- As ações mortas "Contato" e "Formulário Contato - SVD" ainda são principais.
+- As metas do YouTube estão como lance na conta.
+
+Tudo isso espera a decisão do usuário.
+
+**Ler antes de mexer:** o aprendizado do lance por conversão pede de 1 a 2 semanas sem mudança grande. Negativar termo ruim e excluir posicionamento não reiniciam o aprendizado. Trocar verba ou meta reinicia.
+
+**Leitura marcada para 21/12** (14 dias):
+- custo por lead de cada campanha, pelo card do lead (o painel mostra "Pesquisa · grupo · palavra" ou "Performance Max · rede");
+- lead qualificado por campanha;
+- quanto do custo da Pesquisa veio de termo ampliado pelo AI Max.
+
+PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pausar sem ele.
+
+**Fim de ano:** a `agenda-fim-de-ano.sh` só mexe na Pesquisa (R$ 10 em 24/12; a campanha termina em 31/12). A PMax não tem data de fim nem entra na agenda. Decidir com o usuário antes de 24/12.
+
+**Medição, no mesmo dia:**
+- Google Tag Manager `GTM-5GVDDWJR` em todas as páginas, posts inclusive. Os posts agora carregam o `inc/analytics.php`.
+- O **GA4 passou a vir pelo GTM**, a pedido do usuário. Com o GA4 do GTM, `gtag('event')` sem `send_to` ia só para o Ads, e o GA4 recebia só a page_view. O `gtag()` do site agora acrescenta `send_to` do GA4 em todo evento sem destino.
+- **No GTM, não criar tag de evento que o site já manda nem conversão de WhatsApp**: conta em dobro.
+- Voltar o GA4 para o código: `SVD_GA4_PELO_GTM = false`, e apagar a tag do GA4 no GTM.
+- O `gbraid`/`wbraid` (iPhone, YouTube/Discover) vira `google/cpc` na atribuição. Antes, esse lead entrava como direto.
 
 ### Pausar sem desmontar
 
@@ -606,6 +654,7 @@ Em `automation/ads/`, todas idempotentes:
 | `vincular-extensoes.py` | Replica assets de uma campanha em outras sem clonar. |
 | `conversoes-bfr.py` | Ações de conversão da BFR e o `send_to` da tag AW. |
 | `criar-campanha-bfr.py` | Primeira campanha da BFR. Valida RSA antes de enviar. |
+| `pmax.py` | **Leitura** da Performance Max e do AI Max: canal, recurso, termos (marca negativa da Pesquisa e busca de trabalho/curso), posicionamentos, páginas de destino da expansão de URL, AI Max × palavra-chave e lead → campanha pelo `click_view`. `--dias=`, `--desde=`, `--leads`. O `relatorio-diario.py` usa `resumo_diario()`; o `ga-stats.py` usa `mapear_gclids()`. |
 | `criar-campanha-fim-de-ano.py` | Promoção de Fim de Ano (Maximizar cliques com teto, parceiros ligados). Herda negativas e destaques de outra campanha; idempotente. |
 
 ### Armadilhas técnicas da API
