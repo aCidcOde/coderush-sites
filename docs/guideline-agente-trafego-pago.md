@@ -551,8 +551,8 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - **Remarketing liberado** pelo usuário: a /privacidade/ foi atualizada em 07/12. A tag do Ads no GTM já manda `rmkt/collect`.
 - PMax **segue em janeiro** (decisão do usuário). A etapa `encerrar` da agenda só pausa o relatório diário se não houver outra campanha ligada.
 - **Buracos de rastreio que ficaram:**
-  - O clique no WhatsApp do próprio anúncio vai direto para a conversa: sem lead no painel, sem gclid, sem conversão. A mensagem pronta "Seja bem vindo ao Sistema de Venda Direta" não diz de onde veio.
-  - No GTM, os acionadores ainda são `#zg-b` e "clique em wa.me" para o WhatsApp, e envio de formulário para o Formulário. O certo é `svd_whatsapp_aberto` e `svd_formulario_enviado`. Como as duas viraram secundárias, isso não pesa no lance, só no relatório.
+  - O clique no WhatsApp do próprio anúncio vai direto para a conversa: sem lead no painel, sem gclid, sem conversão. Desde 07/12 a mensagem pronta é "Olá! Vi o anúncio do Sistema Venda Direta no Google e quero saber mais." (recurso 446741202814, editável no lugar pela API). Quem chega com essa frase veio do anúncio.
+  - No GTM, os acionadores ainda são `#zg-b` e "clique em wa.me" para o WhatsApp, e envio de formulário para o Formulário. O certo é `svd_whatsapp_aberto` e `svd_formulario_enviado`. Como as duas viraram secundárias, isso não pesa no lance, só no relatório. Para eu trocar pela API, faltam duas coisas: ativar a Tag Manager API no projeto `svd-analytics-2026` e dar permissão "Publicar" no contêiner para `svd-analytics@svd-analytics-2026.iam.gserviceaccount.com`.
 
 **Medição, no mesmo dia:**
 - Google Tag Manager `GTM-5GVDDWJR` em todas as páginas, posts inclusive. Os posts agora carregam o `inc/analytics.php`.

@@ -21,6 +21,16 @@ Campos:
 return [
     [
         'data' => '2026-12-07',
+        'area' => 'ads',
+        'titulo' => 'WhatsApp do anúncio: mensagem pronta diz que veio do Google',
+        'porque' => 'O botão de WhatsApp no anúncio (criado na reunião) leva direto pra conversa, sem passar pelo site: '
+            . 'não vira lead no painel nem conversão. A mensagem pronta era "Seja bem vindo ao Sistema de Venda Direta", '
+            . 'que não dizia de onde a pessoa veio. Usuário: "pode fazer".',
+        'efeito' => 'Agora: "Olá! Vi o anúncio do Sistema Venda Direta no Google e quero saber mais." (mesmo recurso nas '
+            . 'duas campanhas e na conta). Quem chegar com essa frase veio do anúncio: o comercial registra no painel.',
+    ],
+    [
+        'data' => '2026-12-07',
         'area' => 'medicao',
         'titulo' => '1 lead = 1 conversão: só o cadastro (generate_lead) conta pro lance; remarketing liberado na política',
         'porque' => 'Com as duas campanhas em maximizar conversões, um lead de WhatsApp ou formulário contava 2 '
