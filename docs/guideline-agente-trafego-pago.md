@@ -552,7 +552,20 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - PMax **segue em janeiro** (decisão do usuário). A etapa `encerrar` da agenda só pausa o relatório diário se não houver outra campanha ligada.
 - **Buracos de rastreio que ficaram:**
   - O clique no WhatsApp do próprio anúncio vai direto para a conversa: sem lead no painel, sem gclid, sem conversão. Desde 07/12 a mensagem pronta é "Olá! Vi o anúncio do Sistema Venda Direta no Google e quero saber mais." (recurso 446741202814, editável no lugar pela API). Quem chega com essa frase veio do anúncio.
-  - No GTM, os acionadores ainda são `#zg-b` e "clique em wa.me" para o WhatsApp, e envio de formulário para o Formulário. O certo é `svd_whatsapp_aberto` e `svd_formulario_enviado`. Como as duas viraram secundárias, isso não pesa no lance, só no relatório. Para eu trocar pela API, faltam duas coisas: ativar a Tag Manager API no projeto `svd-analytics-2026` e dar permissão "Publicar" no contêiner para `svd-analytics@svd-analytics-2026.iam.gserviceaccount.com`.
+  - No GTM, os acionadores ainda são `#zg-b` e "clique em wa.me" para o WhatsApp, e envio de formulário para o Formulário. O certo é `svd_whatsapp_aberto` e `svd_formulario_enviado`. Como as duas viraram secundárias, isso não pesa no lance, só no relatório. **Resolvido em 07/12 (versão 8 do GTM):** o usuário passou a administração do GTM para cá. A Tag Manager API foi ativada no projeto `svd-analytics-2026`, e a conta de serviço `svd-analytics@svd-analytics-2026.iam.gserviceaccount.com` tem permissão total no contêiner (`accounts/6435937260/containers/326566649`).
+- A conversão do WhatsApp agora dispara em `svd_whatsapp_aberto`, e a do formulário em `svd_formulario_enviado`. Os acionadores antigos foram apagados.
+- Teste no site no ar:
+  - conta: cadastro novo e quem já é cadastrado;
+  - não conta: cadastro da demonstração e quem desiste no cadastro;
+  - formulário: o envio chega completo.
+- Para mudar o GTM:
+  1. editar a área de trabalho pela API;
+  2. rodar `quick_preview` (compilou?);
+  3. `create_version` com nota (o quê e por quê);
+  4. `publish`;
+  5. testar no Chrome headless.
+- Voltar atrás = publicar a versão anterior.
+- Leitura: `gtm.py`.
 
 **Medição, no mesmo dia:**
 - Google Tag Manager `GTM-5GVDDWJR` em todas as páginas, posts inclusive. Os posts agora carregam o `inc/analytics.php`.
@@ -698,6 +711,7 @@ Em `automation/ads/`, todas idempotentes:
 | `conversoes-bfr.py` | Ações de conversão da BFR e o `send_to` da tag AW. |
 | `criar-campanha-bfr.py` | Primeira campanha da BFR. Valida RSA antes de enviar. |
 | `pmax.py` | **Leitura** da Performance Max e do AI Max: canal, recurso, termos (marca negativa da Pesquisa e busca de trabalho/curso), posicionamentos, páginas de destino da expansão de URL, AI Max × palavra-chave e lead → campanha pelo `click_view`. `--dias=`, `--desde=`, `--leads`. O `relatorio-diario.py` usa `resumo_diario()`; o `ga-stats.py` usa `mapear_gclids()`. |
+| `gtm.py` | **Leitura** do GTM-5GVDDWJR: versão publicada e nota, tags e o que dispara cada uma, mudanças não publicadas na área de trabalho. Edição pela API (conta de serviço com permissão total). Ver "Resolvido em 07/12 (versão 8 do GTM)". |
 | `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`). Tem `--dry-run`. |
 | `metas-conversao.py` | O que conta pro lance: `--ver`, `--secundaria=`, `--principal=`, `--fora-do-lance=CATEGORIA/ORIGEM`. |
 | `criar-campanha-fim-de-ano.py` | Promoção de Fim de Ano (Maximizar cliques com teto, parceiros ligados). Herda negativas e destaques de outra campanha; idempotente. |

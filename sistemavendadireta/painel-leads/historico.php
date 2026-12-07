@@ -21,6 +21,19 @@ Campos:
 return [
     [
         'data' => '2026-12-07',
+        'area' => 'medicao',
+        'titulo' => 'GTM versão 8: conversões do WhatsApp e do formulário disparam na hora certa',
+        'porque' => 'A versão 7 (da consultora) disparava "Whatsapp" no clique do botão da caixa (#zg-b) e em qualquer '
+            . 'clique em wa.me: contava cadastro da demonstração como WhatsApp, contava quem desistia na caixa e NÃO '
+            . 'contava quem já era cadastrado. "Formulário" disparava no envio e se perdia na troca de página. Usuário: '
+            . '"a consultora não vai ajudar, vc que vai administrar" — deu permissão total à conta de serviço.',
+        'efeito' => 'Acionadores novos: evento svd_whatsapp_aberto (WhatsApp abriu de fato) e svd_formulario_enviado '
+            . '(tela de sucesso); os 3 antigos apagados. Publicado pela API como versão 8, com nota (voltar = publicar a 7). '
+            . 'Testado no site no ar: cadastro novo e já cadastrado contam; demonstração e desistência não; '
+            . 'formulário conta completo. Leitura do conteiner: automation/ads/gtm.py.',
+    ],
+    [
+        'data' => '2026-12-07',
         'area' => 'ads',
         'titulo' => 'WhatsApp do anúncio: mensagem pronta diz que veio do Google',
         'porque' => 'O botão de WhatsApp no anúncio (criado na reunião) leva direto pra conversa, sem passar pelo site: '
