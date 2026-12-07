@@ -19,7 +19,9 @@ O QUE ACONTECE NO ENVIO, nesta ordem e no mesmo clique:
   1. o lead vai pro enviar-contato.php (mesmo banco, mesmo e-mail pra equipe,
      mesmos filtros de spam do formulario) com resposta=json;
   2. GA4 recebe user_data (telefone/e-mail pra conversao otimizada) + generate_lead
-     e whatsapp_click — os dois que viram conversao no Ads;
+     e whatsapp_click — os dois que viram conversao no Ads; o WhatsApp tambem
+     dispara a conversao NATIVA do Ads "Whatsapp - Sistema Venda Direta" (07/12/2026,
+     window.svdConversaoAds do inc/analytics.php), que existia sem gatilho no site;
   3. o WhatsApp abre com "Ola! Sou {nome}." na frente da mensagem da pagina e o
      mesmo [ref] de sempre, pra casar a conversa com a campanha.
 O WhatsApp abre de forma SINCRONA no submit (gesto do usuario); o envio do lead e
@@ -245,6 +247,19 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       return null;
     }
 
+    // Qual botao de WhatsApp (07/12/2026): o flutuante do canto e o mesmo <a wa.me>
+    // nas 10 paginas que o tem, entao se reconhece pelo position:fixed; data-cta, se
+    // um link tiver, manda. Vai em whatsapp_botao, whatsapp_gate_aberto e whatsapp_click.
+    function botaoDe(a) {
+      if (!a) { return "pagina"; }
+      var cta = a.getAttribute("data-cta");
+      if (cta) { return cta; }
+      try { if (window.getComputedStyle(a).position === "fixed") { return "flutuante"; } } catch (e) {}
+      if (a.closest("header, nav")) { return "cabecalho"; }
+      if (a.id === "contact-success-whatsapp-link" || a.closest("form, #contato, #contact")) { return "formulario"; }
+      return "pagina";
+    }
+
     function zapRef() {
       try {
         var r = window.sessionStorage.getItem("svd-zap-ref");
@@ -344,7 +359,7 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       var alvo = tipo === "ia" ? (!campoTel.value ? campoTel : campoNome)
         : (!campoNome.value ? campoNome : (!campoTel.value ? campoTel : campoEmail));
       setTimeout(function () { try { alvo.focus(); } catch (e) {} }, 30);
-      evento(tipo + "_gate_aberto", { page: ORIGEM });
+      evento(tipo + "_gate_aberto", tipo === "whatsapp" ? { page: ORIGEM, botao: botaoDe(link) } : { page: ORIGEM });
     }
 
     // Segue pro destino de quem ja se identificou (ou acabou de se identificar).
@@ -370,7 +385,9 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
         evento("demo_click", { page: window.location.pathname, link_url: DEMO.split("?")[0] });
         abrirLink(DEMO, novaAba, NA_PAGINA_DEMO);
       } else {
-        evento("whatsapp_click", { page: ORIGEM });
+        evento("whatsapp_click", { page: ORIGEM, botao: botaoDe(link) });
+        // conversao nativa do Ads: o WhatsApp abriu (07/12/2026)
+        if (typeof window.svdConversaoAds === "function") { window.svdConversaoAds("whatsapp"); }
         abrirLink(montarUrl(link ? link.href : "https://wa.me/5511994566726", nome), novaAba);
       }
     }
@@ -396,6 +413,9 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       ev.preventDefault();
       ev.stopImmediatePropagation();
       var tipo = tipoDe(a);
+      // o clique no botao, antes do cadastro (07/12/2026): mede o interesse por botao
+      // mesmo de quem desiste da caixa — o gatilho que o Google pediu
+      if (tipo === "whatsapp") { evento("whatsapp_botao", { page: ORIGEM, botao: botaoDe(a) }); }
       // Demonstracao: a caixa aparece SEMPRE, mesmo pra quem ja se identificou —
       // vem preenchida e abre com um clique (usuario, 27/11: "ainda ta acessando
       // sem pedir dados"). O WhatsApp segue passando direto pra quem ja se identificou.

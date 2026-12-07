@@ -21,7 +21,9 @@ PROPS = [("properties/379315278", "sistemavendadireta.com.br")]
 # whatsapp_gate_aberto (23/11/2026): abriu o cadastro obrigatorio antes do WhatsApp;
 # comparado com generate_lead, mostra quantos desistem de deixar o contato.
 # demo_gate_aberto (27/11/2026): idem, no cadastro antes de abrir a demonstracao.
-FOCUS_EVENTS = ["generate_lead", "whatsapp_gate_aberto", "demo_gate_aberto", "whatsapp_click", "demo_click",
+# whatsapp_botao (07/12/2026): clique em qualquer botao de WhatsApp, antes do cadastro,
+# com o parametro botao (flutuante, cabecalho, formulario, pagina).
+FOCUS_EVENTS = ["generate_lead", "whatsapp_botao", "whatsapp_gate_aberto", "demo_gate_aberto", "whatsapp_click", "demo_click",
                 "simulator_use", "form_start", "purchase"]
 
 c = BetaAnalyticsDataClient()
@@ -57,7 +59,8 @@ EV_LEAD = ["generate_lead"]
 EVENTOS_INTERESSE = EV_INTERESSE + EV_CADASTRO + EV_PASSOU + EV_LEAD
 FONTES_IA = ("chatgpt", "openai", "claude", "anthropic", "perplexity", "gemini", "copilot", "deepseek", "grok", "meta.ai")
 QUEBRAS = [("simulador_escolha", "modo"), ("simulador_ia", "destino"), ("generate_lead", "metodo"),
-           ("telas_sistema", "tela"), ("cases_lateral", "case"), ("cta_interno", "destino"), ("site_ia", "destino")]
+           ("telas_sistema", "tela"), ("cases_lateral", "case"), ("cta_interno", "destino"), ("site_ia", "destino"),
+           ("whatsapp_botao", "botao")]
 PERIODOS = {"d7": ("7daysAgo", "yesterday"), "ant7": ("14daysAgo", "8daysAgo"), "d28": ("28daysAgo", "yesterday")}
 
 

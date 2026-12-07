@@ -10,6 +10,21 @@ Preencher com o Measurement ID (formato G-XXXXXXXXXX) quando a property GA4 for 
 
 const SVD_GA4_ID = 'G-4107EVTE0Q';
 
+/*
+GOOGLE ADS — 07/12/2026. A conta tinha a conversao "Whatsapp - Sistema Venda Direta"
+marcada como PRINCIPAL, mas o site nunca carregou a tag do Ads: so o GA4. Zero
+disparo desde sempre, e o pessoal do Google, na reuniao de 07/12, apontou que
+faltava o gatilho do botao de WhatsApp. O disparo sai do inc/zap-gate.php, quando
+o WhatsApp abre de fato (depois do cadastro, ou direto pra quem ja se identificou).
+
+Fica de fora: aparelho da equipe e robo (svdInterno) e quem desligou a medicao na
+/privacidade/. allow_ad_personalization_signals=false porque a politica de
+privacidade fala em MEDIR campanha, nao em remarketing — liberar remarketing e
+decisao do usuario e pede atualizar a politica antes.
+*/
+const SVD_ADS_ID = 'AW-1018451768';
+const SVD_ADS_CONVERSOES = ['whatsapp' => 'AW-1018451768/k1oFCNfL9M8CELiu0eUD'];
+
 if (SVD_GA4_ID !== ''): ?>
 <!-- Google tag (gtag.js) -->
 <?php /*
@@ -47,6 +62,14 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
   if (!svdInterno && navigator.webdriver) svdInterno = "robo";
   if (svdInterno) gtag("set", { interno: svdInterno, traffic_type: "internal" });
   gtag('config', '<?= htmlspecialchars(SVD_GA4_ID, ENT_QUOTES, 'UTF-8') ?>');
+  // Google Ads (07/12/2026) — ver SVD_ADS_ID no topo
+  var svdAds = !svdInterno;
+  try { if (localStorage.getItem("svd-sem-medicao") === "1") svdAds = false; } catch (e) {}
+  if (svdAds) gtag('config', '<?= SVD_ADS_ID ?>', { allow_ad_personalization_signals: false });
+  window.svdConversaoAds = function (tipo) {
+    var alvo = (<?= json_encode(SVD_ADS_CONVERSOES, JSON_UNESCAPED_SLASHES) ?>)[tipo];
+    if (svdAds && alvo && typeof gtag === "function") gtag("event", "conversion", { send_to: alvo, transport_type: "beacon" });
+  };
 </script>
 <?php endif; ?>
 <?php /* jornada do visitante (03/12/2026): por onde andou, quantas vezes voltou — inc/jornada.php */ ?>

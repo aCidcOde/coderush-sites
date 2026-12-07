@@ -483,6 +483,21 @@ Período lido: 23/11 a 06/12. Sem mudança na conta desde 30/11.
 - Sucesso é a perda por ranking abaixo de 35% com CPC médio até R$ 6,50.
 - O horário é revisto se a parcela de impressões cair sem queda de lead.
 
+### Gatilho do WhatsApp: a conversão principal nunca tinha disparado (07/12/2026)
+
+Na reunião de 07/12, o Google apontou que o botão de WhatsApp não tinha gatilho.
+
+**Causa:** a conta tinha a conversão nativa **"Whatsapp - Sistema Venda Direta"** (WEBPAGE, CONTACT, uma por clique) como **principal**. Mas o site do SVD **nunca carregou a tag do Ads** (`AW-1018451768`), só o GA4. Zero disparo desde sempre. O mesmo vale para "Contato" e "Formulário Contato - SVD", também principais e mortas. As únicas conversões que contavam eram as do GA4 importadas: `generate_lead` (principal) e `whatsapp_click` (secundária).
+
+**Como ficou:**
+- `inc/analytics.php` carrega o Ads com `allow_ad_personalization_signals: false`: a política fala em medir, não em remarketing.
+- Fica fora: aparelho da equipe (`?interno=1`), robô e quem desligou a medição na /privacidade/.
+- `inc/zap-gate.php` dispara a conversão nativa quando o **WhatsApp abre de fato**: depois do cadastro, ou direto para quem já se identificou. O clique no botão antes do cadastro vira `whatsapp_botao` no GA4.
+- Os eventos `whatsapp_botao`, `whatsapp_gate_aberto` e `whatsapp_click` levam o parâmetro `botao` (dimensão do GA4 criada em 07/12): `flutuante`, `cabecalho`, `formulario` ou `pagina`.
+- Testado no Chrome com o envio bloqueado. O rótulo `k1oFCNfL9M8CELiu0eUD` sai no `pagead/conversion`.
+
+**Contagem dupla:** lead novo pelo WhatsApp gera `generate_lead` (principal) e "Whatsapp - SVD" (principal), então **2 conversões para 1 pessoa**. No maximizar cliques isso não mexe no lance, só infla a coluna "Conversões". Antes de migrar para lance por conversão, deixar o WhatsApp como secundária, ou ler por ação (`segments.conversion_action_name`).
+
 ### Pausar sem desmontar
 
 Pausa longa (04/11 a dezembro de 2026, decisão do usuário): **pausar só a

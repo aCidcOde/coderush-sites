@@ -673,6 +673,8 @@ const CANAIS_INTERESSE = [
 const QUEBRAS_INTERESSE = [
     'simulador_gate_aberto,demo_gate_aberto,whatsapp_gate_aberto:page' => 'Onde abriram o cadastro',
     'generate_lead:metodo' => 'Lead por porta',
+    // 07/12/2026: qual botao de WhatsApp foi clicado (antes do cadastro)
+    'whatsapp_botao:botao' => 'Qual botão de WhatsApp',
     'simulador_escolha:modo' => 'Simulador escolhido',
     'simulador_ia:destino' => 'IA usada',
     'site_ia:destino' => 'IA da conversa sobre o site',
@@ -706,7 +708,8 @@ function posClasse(?float $p): string
 function rotuloQuebra(string $chave, string $valor): string
 {
     static $fixos = ['guiado' => 'Guiado', 'avancado' => 'Avançado', 'chatgpt' => 'ChatGPT', 'claude' => 'Claude',
-                     'copiar' => 'Copiou o texto', 'simulador' => 'Simulador', 'demo' => 'Demonstração', 'whatsapp' => 'WhatsApp'];
+                     'copiar' => 'Copiou o texto', 'simulador' => 'Simulador', 'demo' => 'Demonstração', 'whatsapp' => 'WhatsApp',
+                     'flutuante' => 'Flutuante (canto da tela)', 'cabecalho' => 'Cabeçalho', 'formulario' => 'Formulário', 'pagina' => 'No meio da página'];
     if (strpos($chave, 'telas_sistema') === 0) {
         if (!defined('TELAS_SISTEMA') && is_file(__DIR__ . '/../inc/telas-sistema.php')) {
             require_once __DIR__ . '/../inc/telas-sistema.php';
@@ -726,6 +729,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
         // 27/11/2026: a demonstracao tambem pede nome e WhatsApp antes de abrir
         'demo_gate_aberto' => 'Abriu o cadastro da demonstração',
         'whatsapp_click' => 'Cliques WhatsApp',
+        // 07/12/2026: clique no botao, antes do cadastro (gatilho pedido pelo Google)
+        'whatsapp_botao' => 'Clicou num botão de WhatsApp',
         'demo_click' => 'Entradas na demonstração',
         'simulator_use' => 'Uso do simulador',
         'form_start' => 'Começou o formulário',

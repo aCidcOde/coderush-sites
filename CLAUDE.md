@@ -75,6 +75,8 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
 - **Conversa com IA sobre o site** (topo da home, `inc/conversa-ia.php`): "Abrir no ChatGPT/Claude" passa pelo cadastro (porta `ia` do `inc/zap-gate.php`, só o WhatsApp é obrigatório) e abre a IA com o resumo do sistema e os links. A IA lê `/guia-ia/` (markdown, só o que o site publica). Mudou recurso, preço ou case: atualizar o guia.
 - **Análise diária de IA**: `automation/leads/claude-diario.sh` (cron 7h45) faz exporta (sem nome, telefone nem e-mail) → `claude -p` → importa. Grava `ia_analise`, `ia_temperatura` e `ia_passo` no lead e manda o resumo do dia pro e-mail dos leads. O funil virou cartão + modal (`#lead-ID` abre direto). Ensaio: `claude-diario.sh --ensaio`.
 
+- **Google Ads (07/12/2026)**: `inc/analytics.php` carrega a tag `AW-1018451768` (fora para equipe, robô e quem desligou a medição). O `inc/zap-gate.php` dispara a conversão nativa "Whatsapp - Sistema Venda Direta" quando o WhatsApp abre. `whatsapp_botao` (parâmetro `botao`) mede o clique antes do cadastro. Ver o guia de tráfego pago.
+
   Textos em `follow-up-textos.php` (prévia: `--previa=<dir>`, ensaio: `--ensaio`). Descadastro em `/descadastrar/`.
 
 ## Scripts úteis

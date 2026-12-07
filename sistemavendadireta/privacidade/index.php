@@ -106,7 +106,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
         <li>Fazer o acompanhamento comercial. Isso inclui até três e-mails de acompanhamento, se você informou e-mail. Dá para parar de recebê-los a qualquer momento pelo link no rodapé de cada mensagem.</li>
         <li>Organizar o atendimento: uma análise automática resume o seu comportamento no site e nos e-mails, para a equipe saber a quem responder primeiro. Essa análise é feita <strong>sem o seu nome, telefone ou e-mail</strong>.</li>
         <li>Entender o que gera interesse no site e melhorar as páginas e o simulador.</li>
-        <li>Medir o resultado das nossas campanhas de anúncio. Para isso, quando você se cadastra, o site envia ao Google uma versão criptografada (hash) do seu telefone e e-mail, que serve só para o Google Ads saber que o anúncio gerou um contato.</li>
+        <li>Medir o resultado das nossas campanhas de anúncio. Para isso, quando você se cadastra, o site envia ao Google uma versão criptografada (hash) do seu telefone e e-mail, que serve só para o Google Ads saber que o anúncio gerou um contato. Quando você abre o WhatsApp pelo site, o Google Ads também recebe esse aviso. Não usamos esses dados para mostrar anúncios personalizados.</li>
         <li>Proteger o site contra spam e uso indevido.</li>
       </ul>
       <p><strong>Base legal (LGPD, art. 7º):</strong> procedimentos preliminares a um contrato, a seu pedido (inciso V), e legítimo interesse (inciso IX) para a medição e o acompanhamento, sempre com a opção de se opor (veja os itens 5 e 6).</p>
@@ -137,6 +137,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
           <tbody>
             <tr><td><code>svd_vid</code></td><td>código aleatório que liga as páginas visitadas (o percurso no site)</td><td>1 ano</td></tr>
             <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics</td><td>até 2 anos</td></tr>
+            <tr><td><code>_gcl_au</code>, <code>_gcl_aw</code></td><td>Google Ads: liga o contato ao anúncio que trouxe a visita</td><td>90 dias</td></tr>
             <tr><td><code>svd-lead-contato</code> (armazenamento local)</td><td>lembra o seu cadastro para não pedir de novo</td><td>até você limpar o navegador</td></tr>
             <tr><td><code>svd-sim-*</code> (armazenamento local)</td><td>planos salvos no simulador</td><td>até você limpar o navegador</td></tr>
           </tbody>
@@ -189,11 +190,11 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
             localStorage.removeItem(CHAVE);
           } else {
             localStorage.setItem(CHAVE, "1");
-            // apaga o codigo da jornada e os cookies do Google Analytics deste navegador
+            // apaga o codigo da jornada e os cookies do Google Analytics e do Google Ads deste navegador
             localStorage.removeItem("svd-vid");
             document.cookie.split(";").forEach(function (c) {
               var n = c.split("=")[0].trim();
-              if (n === "svd_vid" || n === "_ga" || n.indexOf("_ga_") === 0) {
+              if (n === "svd_vid" || n === "_ga" || n.indexOf("_ga_") === 0 || n.indexOf("_gcl_") === 0) {
                 document.cookie = n + "=; path=/; max-age=0";
                 document.cookie = n + "=; path=/; domain=.sistemavendadireta.com.br; max-age=0";
               }
