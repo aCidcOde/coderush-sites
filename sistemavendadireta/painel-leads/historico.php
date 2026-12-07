@@ -22,6 +22,36 @@ return [
     [
         'data' => '2026-12-07',
         'area' => 'medicao',
+        'titulo' => '1 lead = 1 conversão: só o cadastro (generate_lead) conta pro lance; remarketing liberado na política',
+        'porque' => 'Com as duas campanhas em maximizar conversões, um lead de WhatsApp ou formulário contava 2 '
+            . '(generate_lead + a conversão do GTM), e o acionador do GTM (botão #zg-b) contava o cadastro da '
+            . 'demonstração como "WhatsApp". Teste no Chrome confirmou. Usuário escolheu "1 lead = 1 conversão" e '
+            . '"quero remarketing" (a tag do Ads do GTM já mandava remarketing e a política dizia que não).',
+        'efeito' => '"Whatsapp - Sistema Venda Direta", "Formulário Contato - SVD" e "Contato" viraram secundárias '
+            . '(seguem medidas); metas do YouTube (inscrição e visualização) fora do lance; generate_lead conta 1 por '
+            . 'sessão no GA4 (no Ads a contagem de ação importada do GA4 não muda pela API). Ferramenta: '
+            . 'automation/ads/metas-conversao.py. /privacidade/ atualizada: remarketing no Google, YouTube e parceiros, '
+            . 'cookies do Google, como desligar. 12 leads "Teste Google" (#68–#79, gclid falso) apagados do painel a '
+            . 'pedido; cópia em /data/backup/svd-leads/testes-google-2026-12-07.json.',
+    ],
+    [
+        'data' => '2026-12-07',
+        'area' => 'ads',
+        'titulo' => 'Performance Max e AI Max: 149 negativas, só presença, páginas fora da expansão e telas reais no lugar das de 2023',
+        'porque' => 'A PMax nasceu sem nenhuma negativa (as 146 da Pesquisa não valem pra ela), por "presença ou '
+            . 'interesse" (a Pesquisa é só presença desde 30/11) e com expansão de URL livre; das 2 telas da loja de 2023, '
+            . 'uma foi reprovada pelo Google e a outra tinha marca d\'água iStock. Liberado pelo usuário.',
+        'efeito' => 'PMax: as 146 negativas da Pesquisa + 3 de quem procura trabalho ("seja revendedora", "quero ser '
+            . 'revendedora", "trabalhe conosco"; as outras 8 já existiam). Geo: só presença. As duas campanhas não '
+            . 'mandam mais clique pra /blog, posts (/20..), /privacidade, /descadastrar, /guia-ia, /painel-leads e '
+            . '/simulador/ia. Imagens: saíram as 2 de 2023; entraram 3 telas reais (início do escritório e visão geral '
+            . 'do admin, paisagem e quadrada) na PMax e na Pesquisa — o grupo da PMax tem limite de 20 imagens. PMax '
+            . 'segue em janeiro sem data de fim (decisão do usuário); a agenda de 02/01 não pausa mais o relatório '
+            . 'diário se houver outra campanha ligada. Ferramenta: automation/ads/ajustes-ia.py.',
+    ],
+    [
+        'data' => '2026-12-07',
+        'area' => 'medicao',
         'titulo' => 'Google Tag Manager em todas as páginas; GA4 e Google Ads passam a vir só pelo GTM',
         'porque' => 'O pessoal do Google criou o contêiner GTM-5GVDDWJR na reunião. Usuário: "adicionar isso em '
             . 'todas as paginas" e "pode remover o analytics do site, senão dá conflito.. vou pôr no tag manager" '

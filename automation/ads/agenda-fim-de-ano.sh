@@ -19,6 +19,9 @@
 #   02/01 06:00  encerrar — a campanha ja parou sozinha (data de termino 31/12);
 #                          comenta o relatorio de novo, senao ele manda
 #                          "nenhuma impressao" todo dia ate a proxima campanha.
+#                          07/12/2026: a "SVD - Performance MAX" (reuniao com o Google)
+#                          segue em janeiro por decisao do usuario. Se houver outra
+#                          campanha ligada, o relatorio NAO e pausado.
 #
 # Cada etapa manda um e-mail curto com o estado final lido da API — agenda que
 # falha calada e pior que nao ter agenda (foi o "ate 31/08" que ficou 12 dias no ar).
@@ -68,9 +71,24 @@ case "$ETAPA" in
         assunto="[Ads SVD] Fim de Ano: verba reduzida para R\$ 10/dia ate 31/12"
         ;;
     encerrar)
-        crontab -l | sed 's|^\([^#].*relatorio-diario\.py.*\)$|#PAUSA-ADS \1|' | crontab -
-        saida="Campanha encerrada pela data de termino (31/12). Relatorio diario comentado de novo com #PAUSA-ADS."
-        assunto="[Ads SVD] Fim de Ano encerrada — relatorio diario pausado"
+        outras=$("$PY" - <<'PYEOF' 2>/dev/null
+import sys, warnings
+warnings.filterwarnings("ignore")
+sys.path.insert(0, "/data/coderush-sites/automation/ads")
+import _conta
+svc = _conta.cliente().get_service("GoogleAdsService")
+for r in svc.search(customer_id=_conta.CONTAS["svd"], query="SELECT campaign.name FROM campaign WHERE campaign.status = 'ENABLED' AND campaign.name != 'SVD - Promocao Fim de Ano'"):
+    print(r.campaign.name)
+PYEOF
+)
+        if [ -n "$outras" ]; then
+            saida="Fim de Ano encerrada pela data de termino (31/12). Relatorio diario MANTIDO: seguem ligadas: $(echo "$outras" | paste -sd ', ')."
+            assunto="[Ads SVD] Fim de Ano encerrada — relatorio segue (outras campanhas no ar)"
+        else
+            crontab -l | sed 's|^\([^#].*relatorio-diario\.py.*\)$|#PAUSA-ADS \1|' | crontab -
+            saida="Campanha encerrada pela data de termino (31/12). Relatorio diario comentado de novo com #PAUSA-ADS."
+            assunto="[Ads SVD] Fim de Ano encerrada — relatorio diario pausado"
+        fi
         ;;
     conferir)
         saida="(conferencia — nada foi alterado)"

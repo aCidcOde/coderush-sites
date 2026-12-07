@@ -539,6 +539,21 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 
 **Fim de ano:** a `agenda-fim-de-ano.sh` só mexe na Pesquisa (R$ 10 em 24/12; a campanha termina em 31/12). A PMax não tem data de fim nem entra na agenda. Decidir com o usuário antes de 24/12.
 
+**Aplicado no fim da tarde de 07/12** (liberado pelo usuário; nada mexeu em verba):
+- PMax: as 146 negativas da Pesquisa, mais 3 de quem procura trabalho. Só presença. Ferramenta: `ajustes-ia.py`.
+- PMax e Pesquisa: URL excluída da expansão para `/blog`, `/20` (posts), `/privacidade`, `/descadastrar`, `/guia-ia`, `/painel-leads` e `/simulador/ia`.
+- Imagens: saíram as 2 telas de 2023 (uma reprovada, outra com iStock) e entraram 3 telas reais. **Limite de 20 imagens por grupo de recursos**: remover antes de ligar.
+- **1 lead = 1 conversão** (`metas-conversao.py`):
+  - só o `generate_lead` (GA4, todas as portas) é principal de lead;
+  - "Whatsapp - SVD", "Formulário Contato" e "Contato" são secundárias;
+  - as metas do YouTube estão fora do lance;
+  - no GA4, o `generate_lead` conta 1 por sessão. A API do Ads não muda a contagem de ação importada do GA4: "field is immutable".
+- **Remarketing liberado** pelo usuário: a /privacidade/ foi atualizada em 07/12. A tag do Ads no GTM já manda `rmkt/collect`.
+- PMax **segue em janeiro** (decisão do usuário). A etapa `encerrar` da agenda só pausa o relatório diário se não houver outra campanha ligada.
+- **Buracos de rastreio que ficaram:**
+  - O clique no WhatsApp do próprio anúncio vai direto para a conversa: sem lead no painel, sem gclid, sem conversão. A mensagem pronta "Seja bem vindo ao Sistema de Venda Direta" não diz de onde veio.
+  - No GTM, os acionadores ainda são `#zg-b` e "clique em wa.me" para o WhatsApp, e envio de formulário para o Formulário. O certo é `svd_whatsapp_aberto` e `svd_formulario_enviado`. Como as duas viraram secundárias, isso não pesa no lance, só no relatório.
+
 **Medição, no mesmo dia:**
 - Google Tag Manager `GTM-5GVDDWJR` em todas as páginas, posts inclusive. Os posts agora carregam o `inc/analytics.php`.
 - O **GA4 passou a vir pelo GTM**, a pedido do usuário. Com o GA4 do GTM, `gtag('event')` sem `send_to` ia só para o Ads, e o GA4 recebia só a page_view. O `gtag()` do site agora acrescenta `send_to` do GA4 em todo evento sem destino.
@@ -665,6 +680,8 @@ Em `automation/ads/`, todas idempotentes:
 | `conversoes-bfr.py` | Ações de conversão da BFR e o `send_to` da tag AW. |
 | `criar-campanha-bfr.py` | Primeira campanha da BFR. Valida RSA antes de enviar. |
 | `pmax.py` | **Leitura** da Performance Max e do AI Max: canal, recurso, termos (marca negativa da Pesquisa e busca de trabalho/curso), posicionamentos, páginas de destino da expansão de URL, AI Max × palavra-chave e lead → campanha pelo `click_view`. `--dias=`, `--desde=`, `--leads`. O `relatorio-diario.py` usa `resumo_diario()`; o `ga-stats.py` usa `mapear_gclids()`. |
+| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`). Tem `--dry-run`. |
+| `metas-conversao.py` | O que conta pro lance: `--ver`, `--secundaria=`, `--principal=`, `--fora-do-lance=CATEGORIA/ORIGEM`. |
 | `criar-campanha-fim-de-ano.py` | Promoção de Fim de Ano (Maximizar cliques com teto, parceiros ligados). Herda negativas e destaques de outra campanha; idempotente. |
 
 ### Armadilhas técnicas da API

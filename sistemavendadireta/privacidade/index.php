@@ -79,7 +79,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
   <main id="conteudo" class="mx-auto max-w-site px-4 py-10 sm:px-6">
     <article class="priv">
       <h1>Política de Privacidade</h1>
-      <p class="atualizado">Última atualização: 03/12/2026</p>
+      <p class="atualizado">Última atualização: 07/12/2026</p>
 
       <p>Esta página explica quais dados o site <strong>sistemavendadireta.com.br</strong> coleta, para que servem, por quanto tempo ficam guardados e como você pode pedir acesso, correção ou exclusão, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
       <p>O responsável pelos dados (controlador) é a <strong>Sistema Venda Direta</strong>, com endereço na Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP, CEP 04580-040. Canal de privacidade: <a href="mailto:contato@sistemavendadireta.com.br?subject=Privacidade">contato@sistemavendadireta.com.br</a>.</p>
@@ -106,15 +106,16 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
         <li>Fazer o acompanhamento comercial. Isso inclui até três e-mails de acompanhamento, se você informou e-mail. Dá para parar de recebê-los a qualquer momento pelo link no rodapé de cada mensagem.</li>
         <li>Organizar o atendimento: uma análise automática resume o seu comportamento no site e nos e-mails, para a equipe saber a quem responder primeiro. Essa análise é feita <strong>sem o seu nome, telefone ou e-mail</strong>.</li>
         <li>Entender o que gera interesse no site e melhorar as páginas e o simulador.</li>
-        <li>Medir o resultado das nossas campanhas de anúncio. Para isso, quando você se cadastra, o site envia ao Google uma versão criptografada (hash) do seu telefone e e-mail, que serve só para o Google Ads saber que o anúncio gerou um contato. Quando você abre o WhatsApp pelo site, o Google Ads também recebe esse aviso. Não usamos esses dados para mostrar anúncios personalizados. As ferramentas do Google são carregadas pelo Google Tag Manager, que não grava dados próprios e também fica desligado quando você desliga a medição.</li>
+        <li>Medir o resultado das nossas campanhas de anúncio. Para isso, quando você se cadastra, o site envia ao Google uma versão criptografada (hash) do seu telefone e e-mail, que serve só para o Google Ads saber que o anúncio gerou um contato. Quando você abre o WhatsApp pelo site, o Google Ads também recebe esse aviso. As ferramentas do Google são carregadas pelo Google Tag Manager, que não grava dados próprios e também fica desligado quando você desliga a medição.</li>
+        <li>Mostrar anúncios do Sistema Venda Direta a quem já visitou o site (<strong>remarketing</strong>), no Google, no YouTube e em sites parceiros do Google. Para isso, o Google Ads registra que o seu navegador passou por aqui. Não enviamos ao Google o seu nome, telefone ou e-mail para isso. Você pode desligar no item 6 (vale para este navegador) ou nas <a href="https://adssettings.google.com/" rel="noopener" target="_blank">configurações de anúncios do Google</a>.</li>
         <li>Proteger o site contra spam e uso indevido.</li>
       </ul>
-      <p><strong>Base legal (LGPD, art. 7º):</strong> procedimentos preliminares a um contrato, a seu pedido (inciso V), e legítimo interesse (inciso IX) para a medição e o acompanhamento, sempre com a opção de se opor (veja os itens 5 e 6).</p>
+      <p><strong>Base legal (LGPD, art. 7º):</strong> procedimentos preliminares a um contrato, a seu pedido (inciso V), e legítimo interesse (inciso IX) para a medição, o remarketing e o acompanhamento, sempre com a opção de se opor (veja os itens 5 e 6).</p>
 
       <h2>3. Com quem compartilhamos</h2>
       <p>Não vendemos seus dados. Eles passam apenas pelos serviços que fazem o site e o atendimento funcionarem:</p>
       <ul>
-        <li><strong>Google</strong> (Analytics e Ads), para medição;</li>
+        <li><strong>Google</strong> (Analytics e Ads), para medição e remarketing;</li>
         <li><strong>provedor de e-mail</strong>, para os contatos e os e-mails de acompanhamento;</li>
         <li><strong>Cloudflare</strong>, rede que entrega e protege o site;</li>
         <li><strong>Anthropic</strong> (Claude), que faz a análise diária do comportamento, sem nome, telefone ou e-mail;</li>
@@ -138,6 +139,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
             <tr><td><code>svd_vid</code></td><td>código aleatório que liga as páginas visitadas (o percurso no site)</td><td>1 ano</td></tr>
             <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics</td><td>até 2 anos</td></tr>
             <tr><td><code>_gcl_au</code>, <code>_gcl_aw</code></td><td>Google Ads: liga o contato ao anúncio que trouxe a visita</td><td>90 dias</td></tr>
+            <tr><td>cookies do Google (domínios do Google e do DoubleClick)</td><td>Google Ads: remarketing, mostrar nossos anúncios a quem já visitou o site</td><td>até 13 meses</td></tr>
             <tr><td><code>svd-lead-contato</code> (armazenamento local)</td><td>lembra o seu cadastro para não pedir de novo</td><td>até você limpar o navegador</td></tr>
             <tr><td><code>svd-sim-*</code> (armazenamento local)</td><td>planos salvos no simulador</td><td>até você limpar o navegador</td></tr>
           </tbody>
@@ -147,7 +149,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
 
       <div class="caixa" id="medicao">
         <p><strong>Desligar a medição neste navegador</strong></p>
-        <p id="medicao-estado">A medição (Google Analytics e percurso no site) está <strong>ligada</strong> neste navegador.</p>
+        <p id="medicao-estado">A medição (Google Analytics, Google Ads com remarketing e percurso no site) está <strong>ligada</strong> neste navegador.</p>
         <button type="button" class="btn-medicao" id="medicao-btn">Desligar a medição</button>
       </div>
 
@@ -181,7 +183,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
       function desligada() { try { return localStorage.getItem(CHAVE) === "1"; } catch (e) { return false; } }
       function mostra() {
         var off = desligada();
-        estado.innerHTML = "A medição (Google Analytics e percurso no site) está <strong>" + (off ? "desligada" : "ligada") + "</strong> neste navegador.";
+        estado.innerHTML = "A medição (Google Analytics, Google Ads com remarketing e percurso no site) está <strong>" + (off ? "desligada" : "ligada") + "</strong> neste navegador.";
         btn.textContent = off ? "Religar a medição" : "Desligar a medição";
       }
       btn.addEventListener("click", function () {
