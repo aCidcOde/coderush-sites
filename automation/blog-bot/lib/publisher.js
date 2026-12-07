@@ -1087,7 +1087,14 @@ ${renderFooterLinks(copy, relativeRoot)}
   if (isBfr) {
     return renderBfrPostTemplate({ root, relativeRoot, contract, copy, site, seoTitle, metaDescription, canonicalUrl, imageUrl, faqJsonLd });
   }
-  const gaSnippet = site.ga4Id
+  // SVD (07/12/2026): o post carrega o inc/analytics.php, como as paginas do site.
+  // O bloco inline abaixo nao tinha a tag do Google Ads (a conversao do WhatsApp nao
+  // disparava nos posts), nem o Tag Manager, e os posts anteriores a 03/12 nem
+  // respeitavam o "desligar a medicao" da /privacidade/.
+  const gaSnippet = site.id === "sistemavendadireta"
+    ? `
+  <?php require __DIR__ . '/${relativeRoot.replace(/\/$/, "")}/inc/analytics.php'; ?>`
+    : site.ga4Id
     ? `
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=${site.ga4Id}"></script>

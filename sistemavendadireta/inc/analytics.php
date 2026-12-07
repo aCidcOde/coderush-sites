@@ -25,6 +25,22 @@ decisao do usuario e pede atualizar a politica antes.
 const SVD_ADS_ID = 'AW-1018451768';
 const SVD_ADS_CONVERSOES = ['whatsapp' => 'AW-1018451768/k1oFCNfL9M8CELiu0eUD'];
 
+/*
+GOOGLE TAG MANAGER — 07/12/2026. Conteiner criado pelo pessoal do Google na reuniao
+de 07/12 e instalado a pedido do usuario ("adicionar isso em todas as paginas").
+No dia da instalacao ele estava VAZIO (versao 1, nenhuma tag nem acionador).
+
+ATENCAO a quem mexer no GTM: o GA4 (SVD_GA4_ID) e o Google Ads (SVD_ADS_ID, com a
+conversao do WhatsApp) ja carregam por este arquivo. Criar no GTM tag de GA4, de
+conversao de WhatsApp ou de "vinculador de conversoes" duplica visita, evento e
+conversao. No GTM entra so o que for novo.
+
+Mesma regra do Ads: fora pra equipe, robo e quem desligou a medicao na /privacidade/.
+Excecao: ?gtm_debug= (modo de visualizacao do Tag Assistant) carrega sempre, pra
+quem testa de um aparelho marcado como equipe.
+*/
+const SVD_GTM_ID = 'GTM-5GVDDWJR';
+
 if (SVD_GA4_ID !== ''): ?>
 <!-- Google tag (gtag.js) -->
 <?php /*
@@ -70,6 +86,15 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
     var alvo = (<?= json_encode(SVD_ADS_CONVERSOES, JSON_UNESCAPED_SLASHES) ?>)[tipo];
     if (svdAds && alvo && typeof gtag === "function") gtag("event", "conversion", { send_to: alvo, transport_type: "beacon" });
   };
+  // Google Tag Manager (07/12/2026) — ver SVD_GTM_ID no topo
+  if (svdAds || /[?&]gtm_debug=/.test(location.search)) {
+    (function (d) {
+      var s = d.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=<?= SVD_GTM_ID ?>";
+      d.head.appendChild(s);
+    })(document);
+  }
 </script>
 <?php endif; ?>
 <?php /* jornada do visitante (03/12/2026): por onde andou, quantas vezes voltou — inc/jornada.php */ ?>

@@ -81,35 +81,7 @@
   ]
 }
   </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4107EVTE0Q"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    // trafego interno (03/12/2026): aparelho da equipe (abriu o painel de leads ou
-    // entrou com ?interno=1; ?interno=0 desfaz) e navegador automatizado ficam fora
-    // da medicao de interesse — o coletor (ga-stats.py) exclui interno=1|robo
-    // LGPD (03/12/2026): "desligar a medicao" na /privacidade/ — sem GA4 neste navegador
-    try { if (localStorage.getItem("svd-sem-medicao") === "1") window["ga-disable-G-4107EVTE0Q"] = true; } catch (e) {}
-    var svdInterno = "";
-    try {
-      if (/[?&]interno=1(&|$)/.test(location.search)) localStorage.setItem("svd-interno", "1");
-      if (/[?&]interno=0(&|$)/.test(location.search)) localStorage.removeItem("svd-interno");
-      svdInterno = localStorage.getItem("svd-interno") === "1" ? "1" : "";
-    } catch (e) {}
-    if (!svdInterno && navigator.webdriver) svdInterno = "robo";
-    if (svdInterno) gtag("set", { interno: svdInterno, traffic_type: "internal" });
-    gtag('config', 'G-4107EVTE0Q');
-    // cta_interno: clique pra pagina de produto sem UTM no link (ver inc/analytics.php)
-    document.addEventListener("click", function (ev) {
-      var a = ev.target.closest && ev.target.closest("a[href]");
-      if (!a || a.host !== location.host) return;
-      var d = (a.pathname.match(/^\/(sistema-mmn|sistema-venda-direta|simulador|cases|blog)\//) || [])[1];
-      if (d && a.pathname !== location.pathname) gtag("event", "cta_interno", { page: location.pathname, destino: d });
-    });
-  </script>
-  <script src="/js/jornada.js" defer></script>
+  <?php require __DIR__ . '/../../../../inc/analytics.php'; ?>
 </head>
 <body class="min-h-screen bg-brand text-white antialiased">
   <header class="border-b border-white/10 bg-brand/95 backdrop-blur">
