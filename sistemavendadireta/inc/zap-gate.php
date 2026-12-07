@@ -272,11 +272,23 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       } catch (e) { return "AAAAA"; }
     }
 
+    // GTM (07/12/2026): o Tag Manager nao enxerga gtag("event"); acionador de GTM e
+    // dataLayer.push({event}). Os 3 momentos que valem conversao saem tambem assim,
+    // na hora certa (depois do cadastro) — acionador de "clique em wa.me" no GTM
+    // contaria quem desiste na caixa de cadastro. Se o GTM ganhar conversao do Ads
+    // com o svd_whatsapp_aberto, tirar o svdConversaoAds("whatsapp"): conta em dobro.
+    var GTM_EVENTOS = { generate_lead: "svd_cadastro", whatsapp_click: "svd_whatsapp_aberto", demo_click: "svd_demo_aberta" };
     function evento(nome, params) {
+      var p = params || {};
       if (typeof window.gtag === "function") {
-        var p = params || {};
         if (window.__svdSimBucket) { p.sim_faturamento = window.__svdSimBucket; }
         window.gtag("event", nome, p);
+      }
+      if (GTM_EVENTOS[nome]) {
+        try {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: GTM_EVENTOS[nome], svd_pagina: p.page || "", svd_botao: p.botao || "", svd_metodo: p.metodo || "" });
+        } catch (e) {}
       }
     }
 
