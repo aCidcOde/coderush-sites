@@ -470,6 +470,19 @@ Período lido: 23/11 a 06/12. Sem mudança na conta desde 30/11.
 
 **Conversões:** 4 `generate_lead` (principal) desde 01/11. O `whatsapp` é secundário (3). Pouco volume para estratégia de conversão (<15/mês).
 
+**Aplicado em 07/12/2026**, com o aval do usuário:
+- **Negativas:** "stc" (frase), mais "empresas de multinível no brasil" (com e sem acento), "empresa de multinivel/multinível" e "mkt multinivel" (exatas). Total: 146 negativas. "dealers", "trazpraca" e "yampi" já estavam negativadas desde 30/11; o gasto delas no período é anterior.
+- **Palavra nova:** "sistema para multinivel" (frase, grupo Sistema MMN).
+- **Teto do maximizar cliques:** R$ 8 → **R$ 10**, para atacar a perda por ranking. A verba segue em R$ 30.
+- **Horário:** todos os dias, **06h–24h**, no fuso America/Sao_Paulo.
+- **Parceiros de pesquisa:** seguem ligados (ver a seção 4).
+- A página do grupo Venda Direta ficou para depois da reunião com o Google: a ideia é testá-la como experimento A/B.
+
+**Critério de reversão, lido em 14/12:**
+- O teto volta a R$ 8 se o **CPC médio subir sem os cliques subirem**, ou se a perda por verba voltar acima de 20% com a perda por ranking parada.
+- Sucesso é a perda por ranking abaixo de 35% com CPC médio até R$ 6,50.
+- O horário é revisto se a parcela de impressões cair sem queda de lead.
+
 ### Pausar sem desmontar
 
 Pausa longa (04/11 a dezembro de 2026, decisão do usuário): **pausar só a
@@ -569,6 +582,7 @@ Em `automation/ads/`, todas idempotentes:
 | `negativas.py` | `--termos` lista buscas reais; `--add` (frase) e `--exatas` (exata). |
 | `palavras.py` | `--ver`, `--adicionar`, `--trocar` (correspondência), `--lance-de`. |
 | `lance.py` | Lance por grupo, com parcela de impressões lado a lado. Teto de segurança. |
+| `teto-horario.py` | Teto de CPC do **maximizar cliques** (TARGET_SPEND; o `lance.py` não vale nessa estratégia e o `estrategia.py` só cobre parcela de impressão) e programação de horário (`--horario=6-24`, `--sem-horario`). |
 | `search-console.py` | Classifica consultas em comprar / avaliar / ignorar. |
 | `renovar-token.py` | OAuth do Ads. Ver armadilha abaixo. |
 | `_conta.py` | Credencial compartilhada e `--conta=<apelido>`. Evita ID cravado no topo de cada script. |
