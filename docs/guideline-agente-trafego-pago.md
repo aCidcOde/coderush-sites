@@ -614,6 +614,24 @@ No checklist de religar: o campo da API que liga os **parceiros de pesquisa** é
 outra coisa (rede de parceiros do Google, reservada) e vem `False` — lê-lo como
 "parceiros desligados" é alarme falso.
 
+### Canal avaliado: anúncios no ChatGPT (07/12/2026)
+
+O usuário recebeu indicação ("tão falando que está muito bom"). O link que chegou era um anúncio da própria OpenAI no Google (`ads.openai.com`, com gclid).
+
+**O que é:**
+- Começou nos EUA em 09/02/2026. O Ads Manager self-serve abriu em beta em 05/05/2026. No Brasil, segundo fontes de terceiros, começou em agosto de 2026.
+- Aparece só para usuários Free e Go (quem paga Plus/Pro não vê) e usa o contexto da conversa.
+- Cobrança por CPM ou CPC. Medição por pixel e Conversions API.
+- O investimento mínimo varia conforme a fonte e não foi confirmado.
+
+**Bloqueio para o SVD:** a política (atualizada em 20/11/2026) restringe a fase atual a nichos de consumo: casa e estilo de vida, serviços locais, viagens, produtos digitais e educação. "All other categories are currently restricted or disallowed at launch." Software B2B não está na lista. O nicho de MMN ainda passa pela regra contra "implausible offers".
+
+**Recomendação:** não pôr verba agora. Se o usuário quiser:
+- testar a aprovação com uma conta self-serve e um anúncio, sem gastar;
+- só pensar em teste pago depois da leitura de 21/12. Seria pequeno, com o pixel pelo GTM usando os eventos `svd_cadastro` e `svd_formulario_enviado`, e com a /privacidade/ citando a OpenAI.
+
+A presença orgânica no ChatGPT (/guia-ia/, /llms.txt, a conversa com IA da home) continua sendo o caminho de custo zero.
+
 ## 6. O que NÃO fazer
 
 - **Não pesquisar o próprio anúncio no Google.** Cada busca sem clique derruba o
