@@ -447,6 +447,29 @@ Números da campanha "SVD - Promocao Fim de Ano", 27/11 a 03/12 (R$ 30/dia):
   - o modal de cada lead mostra a jornada, a análise diária e o "voltou ao site", e serve para julgar a qualidade do clique pago;
   - a página de entrada das campanhas está em "De onde vêm e o que fazem": /sistema-mmn e /sistema-venda-direta.
 
+### Leitura de 07/12/2026: agora o limite é o ranking, não a verba
+
+Período lido: 23/11 a 06/12. Sem mudança na conta desde 30/11.
+
+**Mudou a perda:**
+- Até 01/12 a campanha perdia por verba (até 49% num dia).
+- Desde 03/12, **perda por verba 0% e por ranking 39–55%**, gastando R$ 25–36/dia com orçamento de R$ 30.
+- Subir verba não resolve. O limite é o Ad Rank: teto de CPC de R$ 8 no maximizar cliques, mais a qualidade.
+
+**Qualidade:**
+- "sistema de venda direta" e "sistema venda direta" têm IQ 7, mas **experiência na página abaixo da média**. Destino: /sistema-venda-direta/, que tem rejeição de 56% no GA4, contra 36% do /sistema-mmn/.
+- As exatas de "marketing multinível" têm IQ 3–5, com relevância do anúncio abaixo da média. O RSA do grupo MMN já está com os 15 títulos.
+
+**Rede:** parceiros de pesquisa tiveram 182 impressões, CTR 1,1%, R$ 1,95 e nenhuma conversão. Irrelevante.
+
+**Horário:** 00–06h teve 17 cliques, R$ 72 (12% do gasto) e nenhuma conversão. As 4 conversões vieram entre 06h e 21h.
+
+**Termos ruins (14 dias):** "dealers venda direta" (R$ 16,72), "trazpraca club" (R$ 11,84), "yampi é confiavel" (gerou o lead ruim de 29/11), "stc marketing multinivel", "empresas de multinível no brasil", "mkt multinivel".
+
+**Termos que converteram fora da lista:** "sistema para multinivel" e "como montar um mmn".
+
+**Conversões:** 4 `generate_lead` (principal) desde 01/11. O `whatsapp` é secundário (3). Pouco volume para estratégia de conversão (<15/mês).
+
 ### Pausar sem desmontar
 
 Pausa longa (04/11 a dezembro de 2026, decisão do usuário): **pausar só a
