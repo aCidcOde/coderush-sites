@@ -41,6 +41,21 @@ quem testa de um aparelho marcado como equipe.
 */
 const SVD_GTM_ID = 'GTM-5GVDDWJR';
 
+/*
+GA4 PELO GTM — 07/12/2026. O usuario pediu pra tirar o GA4 do codigo ("pode remover o
+analytics do site, senao da conflito.. vou por no tag manager"; "remove so o
+analytics"). Avisado antes, e escolheu "remover agora": ate a tag do GA4 ser
+publicada no GTM nao ha medicao no GA4 — e o generate_lead importado (conversao
+PRINCIPAL das campanhas) para nesse intervalo.
+
+O que continua aqui: o Google Ads (tag + conversao do WhatsApp), o GTM, os
+gtag("event", ...) do site inteiro e as regras de equipe/robo/"desligar medicao" —
+o GTM ja nao carrega pra quem esta fora, entao o GA4 dele tambem nao.
+Voltar o GA4 pro codigo: SVD_GA4_PELO_GTM = false (e apagar a tag do GA4 no GTM,
+senao conta em dobro).
+*/
+const SVD_GA4_PELO_GTM = true;
+
 if (SVD_GA4_ID !== ''): ?>
 <!-- Google tag (gtag.js) -->
 <?php /*
@@ -59,10 +74,28 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
 */ ?>
 <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
 <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+<?php if (!SVD_GA4_PELO_GTM): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars(SVD_GA4_ID, ENT_QUOTES, 'UTF-8') ?>"></script>
+<?php endif; ?>
 <script>
   window.dataLayer = window.dataLayer || [];
+<?php if (SVD_GA4_PELO_GTM): ?>
+  // GA4 pelo GTM (07/12/2026): o GA4 que o GTM carrega so recebe a page_view. Evento
+  // de gtag() sem send_to ia so pro Google Ads (testado: g/collect nao saia). Com
+  // send_to apontando pro GA4 ele chega — entao todo evento do site sem destino
+  // explicito ganha o send_to do GA4. Conversao do Ads ja vai com send_to proprio.
+  function svdGtag(){dataLayer.push(arguments);}
+  function gtag(c, nome, p) {
+    if (c === "event" && !(p && p.send_to)) {
+      var q = { send_to: "<?= htmlspecialchars(SVD_GA4_ID, ENT_QUOTES, 'UTF-8') ?>" };
+      for (var k in (p || {})) { if (Object.prototype.hasOwnProperty.call(p, k)) q[k] = p[k]; }
+      return svdGtag(c, nome, q);
+    }
+    return svdGtag.apply(null, arguments);
+  }
+<?php else: ?>
   function gtag(){dataLayer.push(arguments);}
+<?php endif; ?>
   gtag('js', new Date());
   // trafego interno (03/12/2026): aparelho da equipe (abriu o painel de leads ou
   // entrou com ?interno=1; ?interno=0 desfaz) e navegador automatizado ficam fora
@@ -77,10 +110,23 @@ conexoes, uma anonima pro preconnect e outra pro download, e o ganho vira zero.
   } catch (e) {}
   if (!svdInterno && navigator.webdriver) svdInterno = "robo";
   if (svdInterno) gtag("set", { interno: svdInterno, traffic_type: "internal" });
+<?php if (!SVD_GA4_PELO_GTM): ?>
   gtag('config', '<?= htmlspecialchars(SVD_GA4_ID, ENT_QUOTES, 'UTF-8') ?>');
+<?php endif; ?>
   // Google Ads (07/12/2026) — ver SVD_ADS_ID no topo
   var svdAds = !svdInterno;
   try { if (localStorage.getItem("svd-sem-medicao") === "1") svdAds = false; } catch (e) {}
+<?php if (SVD_GA4_PELO_GTM): ?>
+  // sem o GA4 no codigo, a biblioteca do gtag vem pela tag do Ads (so pra quem e medido)
+  if (svdAds) {
+    (function (d) {
+      var s = d.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=<?= SVD_ADS_ID ?>";
+      d.head.appendChild(s);
+    })(document);
+  }
+<?php endif; ?>
   if (svdAds) gtag('config', '<?= SVD_ADS_ID ?>', { allow_ad_personalization_signals: false });
   window.svdConversaoAds = function (tipo) {
     var alvo = (<?= json_encode(SVD_ADS_CONVERSOES, JSON_UNESCAPED_SLASHES) ?>)[tipo];
