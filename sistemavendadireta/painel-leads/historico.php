@@ -20,6 +20,23 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-08',
+        'area' => 'ads',
+        'titulo' => 'Performance Max: imagens com telas reais, logo em 1200 px, sem os vídeos de 2023 e sem transmissão ao vivo',
+        'porque' => 'Primeiro dia da PMax (07–08/12): R$ 23,53, 72 cliques e nenhum lead. 93% das impressões foram no '
+            . 'YouTube do celular, em jogo de futebol, oração ao vivo, ruído branco e funk. As 55 visitas ficaram na home, '
+            . 'com cerca de 23 s cada, e ninguém clicou no WhatsApp. As imagens da reunião eram geradas por IA (gente olhando '
+            . 'um painel inventado com a nossa marca). Os 6 vídeos eram automáticos, e 2 ainda mostravam a tela de 2023 com '
+            . 'o banner de outra empresa. O logo tinha 139 px. Usuário: "deveriamos melhorar as fotos e videos do '
+            . 'performance max ne?" → "pode fazer, autorizo".',
+        'efeito' => 'Saíram as 9 imagens geradas por IA e os 2 vídeos com a tela de 2023. Entraram 9 imagens com telas '
+            . 'reais da demonstração (painel, rede, graduação, bônus, loja e celular) nos 4 formatos: 1,91:1, 1:1, 4:5 '
+            . 'e 9:16. O grupo ficou com 12 telas reais e 8 fotos de banco. Logo quadrado redesenhado em vetor, 1200 px. '
+            . 'Exclusão de transmissão ao vivo na conta (só YouTube e Display). Três vídeos reais de 20 s (16:9, 9:16 '
+            . 'e 1:1) prontos para o usuário subir no YouTube como não listados; entram no lugar dos 4 automáticos. '
+            . 'Gerador: automation/ads/criativos/.',
+    ],
+    [
         'data' => '2026-12-07',
         'area' => 'medicao',
         'titulo' => 'GTM versão 8: conversões do WhatsApp e do formulário disparam na hora certa',

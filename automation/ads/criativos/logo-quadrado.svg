@@ -1,0 +1,23 @@
+<!-- [Logo quadrado da PMax — icone da marca redesenhado em vetor, 1200x1200] @since 2026-12-08
+     O logo da campanha tinha 139 px (o Google recomenda 1200). Mesmo desenho do icone do
+     logo "<sistema> venda direta": quadrado em cima, ligacao em "cano" e dois quadrados embaixo.
+     Margem larga: o YouTube recorta o logo em circulo. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 278 278">
+  <rect x="-200" y="-200" width="678" height="678" fill="#ffffff"/>
+  <g transform="translate(139 139) scale(0.66) translate(-139 -141)">
+    <g fill="none" stroke-linejoin="round" stroke-linecap="butt">
+      <path d="M137.5 112 V151 M53 178 V151 H222 V178" stroke="#0b4db6" stroke-width="30"/>
+      <path d="M137.5 108 V151 M53 182 V151 H222 V182" stroke="#ffffff" stroke-width="14"/>
+    </g>
+    <g fill="#ffffff" stroke="#0b4db6" stroke-width="8">
+      <rect x="86" y="8" width="103" height="103" rx="22"/>
+      <rect x="5" y="178" width="96" height="96" rx="22"/>
+      <rect x="174" y="178" width="96" height="96" rx="22"/>
+    </g>
+    <g fill="#0b4db6">
+      <rect x="108" y="30" width="59" height="59" rx="7"/>
+      <rect x="25" y="198" width="56" height="56" rx="7"/>
+      <rect x="194" y="198" width="56" height="56" rx="7"/>
+    </g>
+  </g>
+</svg>

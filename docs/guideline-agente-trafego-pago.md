@@ -597,6 +597,24 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - **Exclusões da conta:** só domínio estacionado. Não há exclusão de transmissão ao vivo nem de outros tipos de conteúdo.
 - **Antes de remover recurso** (vídeo, imagem) pela API, confirmar com o usuário. Remover é decisão dele, mesmo quando segue uma decisão anterior.
 
+**Aplicado em 08/12** (o usuário autorizou: "pode fazer, autorizo"):
+- Saíram os 2 vídeos com a tela de 2023 e as 9 imagens geradas por IA.
+- Entraram 9 imagens com telas reais nos 4 formatos (1,91:1, 1:1, 4:5 e 9:16). O grupo ficou com 12 telas reais e 8 fotos de banco.
+- Logo quadrado em 1200 px.
+- Exclusão de transmissão ao vivo na conta (`customer_negative_criterion`, `LIVE_STREAMING_VIDEO`).
+- **Ferramentas:**
+  - `ajustes-ia.py --pmax-recursos` (`--tirar=`, `--por=`, `--logo=`, `--videos=`). Detecta o formato pela proporção. Remove antes de ligar, por causa do limite de 20. O logo novo entra antes de o antigo sair.
+  - Gerador em `automation/ads/criativos/`:
+    - `pecas.html`: as peças, com as telas de `imagens/sistema`;
+    - `video.js`: roteiro de 20 s, `render(t)` quadro a quadro;
+    - `gerar.mjs`: Chrome headless + ffmpeg;
+    - `logo-quadrado.svg`.
+  - O servidor não tem ffmpeg: `pip install --target <dir> imageio-ffmpeg` e `FFMPEG=<binário>`.
+  - Arquivos gerados em `/data/backup/svd-ads-criativos/<data>/`.
+- **Imagem sem texto por cima.** O texto vai só no vídeo: o Google limita imagem com texto ou logo sobreposto.
+- **Vídeo do YouTube** só entra pela API com o ID de um vídeo já publicado no YouTube. A API do Ads não sobe vídeo, e subir no canal exige o login do canal: quem sobe é o usuário, como "não listado". Depois, `--videos=<id>,... --tirar=<ids dos automáticos>`.
+- **Os vídeos reais estão prontos, mas ainda não subiram.** Na PMax continuam 4 vídeos automáticos: 446745542560, 446745545536, 446745545539 e 446816451879.
+
 ### Pausar sem desmontar
 
 Pausa longa (04/11 a dezembro de 2026, decisão do usuário): **pausar só a
@@ -725,7 +743,8 @@ Em `automation/ads/`, todas idempotentes:
 | `criar-campanha-bfr.py` | Primeira campanha da BFR. Valida RSA antes de enviar. |
 | `pmax.py` | **Leitura** da Performance Max e do AI Max: canal, recurso, termos (marca negativa da Pesquisa e busca de trabalho/curso), posicionamentos, páginas de destino da expansão de URL, AI Max × palavra-chave e lead → campanha pelo `click_view`. `--dias=`, `--desde=`, `--leads`. O `relatorio-diario.py` usa `resumo_diario()`; o `ga-stats.py` usa `mapear_gclids()`. |
 | `gtm.py` | **Leitura** do GTM-5GVDDWJR: versão publicada e nota, tags e o que dispara cada uma, mudanças não publicadas na área de trabalho. Edição pela API (conta de serviço com permissão total). Ver "Resolvido em 07/12 (versão 8 do GTM)". |
-| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`). Tem `--dry-run`. |
+| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`), `--pmax-recursos` (imagem nos 4 formatos, logo, vídeo do YouTube). Tem `--dry-run`. |
+| `criativos/` | Gera imagens e vídeos da PMax com as telas reais (`node criativos/gerar.mjs --saida=… --imagens --videos=16x9,9x16,1x1`). |
 | `metas-conversao.py` | O que conta pro lance: `--ver`, `--secundaria=`, `--principal=`, `--fora-do-lance=CATEGORIA/ORIGEM`. |
 | `criar-campanha-fim-de-ano.py` | Promoção de Fim de Ano (Maximizar cliques com teto, parceiros ligados). Herda negativas e destaques de outra campanha; idempotente. |
 

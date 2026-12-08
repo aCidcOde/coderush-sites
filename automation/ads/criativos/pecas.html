@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+[Criativos da Performance Max — imagens e videos com as telas reais do sistema]
+@since 2026-12-08
+
+POR QUE EXISTE: no primeiro dia da PMax (07–08/12/2026), 93% das impressoes foram no
+YouTube do celular. Os 6 videos eram automaticos do Google, uma sequencia das imagens
+geradas por IA (gente olhando um painel inventado com a nossa marca), e 2 deles ainda
+tinham a tela de 2023 com o banner de outra empresa. O usuario: "deveriamos melhorar
+as fotos e videos do performance max ne?" → "pode fazer, autorizo".
+
+Esta pagina desenha cada peca com as telas REAIS da demonstracao, as mesmas do site
+(sistemavendadireta/imagens/sistema, ja mascaradas: "Consultora Demo", sem nome de
+cliente). O gerar.mjs abre a pagina no Chrome headless:
+  ?p=<id>          imagem (PECAS abaixo) → screenshot no tamanho exato
+  ?v=16x9|9x16|1x1 video → window.render(t) quadro a quadro → ffmpeg
+REGRA: imagem sem texto por cima (o Google limita imagem com texto/logo sobreposto).
+Texto so no video. Nunca usar tela da demo sem mascarar (memoria "Fotos do sistema").
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --azul: #062a63; --azul2: #0b4db6; --amarelo: #fcd34d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: var(--azul); }
+  #palco { position: relative; overflow: hidden; font-family: Montserrat, system-ui, sans-serif; color: #fff;
+    background: radial-gradient(110% 90% at 78% 8%, #0e58c9 0%, #0a3f94 30%, #062a63 62%, #041d47 100%); }
+  #palco::before { content: ""; position: absolute; inset: 0; opacity: .18;
+    background-image: radial-gradient(rgba(255,255,255,.55) 1.2px, transparent 1.3px); background-size: 28px 28px;
+    mask-image: linear-gradient(160deg, #000 0%, transparent 70%); }
+  .brilho { position: absolute; border-radius: 50%; filter: blur(60px); background: radial-gradient(circle, rgba(252,211,77,.55), rgba(252,211,77,0) 70%); }
+  .jan { position: absolute; background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.25); }
+  .jan .barra { height: 34px; background: #e8edf5; display: flex; gap: 8px; align-items: center; padding: 0 16px; }
+  .jan .barra i { width: 11px; height: 11px; border-radius: 50%; background: #c3ccd9; }
+  .jan .barra i:first-child { background: #f87171; } .jan .barra i:nth-child(2) { background: #fbbf24; } .jan .barra i:nth-child(3) { background: #34d399; }
+  .jan .vis, .cel .vis { position: relative; overflow: hidden; }
+  .jan .vis img, .cel .vis img { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; }
+  .cel { position: absolute; background: #0b1220; border-radius: 46px; padding: 13px;
+    box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 2px #334155, inset 0 0 0 2px #1e293b; }
+  .cel .vis { border-radius: 34px; background: #f8fafc; }
+  .cel .ilha { position: absolute; top: 24px; left: 50%; width: 30%; height: 22px; margin-left: -15%; background: #0b1220; border-radius: 12px; z-index: 2; }
+  /* video */
+  .leg { position: absolute; font-weight: 800; line-height: 1.12; letter-spacing: -.01em; text-wrap: balance; }
+  .leg b { color: var(--amarelo); font-weight: 800; }
+  .leg .tra { display: block; height: 7px; width: 96px; border-radius: 6px; background: var(--amarelo); margin-top: .45em; }
+  .marca { position: absolute; }
+  .cta { position: absolute; display: inline-block; background: var(--amarelo); color: #062a63; font-weight: 800; border-radius: 999px; white-space: nowrap; }
+  .url { position: absolute; font-weight: 700; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div id="palco"></div>
+<script>
+const TELA = "../../../sistemavendadireta/imagens/sistema/";
+const MARCA = "../../../sistemavendadireta/imagens/Logo-Branco-1.png";
+// tamanho natural das telas: 1600x1000; celular-escritorio: 480x861
+const NAT = { "celular-escritorio": [480, 861] };
+const nat = (img) => NAT[img] || [1600, 1000];
+
+// Imagens da PMax. jan = janela de navegador com recorte {x,y,w} da tela (w = largura da tela
+// que aparece; a escala sai disso). cel = celular com a tela do escritorio.
+const PECAS = {
+  // 1,91:1 (MARKETING_IMAGE)
+  "paisagem-painel": { w: 1200, h: 628, el: [
+    { t: "brilho", x: 760, y: 40, w: 420, h: 420 },
+    { t: "jan", img: "admin-visao-geral", x: 56, y: 62, w: 820, h: 640, crop: { x: 0, y: 0, w: 1180 } },
+    { t: "cel", img: "celular-escritorio", x: 905, y: 52, w: 250 } ] },
+  "paisagem-rede": { w: 1200, h: 628, el: [
+    { t: "jan", img: "escritorio-rede", x: 84, y: 58, w: 1032, h: 640, crop: { x: 0, y: 0, w: 1330 } } ] },
+  "paisagem-graduacao": { w: 1200, h: 628, el: [
+    { t: "brilho", x: -60, y: 260, w: 420, h: 420 },
+    { t: "jan", img: "escritorio-graduacao", x: 84, y: 58, w: 1032, h: 640, crop: { x: 296, y: 30, w: 1304 } } ] },
+  // 1:1 (SQUARE_MARKETING_IMAGE)
+  "quadrada-bonus-celular": { w: 1200, h: 1200, el: [
+    { t: "brilho", x: 640, y: 560, w: 560, h: 560 },
+    { t: "jan", img: "escritorio-bonus", x: 60, y: 96, w: 900, h: 1150, crop: { x: 0, y: 0, w: 1060 } },
+    { t: "cel", img: "celular-escritorio", x: 760, y: 470, w: 380 } ] },
+  "quadrada-painel": { w: 1200, h: 1200, el: [
+    { t: "jan", img: "admin-visao-geral", x: 70, y: 110, w: 1060, h: 1150, crop: { x: 250, y: 0, w: 1000 } } ] },
+  "quadrada-loja": { w: 1200, h: 1200, el: [
+    { t: "brilho", x: 300, y: 700, w: 600, h: 600 },
+    { t: "jan", img: "loja-produtos", x: 70, y: 169, w: 1060, h: 1150, crop: { x: 160, y: 0, w: 1280 } } ] },
+  // 4:5 (PORTRAIT_MARKETING_IMAGE)
+  "retrato-celular": { w: 960, h: 1200, el: [
+    { t: "jan", img: "escritorio-rede", x: -120, y: 70, w: 760, h: 560, crop: { x: 0, y: 0, w: 1100 }, rot: -4 },
+    { t: "brilho", x: 300, y: 420, w: 560, h: 560 },
+    { t: "cel", img: "celular-escritorio", x: 380, y: 250, w: 500 } ] },
+  "retrato-bonus": { w: 960, h: 1200, el: [
+    { t: "jan", img: "escritorio-bonus", x: 56, y: 112, w: 848, h: 1200, crop: { x: 300, y: 0, w: 900 } } ] },
+  // 9:16 (TALL_PORTRAIT_MARKETING_IMAGE)
+  "vertical-celular": { w: 900, h: 1600, el: [
+    { t: "jan", img: "escritorio-links", x: 60, y: 90, w: 780, h: 560, crop: { x: 260, y: 0, w: 1000 } },
+    { t: "brilho", x: 200, y: 700, w: 600, h: 600 },
+    { t: "cel", img: "celular-escritorio", x: 165, y: 560, w: 570 } ] },
+};
+
+const palco = document.getElementById("palco");
+const el = (tag, cls, pai) => { const e = document.createElement(tag); if (cls) e.className = cls; (pai || palco).appendChild(e); return e; };
+
+function janela(d) {
+  const j = el("div", "jan"); const b = el("div", "barra", j); el("i", "", b); el("i", "", b); el("i", "", b);
+  const v = el("div", "vis", j); const im = el("img", "", v); im.src = TELA + d.img + ".webp";
+  j._v = v; j._im = im; j._d = d; posJanela(j, d); return j;
+}
+function posJanela(j, d) {
+  Object.assign(j.style, { left: d.x + "px", top: d.y + "px", width: d.w + "px", height: d.h + "px",
+    transform: `rotate(${d.rot || 0}deg) scale(${d.esc || 1})`, opacity: d.op ?? 1 });
+  // a janela nunca passa do fim da tela (senao sobra branco embaixo)
+  const [nw, nh] = nat(d.img); const s = d.w / d.crop.w; const h = Math.min(d.h, 34 + (nh - d.crop.y) * s);
+  j.style.height = h + "px"; j._v.style.height = (h - 34) + "px";
+  Object.assign(j._im.style, { width: nw + "px", transform: `scale(${s}) translate(${-d.crop.x}px, ${-d.crop.y}px)` });
+}
+function celular(d) {
+  const c = el("div", "cel"); el("div", "ilha", c); const v = el("div", "vis", c); const im = el("img", "", v);
+  im.src = TELA + d.img + ".webp"; c._v = v; c._im = im; posCelular(c, d); return c;
+}
+function posCelular(c, d) {
+  const [nw, nh] = nat(d.img); const iw = d.w - 26; const ih = iw * nh / nw;
+  Object.assign(c.style, { left: d.x + "px", top: d.y + "px", width: d.w + "px", height: (ih + 26) + "px",
+    transform: `rotate(${d.rot || 0}deg) scale(${d.esc || 1})`, opacity: d.op ?? 1 });
+  Object.assign(c._v.style, { width: iw + "px", height: ih + "px" });
+  Object.assign(c._im.style, { width: iw + "px", transform: `translateY(${-(d.rolar || 0)}px)` });
+}
+function brilho(d) { const b = el("div", "brilho"); Object.assign(b.style, { left: d.x + "px", top: d.y + "px", width: d.w + "px", height: d.h + "px" }); return b; }
+
+async function pronto() {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => { throw new Error("imagem nao carregou: " + i.src); })));
+  return true;
+}
+
+const q = new URLSearchParams(location.search);
+if (q.get("p")) {
+  const p = PECAS[q.get("p")];
+  palco.style.width = p.w + "px"; palco.style.height = p.h + "px";
+  for (const d of p.el) (d.t === "jan" ? janela : d.t === "cel" ? celular : brilho)(d);
+}
+window.PECAS = PECAS;
+</script>
+<script src="video.js"></script>
+</body>
+</html>
