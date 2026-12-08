@@ -612,8 +612,13 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
   - O servidor não tem ffmpeg: `pip install --target <dir> imageio-ffmpeg` e `FFMPEG=<binário>`.
   - Arquivos gerados em `/data/backup/svd-ads-criativos/<data>/`.
 - **Imagem sem texto por cima.** O texto vai só no vídeo: o Google limita imagem com texto ou logo sobreposto.
-- **Vídeo do YouTube** só entra pela API com o ID de um vídeo já publicado no YouTube. A API do Ads não sobe vídeo, e subir no canal exige o login do canal: quem sobe é o usuário, como "não listado". Depois, `--videos=<id>,... --tirar=<ids dos automáticos>`.
-- **Os vídeos reais estão prontos, mas ainda não subiram.** Na PMax continuam 4 vídeos automáticos: 446745542560, 446745545536, 446745545539 e 446816451879.
+- **Vídeo sobe pela própria API do Ads** (`YouTubeVideoUploadService`; `ajustes-ia.py --subir-videos=… --ligar --tirar=…`). Não precisa do login do YouTube.
+  - Sem `channel_id`, o vídeo vai para o canal que o Google mantém para a conta ("Video ad upload channel"), sempre como "não listado".
+  - Ele processa em cerca de 1 minuto e depois vira recurso.
+  - Armadilhas:
+    - a google-ads 31.2.0 quebra no upload ("`raise_formatted_for_status` missing 'version'"), corrigido dentro do script;
+    - no GAQL, o recurso é `you_tube_video_upload`.
+- **Em 08/12 subiram os 3 vídeos reais:** youtu.be/D1mGfVDyRlk (16:9), youtu.be/T4CinpuLKMU (9:16) e youtu.be/apWISfpHPIc (1:1). Na PMax, eles entraram no lugar dos 4 automáticos.
 
 ### Pausar sem desmontar
 

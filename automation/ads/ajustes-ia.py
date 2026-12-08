@@ -22,6 +22,12 @@ Uso (sempre da pra ensaiar com --dry-run):
                         [--videos=<id do YouTube>,...]
         (08/12, so a PMax: imagem em qualquer formato — 1,91:1, 1:1, 4:5 e 9:16 —, logo quadrado
         da campanha e video do YouTube. --tirar serve pra imagem e video do grupo.)
+  python3 ajustes-ia.py --subir-videos=v1.mp4,v2.mp4 [--titulo="..."] [--ligar --tirar=<ids dos automaticos>]
+                        [--uploads=<id do envio>,...]   # retoma: so espera o YouTube e liga
+        (08/12: sobe o MP4 pelo YouTubeVideoUploadService da API do Ads, sem login do YouTube.
+        Sem channel_id o video vai pro canal que o Google mantem pra conta de anuncios, sempre
+        "nao listado" — o mesmo lugar dos videos automaticos. Espera o YouTube processar e, com
+        --ligar, poe na PMax e tira os --tirar na mesma chamada.)
 Negativa e exclusao nao reiniciam o aprendizado do lance. Registre no historico do painel.
 """
 import sys
@@ -348,6 +354,70 @@ def pmax_recursos(c):
         print(f"  logo: {rn} no lugar de {len(cops) - 1} antigo(s)")
 
 
+def subir_videos(c):
+    """Sobe MP4 pro YouTube pela API do Ads (08/12/2026, usuario: "manda os videos via api")."""
+    import os
+    import time
+    arqs = lista(arg("subir-videos"))
+    titulo = arg("titulo", "Sistema Venda Direta - demonstracao")
+    descr = ("Sistema para industrias e empresas de venda direta e marketing multinivel: painel, bonus e "
+             "comissoes, loja e escritorio do consultor. sistemavendadireta.com.br")
+    for a in arqs:
+        if not os.path.isfile(a):
+            raise SystemExit(f"arquivo nao existe: {a}")
+    print("subir:", ", ".join(os.path.basename(a) for a in arqs) + (" (dry-run)" if c.seco else ""))
+    if c.seco:
+        return
+    # ARMADILHA (google-ads 31.2.0): o upload resumivel da v25 chama
+    # errors.raise_formatted_for_status(response) sem o argumento "version" e quebra em TODA
+    # resposta, ate nas boas ("missing 1 required positional argument: 'version'"). Corrige so aqui.
+    from google.ads.googleads import errors as gerr
+    from google.ads.googleads.v25.services.services.you_tube_video_upload_service.transports import resumable_upload as ru
+    ru.raise_formatted_for_status = lambda resp, version="v25": gerr.raise_formatted_for_status(resp, version)
+    svc = c.cli.get_service("YouTubeVideoUploadService")
+    envios = []
+    # --uploads=<id>,... retoma envios ja feitos (so espera o processamento e liga), sem subir de novo
+    ja = lista(arg("uploads"))
+    if ja:
+        if len(ja) != len(arqs):
+            raise SystemExit("--uploads precisa de um id por arquivo, na mesma ordem")
+        envios = [(a, f"customers/{c.cid}/youTubeVideoUploads/{u}") for a, u in zip(arqs, ja)]
+    for a in arqs if not ja else []:
+        up = c.cli.get_type("YouTubeVideoUpload")
+        up.video_title = f"{titulo} ({os.path.basename(a).rsplit('.', 1)[0].rsplit('-', 1)[-1]})"
+        up.video_description = descr
+        up.video_privacy = c.cli.enums.YouTubeVideoPrivacyEnum.UNLISTED
+        with open(a, "rb") as f:
+            r = svc.create_you_tube_video_upload(customer_id=c.cid, you_tube_video_upload=up, stream=f)
+        envios.append((a, r.resource_name))
+        print(f"  enviado {os.path.basename(a)} -> {r.resource_name}")
+    # o YouTube processa o video antes de ele poder virar recurso
+    nomes = ",".join(f"'{rn}'" for _, rn in envios)
+    ids = {}
+    for _ in range(60):
+        estado = {}
+        # no GAQL o recurso e "you_tube_video_upload" (nao "youtube_video_upload")
+        for r in c.q(f"SELECT you_tube_video_upload.resource_name, you_tube_video_upload.video_id, you_tube_video_upload.state "
+                     f"FROM you_tube_video_upload WHERE you_tube_video_upload.resource_name IN ({nomes})"):
+            u = r.you_tube_video_upload
+            estado[u.resource_name] = (u.state.name, u.video_id)
+        if any(e[0] in ("FAILED", "REJECTED", "UNAVAILABLE") for e in estado.values()):
+            raise SystemExit(f"falhou: {estado}")
+        if len(estado) == len(envios) and all(e[0] == "PROCESSED" for e in estado.values()):
+            ids = {rn: e[1] for rn, e in estado.items()}
+            break
+        print("  aguardando o YouTube:", ", ".join(f"{e[0]}" for e in estado.values()))
+        time.sleep(20)
+    if not ids:
+        raise SystemExit("o YouTube nao terminou de processar em 20 min; rode de novo so com --pmax-recursos --videos=")
+    vids = [ids[rn] for _, rn in envios]
+    for (a, _), v in zip(envios, vids):
+        print(f"  {os.path.basename(a)}: https://youtu.be/{v}")
+    if arg("ligar"):
+        sys.argv.append("--videos=" + ",".join(vids))
+        pmax_recursos(c)
+
+
 def main():
     c = Conta()
     feito = False
@@ -361,6 +431,8 @@ def main():
         trocar_imagens(c); feito = True
     if arg("pmax-recursos"):
         pmax_recursos(c); feito = True
+    if arg("subir-videos"):
+        subir_videos(c); feito = True
     if not feito:
         print(__doc__)
 

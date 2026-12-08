@@ -33,8 +33,9 @@ return [
             . 'reais da demonstração (painel, rede, graduação, bônus, loja e celular) nos 4 formatos: 1,91:1, 1:1, 4:5 '
             . 'e 9:16. O grupo ficou com 12 telas reais e 8 fotos de banco. Logo quadrado redesenhado em vetor, 1200 px. '
             . 'Exclusão de transmissão ao vivo na conta (só YouTube e Display). Três vídeos reais de 20 s (16:9, 9:16 '
-            . 'e 1:1) prontos para o usuário subir no YouTube como não listados; entram no lugar dos 4 automáticos. '
-            . 'Gerador: automation/ads/criativos/.',
+            . 'e 1:1, com as telas reais) subidos pela API do Ads ("manda os videos via api") para o canal que o Google '
+            . 'mantém para a conta, como não listados: youtu.be/D1mGfVDyRlk, youtu.be/T4CinpuLKMU, youtu.be/apWISfpHPIc. '
+            . 'Entraram no lugar dos 4 automáticos. Gerador: automation/ads/criativos/.',
     ],
     [
         'data' => '2026-12-07',
