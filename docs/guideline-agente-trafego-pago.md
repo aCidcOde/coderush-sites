@@ -584,6 +584,19 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - Conversão otimizada (telefone/e-mail) pelo GTM ainda não está montada: o site só faz o `gtag('set','user_data')`.
 - O `gbraid`/`wbraid` (iPhone, YouTube/Discover) vira `google/cpc` na atribuição. Antes, esse lead entrava como direto.
 
+**Primeiro dia da PMax (07–08/12), leitura de 08/12:**
+- **Números:** R$ 23,53, 3.027 impressões e 72 cliques, nenhum lead.
+- **Canais:** 93% das impressões foram no YouTube (2.585 no celular), o resto em Discover (109) e Display (104). Na rede de Pesquisa, zero.
+- **Onde passou:** jogo de futebol completo, oração ao vivo, ruído branco para dormir, funk e telejornal. É o inventário barato que a PMax compra quando não tem conversão para aprender.
+- **No site (GA4, `sessionCampaignName`):** 55 sessões, todas na home, 52 no celular. Cerca de 23 s de engajamento e 1,2 página por sessão. Ninguém clicou em botão de WhatsApp. No mesmo dia, a Pesquisa teve 1 clique (R$ 6,70) que usou o simulador.
+- **Os vídeos** "Cadência acentuada vídeo" (canal "Video ad upload channel") são montados pela ferramenta de vídeo do Google a partir das imagens do grupo. Tirar a imagem do grupo não muda o vídeo. Depois da troca de 07/12, 2 vídeos continuavam com a tela de 2023, com data 27/06/2023 e o banner "Auto Protection" de outra empresa.
+  - Ao trocar imagem, conferir também os vídeos pela miniatura: `img.youtube.com/vi/<id>/hqdefault.jpg` e os quadros `1.jpg`, `2.jpg` e `3.jpg`.
+- **Imagens de banco** ("Foto de banco de imagens gratuita"): a URL da API devolve "Stock image unavailable". Só dá para ver na interface do Ads.
+- **As imagens "geradas"** mostram gente diante de um painel inventado com a marca. O grupo está no **limite de 20 imagens**, então imagem nova entra no lugar de outra.
+- **Marca:** o logo quadrado tem 139 px (mínimo 128, recomendado 1200).
+- **Exclusões da conta:** só domínio estacionado. Não há exclusão de transmissão ao vivo nem de outros tipos de conteúdo.
+- **Antes de remover recurso** (vídeo, imagem) pela API, confirmar com o usuário. Remover é decisão dele, mesmo quando segue uma decisão anterior.
+
 ### Pausar sem desmontar
 
 Pausa longa (04/11 a dezembro de 2026, decisão do usuário): **pausar só a
