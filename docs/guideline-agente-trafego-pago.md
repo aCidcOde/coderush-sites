@@ -588,7 +588,7 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - **Números:** R$ 23,53, 3.027 impressões e 72 cliques, nenhum lead.
 - **Canais:** 93% das impressões foram no YouTube (2.585 no celular), o resto em Discover (109) e Display (104). Na rede de Pesquisa, zero.
 - **Onde passou:** jogo de futebol completo, oração ao vivo, ruído branco para dormir, funk e telejornal. É o inventário barato que a PMax compra quando não tem conversão para aprender.
-- **No site (GA4, `sessionCampaignName`):** 55 sessões, todas na home, 52 no celular. Cerca de 23 s de engajamento e 1,2 página por sessão. Ninguém clicou em botão de WhatsApp. No mesmo dia, a Pesquisa teve 1 clique (R$ 6,70) que usou o simulador.
+- **No site (GA4, `sessionCampaignName`), só o dia 07:** 53 sessões, todas na home, quase todas no celular. Cerca de 24 s de engajamento e 1,2 página por sessão. 1 clique no botão do WhatsApp e nenhum cadastro. (A primeira leitura disse "nenhum clique": o relatório do GA4 cortava em 40 linhas. Para contar evento por campanha, filtrar o evento ou subir o `limit`.) No mesmo dia, a Pesquisa teve 1 clique (R$ 6,70) que usou o simulador.
 - **Os vídeos** "Cadência acentuada vídeo" (canal "Video ad upload channel") são montados pela ferramenta de vídeo do Google a partir das imagens do grupo. Tirar a imagem do grupo não muda o vídeo. Depois da troca de 07/12, 2 vídeos continuavam com a tela de 2023, com data 27/06/2023 e o banner "Auto Protection" de outra empresa.
   - Ao trocar imagem, conferir também os vídeos pela miniatura: `img.youtube.com/vi/<id>/hqdefault.jpg` e os quadros `1.jpg`, `2.jpg` e `3.jpg`.
 - **Imagens de banco** ("Foto de banco de imagens gratuita"): a URL da API devolve "Stock image unavailable". Só dá para ver na interface do Ads.
@@ -619,6 +619,22 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
     - a google-ads 31.2.0 quebra no upload ("`raise_formatted_for_status` missing 'version'"), corrigido dentro do script;
     - no GAQL, o recurso é `you_tube_video_upload`.
 - **Em 08/12 subiram os 3 vídeos reais:** youtu.be/D1mGfVDyRlk (16:9), youtu.be/T4CinpuLKMU (9:16) e youtu.be/apWISfpHPIc (1:1). Na PMax, eles entraram no lugar dos 4 automáticos.
+
+**Acompanhar a troca de criativos** (relatório diário das 7h, dois blocos novos no `pmax.resumo_diario`):
+- **"PERFORMANCE MAX POR CRIATIVO":** impressões, cliques e taxa de clique por origem (tela real, vídeo real, foto de banco, e o que sobrar de automático ou IA).
+  - Impressão e clique por recurso se sobrepõem, porque um anúncio mostra vários recursos. Compare a taxa de clique, não a soma.
+- **"QUALIDADE DA VISITA (GA4)":** por campanha, mostra visitas, % engajadas, segundos por visita, cliques no botão do WhatsApp e cadastros.
+  - Alerta quando a PMax passa de 20 visitas com menos de 30 s cada e nenhum cadastro.
+- **Base do 1º dia (07/12), antes da troca:**
+  - Canal: YouTube com 93% das impressões.
+  - Visita: 53 visitas, 32% engajadas, ~24 s cada, 1 clique no botão do WhatsApp, 0 cadastros.
+  - Taxa de clique por origem: vídeo automático 2,2%, imagem de IA 2,7%, foto de banco 1,7%. As telas reais estrearam no fim da tarde, com 36 impressões e 11%: amostra pequena.
+- **Quando ler:**
+  - **09/12** é o primeiro dia inteiro. Em 08/12 o grupo ficou em revisão depois da troca e quase não rodou.
+  - **15/12:** semana com os criativos novos contra o 1º dia.
+  - **21/12:** a decisão da verba, que já estava marcada.
+- **Sinal bom:** a visita da PMax sobe de ~24 s, aparece cadastro e a parte do YouTube cai.
+- **Sinal ruim:** tudo igual com os criativos reais. Aí o problema é o público que a PMax compra sem conversão, não a imagem. Levar ao usuário na leitura de 21/12.
 
 ### Pausar sem desmontar
 

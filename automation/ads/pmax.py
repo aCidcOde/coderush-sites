@@ -203,6 +203,65 @@ def mapear_gclids(svc, cid, dias=90, ja=None):
     return out
 
 
+GA4_PROP = "properties/379315278"
+GA4_CHAVE = "/root/.config/svd-analytics/sa-key.json"
+
+
+def visita_ga4(ini, fim, nomes):
+    """Qualidade da visita por campanha no GA4 (08/12/2026). O Ads so ve clique; o que mostrou o
+    problema da PMax no 1o dia foi o GA4: 53 visitas na home, ~24 s cada, 1 clique no botao do WhatsApp
+    e nenhum cadastro.
+    nome da campanha -> dict(sessoes, engajadas, seg, zap, leads)."""
+    from google.oauth2 import service_account
+    from google.analytics.data_v1beta import BetaAnalyticsDataClient
+    from google.analytics.data_v1beta.types import RunReportRequest, DateRange, Dimension, Metric
+    cred = service_account.Credentials.from_service_account_file(
+        GA4_CHAVE, scopes=["https://www.googleapis.com/auth/analytics.readonly"])
+    ga = BetaAnalyticsDataClient(credentials=cred)
+
+    def rep(dims, mets):
+        r = ga.run_report(RunReportRequest(property=GA4_PROP, date_ranges=[DateRange(start_date=ini, end_date=fim)],
+                                           dimensions=[Dimension(name=d) for d in dims],
+                                           metrics=[Metric(name=m) for m in mets], limit=500))
+        return [([v.value for v in x.dimension_values], [float(v.value) for v in x.metric_values]) for x in r.rows]
+
+    out = {n: dict(sessoes=0, engajadas=0, seg=0.0, zap=0, leads=0) for n in nomes}
+    for (camp,), (ses, eng, dur) in rep(["sessionCampaignName"], ["sessions", "engagedSessions", "userEngagementDuration"]):
+        if camp in out:
+            out[camp].update(sessoes=int(ses), engajadas=int(eng), seg=dur / ses if ses else 0.0)
+    for (camp, ev), (n,) in rep(["sessionCampaignName", "eventName"], ["eventCount"]):
+        if camp in out and ev == "whatsapp_botao":
+            out[camp]["zap"] = int(n)
+        elif camp in out and ev == "generate_lead":
+            out[camp]["leads"] = int(n)
+    return out
+
+
+def origem_criativo(nome, tipo):
+    """Agrupa os recursos da PMax pela origem: os reais de 08/12 x o que veio da reuniao."""
+    if nome.startswith(("SVD tela real", "SVD video real")):
+        return "video real" if tipo == "YOUTUBE_VIDEO" else "tela real"
+    if "banco de imagens" in nome:
+        return "foto de banco"
+    if tipo == "YOUTUBE_VIDEO":
+        return "video automatico"
+    if nome.startswith("Imagem gerada"):
+        return "imagem de IA"
+    return None  # texto e outros: fora desta conta
+
+
+def pmax_criativos(svc, cid, pmax_ids, ini, fim):
+    agg = {}
+    for r in _q(svc, cid, f"""SELECT asset.name, asset.type, metrics.impressions, metrics.clicks, metrics.cost_micros
+            FROM asset_group_asset WHERE campaign.id IN ({",".join(map(str, pmax_ids))})
+            AND {_entre(ini, fim)}"""):
+        o = origem_criativo(r.asset.name, r.asset.type.name)
+        if o:
+            a = agg.setdefault(o, [0, 0, 0.0])
+            a[0] += r.metrics.impressions; a[1] += r.metrics.clicks; a[2] += r.metrics.cost_micros / 1e6
+    return sorted(agg.items(), key=lambda x: -x[1][0])
+
+
 def resumo_diario(svc, cid, dia):
     """Linhas + alertas pro relatorio-diario.py (um dia)."""
     d = dia.isoformat()
@@ -216,6 +275,14 @@ def resumo_diario(svc, cid, dia):
             for k, (i, c, cu, cv) in canais:
                 L.append(f"  {k:22} {i:5} impr · {c:3} cliques · {brl(cu):>10} · conv {cv:.1f}")
             L.append("")
+        # criativos: os reais (08/12) x o que veio da reuniao. Impressao e clique por recurso
+        # se sobrepoem (um anuncio mostra varios) — comparar a taxa de clique, nao somar.
+        cri = pmax_criativos(svc, cid, pmax, d, d)
+        if cri:
+            L.append("PERFORMANCE MAX POR CRIATIVO (CTR = cliques/impressoes)")
+            for o, (i, c, cu) in cri:
+                L.append(f"  {o:18} {i:5} impr · {c:3} cliques · CTR {c / i * 100 if i else 0:4.1f}%")
+            L.append("")
         neg = negativas_pesquisa(svc, cid)
         for t, i, c, cu, cv in pmax_termos(svc, cid, pmax, d, d):
             if SUSPEITOS.search(t):
@@ -225,6 +292,24 @@ def resumo_diario(svc, cid, dia):
         for st in [c for c in camps.values() if c["tipo"] == "PERFORMANCE_MAX"]:
             if st["status"] in ("NOT_ELIGIBLE", "PAUSED") or "ASSET_GROUP_DISAPPROVED" in st["razoes"]:
                 al.append(f"{st['nome']}: status {st['status']} ({', '.join(st['razoes'])})")
+    # qualidade da visita (GA4): o que separa clique bom de clique de YouTube por engano
+    nomes = [c["nome"] for c in camps.values()]
+    try:
+        vis = visita_ga4(d, d, nomes)
+        if any(v["sessoes"] for v in vis.values()):
+            L.append("QUALIDADE DA VISITA (GA4)")
+            for n, v in vis.items():
+                if v["sessoes"]:
+                    L.append(f"  {n[:26]:26} {v['sessoes']:3} visitas · {v['engajadas'] / v['sessoes'] * 100:3.0f}% engajadas · "
+                             f"{v['seg']:4.0f} s/visita · botao WhatsApp {v['zap']} · cadastros {v['leads']}")
+            L.append("")
+        for st in [c for c in camps.values() if c["tipo"] == "PERFORMANCE_MAX"]:
+            v = vis.get(st["nome"], {})
+            if v.get("sessoes", 0) >= 20 and v["seg"] < 30 and not v["leads"]:
+                al.append(f"{st['nome']}: {v['sessoes']} visitas com ~{v['seg']:.0f} s cada, {v['zap']} clique(s) no botao do "
+                          f"WhatsApp e nenhum cadastro — visita de baixa intencao (1o dia, 07/12: 53 visitas, ~24 s, 1 clique, 0 cadastros)")
+    except Exception as ex:
+        al.append(f"leitura do GA4 por campanha falhou: {str(ex)[:120]}")
     for camp, caminho, c, cu, cv in destinos(svc, cid, d, d):
         if caminho not in DESTINOS_PREVISTOS:
             al.append(f'{camp}: {c} clique(s) caíram em {caminho} ({brl(cu)}) — expansao de URL escolheu essa pagina')

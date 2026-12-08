@@ -24,8 +24,8 @@ return [
         'area' => 'ads',
         'titulo' => 'Performance Max: imagens com telas reais, logo em 1200 px, sem os vídeos de 2023 e sem transmissão ao vivo',
         'porque' => 'Primeiro dia da PMax (07–08/12): R$ 23,53, 72 cliques e nenhum lead. 93% das impressões foram no '
-            . 'YouTube do celular, em jogo de futebol, oração ao vivo, ruído branco e funk. As 55 visitas ficaram na home, '
-            . 'com cerca de 23 s cada, e ninguém clicou no WhatsApp. As imagens da reunião eram geradas por IA (gente olhando '
+            . 'YouTube do celular, em jogo de futebol, oração ao vivo, ruído branco e funk. As 53 visitas do dia 07 ficaram na home, '
+            . 'com cerca de 24 s cada: 1 clique no botão do WhatsApp e nenhum cadastro. As imagens da reunião eram geradas por IA (gente olhando '
             . 'um painel inventado com a nossa marca). Os 6 vídeos eram automáticos, e 2 ainda mostravam a tela de 2023 com '
             . 'o banner de outra empresa. O logo tinha 139 px. Usuário: "deveriamos melhorar as fotos e videos do '
             . 'performance max ne?" → "pode fazer, autorizo".',
@@ -35,7 +35,9 @@ return [
             . 'Exclusão de transmissão ao vivo na conta (só YouTube e Display). Três vídeos reais de 20 s (16:9, 9:16 '
             . 'e 1:1, com as telas reais) subidos pela API do Ads ("manda os videos via api") para o canal que o Google '
             . 'mantém para a conta, como não listados: youtu.be/D1mGfVDyRlk, youtu.be/T4CinpuLKMU, youtu.be/apWISfpHPIc. '
-            . 'Entraram no lugar dos 4 automáticos. Gerador: automation/ads/criativos/.',
+            . 'Entraram no lugar dos 4 automáticos. Gerador: automation/ads/criativos/. Acompanhamento no relatório das 7h '
+            . '(taxa de clique por origem do criativo e qualidade da visita por campanha). Leituras: 09/12 (primeiro dia '
+            . 'inteiro), 15/12 (semana) e 21/12 (decisão da verba).',
     ],
     [
         'data' => '2026-12-07',

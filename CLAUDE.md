@@ -81,6 +81,12 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
   - Não criar no GTM tag que o site já manda.
   - Desde a reunião com o Google de 07/12 há a Performance Max e o AI Max: leitura em `automation/ads/pmax.py`, também no relatório diário.
   - O card do lead mostra a campanha, o grupo e a palavra (gclid → `click_view`, no `ga-stats.py`).
+  - **Criativos da PMax (08/12):** só telas reais da demonstração.
+    - Gerador: `automation/ads/criativos/` (Chrome headless + ffmpeg).
+    - Troca: `ajustes-ia.py --pmax-recursos`.
+    - Vídeo: sobe pela própria API do Ads, com `--subir-videos`, sem login do YouTube.
+    - Imagem sem texto por cima.
+    - O relatório diário compara a taxa de clique por origem do criativo e a qualidade da visita por campanha (GA4).
 
   Textos em `follow-up-textos.php` (prévia: `--previa=<dir>`, ensaio: `--ensaio`). Descadastro em `/descadastrar/`.
 
