@@ -1141,6 +1141,18 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
 
       <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3 destaca-md2 destaca-lg3">
 <!-- BLOG-HOME-CARDS:START -->
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/12/08/sistema-mmn-gratis-vem-graca-custa-depois/" data-blog-image="imagens/posts/sistema-mmn-gratis-vem-graca-custa-depois.jpg" data-blog-slug="sistema-mmn-gratis-vem-graca-custa-depois" data-blog-date="2026-12-08">
+  <div class="relative" style="background:#040c1e url('imagens/posts/fundos/sistema-mmn-gratis-vem-graca-custa-depois.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">08/12/2026</span>
+      <h2 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="2026/12/08/sistema-mmn-gratis-vem-graca-custa-depois/" class="hover:underline">Sistema de MMN grátis: o que vem de graça e o que custa depois</a></h2>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">O software para MMN gratuito costuma resolver cadastro e rede. A conta chega no comissionamento: fechamento, estorno e mudança de plano.</p>
+  </div>
+</article>
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/12/02/escolher-fornecedor-sistema-marketing-multinivel/" data-blog-image="imagens/posts/escolher-fornecedor-sistema-marketing-multinivel.jpg" data-blog-slug="escolher-fornecedor-sistema-marketing-multinivel" data-blog-date="2026-12-02">
   <div class="relative" style="background:#040c1e url('imagens/posts/fundos/escolher-fornecedor-sistema-marketing-multinivel.webp') center/cover no-repeat">
     <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
@@ -1163,18 +1175,6 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
   </div>
   <div class="p-4">
     <p class="text-sm leading-relaxed text-white/80">A reforma tributária mudou o layout das notas em 2026. Veja os campos novos, onde a integração costuma quebrar e como deixar o sistema emitindo certo.</p>
-  </div>
-</article>
-<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5" data-blog-path="2026/11/26/api-sistema-venda-direta-integracao/" data-blog-image="imagens/posts/api-sistema-venda-direta-integracao.jpg" data-blog-slug="api-sistema-venda-direta-integracao" data-blog-date="2026-11-26">
-  <div class="relative" style="background:#040c1e url('imagens/posts/fundos/api-sistema-venda-direta-integracao.webp') center/cover no-repeat">
-    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
-      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
-      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">26/11/2026</span>
-      <h2 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="2026/11/26/api-sistema-venda-direta-integracao/" class="hover:underline">API do sistema de venda direta: o que perguntar antes de integrar</a></h2>
-    </div>
-  </div>
-  <div class="p-4">
-    <p class="text-sm leading-relaxed text-white/80">ERP, gateway, transportadora e nota fiscal só conversam com o sistema de venda direta por API. Veja o que a API precisa ter, as perguntas que evitam retrabalho e onde a integraç...</p>
   </div>
 </article>
 <!-- BLOG-HOME-CARDS:END -->

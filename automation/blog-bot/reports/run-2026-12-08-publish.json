@@ -1,0 +1,57 @@
+{
+  "mode": "publish",
+  "date": "2026-12-08",
+  "timezone": "America/Sao_Paulo",
+  "focus": "ia",
+  "startedAt": "2026-12-08T07:22:49.697Z",
+  "aiProvider": "claude-code",
+  "sites": [
+    {
+      "siteId": "sistemavendadireta",
+      "ok": true,
+      "aiUsed": true,
+      "aiProvider": "claude-code",
+      "warning": null,
+      "temasLivres": 9,
+      "angle": "comissionamento",
+      "theme": "existe sistema de MMN gratis? o que vem de graca e o que custa depois",
+      "research": {
+        "used": 0,
+        "skipped": false,
+        "errors": []
+      },
+      "outputPath": "automation/blog-bot/out/sistemavendadireta/2026-12-08/sistema-mmn-gratis-vem-graca-custa-depois.json",
+      "markdownPath": "automation/blog-bot/out/sistemavendadireta/2026-12-08/sistema-mmn-gratis-vem-graca-custa-depois.md",
+      "publishResult": {
+        "target": "files",
+        "postPath": "sistemavendadireta/2026/12/08/sistema-mmn-gratis-vem-graca-custa-depois/index.php",
+        "homeUpdated": true,
+        "blogUpdated": true,
+        "sitemapUpdated": true,
+        "robotsUpdated": false,
+        "coverSource": "arte-claude-code",
+        "coverAlt": "Sistema de MMN grátis: o que vem de graça e o que custa depois",
+        "coverLeakage": null
+      },
+      "lint": {
+        "ok": true,
+        "skipped": false,
+        "targets": [
+          "sistemavendadireta/index.php",
+          "sistemavendadireta/blog/index.php",
+          "sistemavendadireta/2026/12/08/sistema-mmn-gratis-vem-graca-custa-depois/index.php"
+        ]
+      }
+    }
+  ],
+  "duplications": [],
+  "relatedRefresh": {
+    "touched": 8,
+    "unchanged": 147,
+    "errors": [],
+    "totalCards": 145,
+    "totalFiles": 155
+  },
+  "finishedAt": "2026-12-08T07:22:52.867Z",
+  "ok": true
+}

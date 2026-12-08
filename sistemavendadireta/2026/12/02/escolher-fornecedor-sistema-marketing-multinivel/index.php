@@ -233,18 +233,6 @@
   </div>
   <div class="mt-5 grid gap-4 md:grid-cols-3">
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
-  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/api-sistema-venda-direta-integracao.webp') center/cover no-repeat">
-    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
-      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
-      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">26/11/2026</span>
-      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/11/26/api-sistema-venda-direta-integracao/" class="hover:underline">API do sistema de venda direta: o que perguntar antes de integrar</a></h3>
-    </div>
-  </div>
-  <div class="p-4">
-    <p class="text-sm leading-relaxed text-white/80">ERP, gateway, transportadora e nota fiscal só conversam com o sistema de venda direta por API. Veja o que a API precisa ter, as perguntas que evitam retrabal...</p>
-  </div>
-</article>
-<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
   <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/diferenca-venda-direta-marketing-multinivel.webp') center/cover no-repeat">
     <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
       <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
@@ -254,6 +242,18 @@
   </div>
   <div class="p-4">
     <p class="text-sm leading-relaxed text-white/80">Venda direta se concentra na comercialização de produtos diretamente ao consumidor, enquanto o marketing multinível envolve a construção de uma rede</p>
+  </div>
+</article>
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/api-sistema-venda-direta-integracao.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">26/11/2026</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/11/26/api-sistema-venda-direta-integracao/" class="hover:underline">API do sistema de venda direta: o que perguntar antes de integrar</a></h3>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">ERP, gateway, transportadora e nota fiscal só conversam com o sistema de venda direta por API. Veja o que a API precisa ter, as perguntas que evitam retrabal...</p>
   </div>
 </article>
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">

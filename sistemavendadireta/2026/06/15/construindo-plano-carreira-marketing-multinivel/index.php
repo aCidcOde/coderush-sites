@@ -232,6 +232,18 @@
   </div>
   <div class="mt-5 grid gap-4 md:grid-cols-3">
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/sistema-mmn-gratis-vem-graca-custa-depois.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">08/12/2026</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/12/08/sistema-mmn-gratis-vem-graca-custa-depois/" class="hover:underline">Sistema de MMN grátis: o que vem de graça e o que custa depois</a></h3>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">O software para MMN gratuito costuma resolver cadastro e rede. A conta chega no comissionamento: fechamento, estorno e mudança de plano.</p>
+  </div>
+</article>
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
   <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/escolher-fornecedor-sistema-marketing-multinivel.webp') center/cover no-repeat">
     <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
       <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
@@ -253,18 +265,6 @@
   </div>
   <div class="p-4">
     <p class="text-sm leading-relaxed text-white/80">Descubra as principais empresas de marketing multinível no Brasil e como o comissionamento impacta seus resultados.</p>
-  </div>
-</article>
-<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
-  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/gestao-comissionamento-impacta-inadimplencia-mmn.webp') center/cover no-repeat">
-    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
-      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
-      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">21/07/2026</span>
-      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/07/21/gestao-comissionamento-impacta-inadimplencia-mmn/" class="hover:underline">Como a gestão de comissionamento impacta a inadimplência no MMN</a></h3>
-    </div>
-  </div>
-  <div class="p-4">
-    <p class="text-sm leading-relaxed text-white/80">Gerenciar a inadimplência no marketing multinível envolve um comissionamento claro e transparente. Utilize sistemas que integrem pagamento e logística, além...</p>
   </div>
 </article>
   </div>

@@ -1,0 +1,27 @@
+{
+  "mode": "pauta",
+  "date": "2026-12-08",
+  "timezone": "America/Sao_Paulo",
+  "focus": "ia",
+  "startedAt": "2026-12-08T07:17:12.566Z",
+  "aiProvider": "pauta",
+  "sites": [
+    {
+      "siteId": "sistemavendadireta",
+      "ok": true,
+      "theme": "existe sistema de MMN gratis? o que vem de graca e o que custa depois",
+      "angle": "comissionamento",
+      "warning": null,
+      "temasLivres": 9,
+      "research": {
+        "used": 0,
+        "skipped": false,
+        "errors": []
+      },
+      "pauta": "automation/blog-bot/out/sistemavendadireta/2026-12-08/pauta.md"
+    }
+  ],
+  "duplications": [],
+  "finishedAt": "2026-12-08T07:17:15.131Z",
+  "ok": true
+}

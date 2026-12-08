@@ -244,6 +244,18 @@
   </div>
 </article>
 <article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/sistema-mmn-gratis-vem-graca-custa-depois.webp') center/cover no-repeat">
+    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
+      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
+      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">08/12/2026</span>
+      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/12/08/sistema-mmn-gratis-vem-graca-custa-depois/" class="hover:underline">Sistema de MMN grátis: o que vem de graça e o que custa depois</a></h3>
+    </div>
+  </div>
+  <div class="p-4">
+    <p class="text-sm leading-relaxed text-white/80">O software para MMN gratuito costuma resolver cadastro e rede. A conta chega no comissionamento: fechamento, estorno e mudança de plano.</p>
+  </div>
+</article>
+<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
   <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/tecnologia-escalar-vendas-diretas-mmn.webp') center/cover no-repeat">
     <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
       <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
@@ -253,18 +265,6 @@
   </div>
   <div class="p-4">
     <p class="text-sm leading-relaxed text-white/80">A tecnologia, especialmente softwares especializados, integra processos de vendas, comissionamento e logística, otimizando a operação em marketing multinível...</p>
-  </div>
-</article>
-<article class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
-  <div class="relative" style="background:#040c1e url('../../../../imagens/posts/fundos/novas-notas-fiscais-ibs-cbs-integracao-sistema.webp') center/cover no-repeat">
-    <div class="relative p-4" style="min-height:11rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(90deg,rgba(4,12,30,.55) 0%,rgba(4,12,30,.15) 100%)">
-      <span class="block h-1 w-10 rounded-full bg-white" aria-hidden="true"></span>
-      <span class="mt-3 block text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">26/11/2026</span>
-      <h3 class="mt-1 text-lg font-semibold leading-snug text-white"><a href="../../../../2026/11/26/novas-notas-fiscais-ibs-cbs-integracao-sistema/" class="hover:underline">Novas notas fiscais com IBS e CBS: o que muda e como integrar ao sistema</a></h3>
-    </div>
-  </div>
-  <div class="p-4">
-    <p class="text-sm leading-relaxed text-white/80">A reforma tributária mudou o layout das notas em 2026. Veja os campos novos, onde a integração costuma quebrar e como deixar o sistema emitindo certo.</p>
   </div>
 </article>
   </div>

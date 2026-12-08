@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#040c1e"/>
+      <stop offset="0.55" stop-color="#061633"/>
+      <stop offset="1" stop-color="#0b3a8a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="980" cy="330" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#004aad" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#004aad" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#004aad" stop-opacity="0.42"/>
+      <stop offset="0.3" stop-color="#0b3a8a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#040c1e" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="superficie" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cb8ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7cb8ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeX" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="mascaraAgua" maskUnits="userSpaceOnUse" x="560" y="300" width="640" height="330">
+      <rect x="560" y="300" width="640" height="330" fill="url(#fadeX)"/>
+    </mask>
+    <linearGradient id="linhaAgua" x1="600" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7cb8ff" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#7cb8ff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="fio" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cb8ff" stop-opacity="0.15"/>
+      <stop offset="0.5" stop-color="#7cb8ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7cb8ff" stop-opacity="0.9"/>
+    </linearGradient>
+    <radialGradient id="no" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#7cb8ff"/>
+      <stop offset="1" stop-color="#004aad"/>
+    </radialGradient>
+    <linearGradient id="engrenagem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d4f99"/>
+      <stop offset="1" stop-color="#12356b"/>
+    </linearGradient>
+    <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="submerso" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="0.8"/>
+    </filter>
+  </defs>
+
+  <!-- fundo calmo: escuro na esquerda, onde entra o titulo -->
+  <rect width="1200" height="630" fill="url(#fundo)"/>
+  <rect width="1200" height="630" fill="url(#halo)"/>
+
+  <!-- agua: tudo abaixo da linha e o que nao aparece na vitrine -->
+  <rect x="560" y="300" width="640" height="330" fill="url(#agua)" mask="url(#mascaraAgua)"/>
+  <rect x="560" y="300" width="640" height="46" fill="url(#superficie)" mask="url(#mascaraAgua)"/>
+
+  <!-- fios que descem da rede visivel ate o mecanismo submerso -->
+  <g fill="none" stroke="url(#fio)" stroke-width="2" stroke-linecap="round">
+    <path d="M895,175 C893,260 930,330 935,470"/>
+    <path d="M1100,215 C1098,290 1066,330 1062,407"/>
+    <path d="M965,225 C968,320 1020,420 1027,549"/>
+  </g>
+
+  <!-- mecanismo do comissionamento, abaixo da linha d'agua -->
+  <g filter="url(#submerso)">
+    <g stroke="#7cb8ff" stroke-opacity="0.55" stroke-width="2" stroke-linejoin="round">
+      <path fill="url(#engrenagem)" d="M1012.3,459.5 L1026.7,463.0 L1026.7,477.0 L1012.3,480.5 L1009.2,494.1 L1020.7,503.5 L1014.6,516.1 L1000.1,513.0 L991.4,523.9 L997.7,537.3 L986.7,546.1 L975.0,537.0 L962.4,543.0 L962.2,557.9 L948.6,561.0 L942.0,547.7 L928.0,547.7 L921.4,561.0 L907.8,557.9 L907.6,543.0 L895.0,537.0 L883.3,546.1 L872.3,537.3 L878.6,523.9 L869.9,513.0 L855.4,516.1 L849.3,503.5 L860.8,494.1 L857.7,480.5 L843.3,477.0 L843.3,463.0 L857.7,459.5 L860.8,445.9 L849.3,436.5 L855.4,423.9 L869.9,427.0 L878.6,416.1 L872.3,402.7 L883.3,393.9 L895.0,403.0 L907.6,397.0 L907.8,382.1 L921.4,379.0 L928.0,392.3 L942.0,392.3 L948.6,379.0 L962.2,382.1 L962.4,397.0 L975.0,403.0 L986.7,393.9 L997.7,402.7 L991.4,416.1 L1000.1,427.0 L1014.6,423.9 L1020.7,436.5 L1009.2,445.9 Z"/>
+      <path fill="url(#engrenagem)" d="M1110.0,405.6 L1121.9,410.7 L1119.3,424.7 L1106.4,425.2 L1099.7,436.8 L1105.5,448.3 L1094.6,457.4 L1084.3,449.5 L1071.7,454.0 L1068.8,466.6 L1054.6,466.5 L1051.8,453.9 L1039.2,449.3 L1028.9,457.0 L1018.0,447.8 L1024.0,436.3 L1017.4,424.7 L1004.5,424.0 L1002.1,410.0 L1014.0,405.1 L1016.4,391.9 L1007.0,383.1 L1014.2,370.8 L1026.5,374.7 L1036.8,366.2 L1035.2,353.3 L1048.6,348.5 L1055.6,359.4 L1068.9,359.5 L1076.0,348.7 L1089.3,353.6 L1087.7,366.4 L1097.8,375.1 L1110.2,371.3 L1117.3,383.7 L1107.7,392.4 Z"/>
+      <path fill="url(#engrenagem)" d="M1057.8,552.5 L1066.1,557.6 L1062.4,567.6 L1052.8,566.1 L1046.3,573.3 L1048.5,582.7 L1038.9,587.2 L1033.2,579.4 L1023.5,579.8 L1018.4,588.1 L1008.4,584.4 L1009.9,574.8 L1002.7,568.3 L993.3,570.5 L988.8,560.9 L996.6,555.2 L996.2,545.5 L987.9,540.4 L991.6,530.4 L1001.2,531.9 L1007.7,524.7 L1005.5,515.3 L1015.1,510.8 L1020.8,518.6 L1030.5,518.2 L1035.6,509.9 L1045.6,513.6 L1044.1,523.2 L1051.3,529.7 L1060.7,527.5 L1065.2,537.1 L1057.4,542.8 Z"/>
+    </g>
+    <!-- cubos e raios -->
+    <g fill="none" stroke="#7cb8ff" stroke-opacity="0.7" stroke-width="2">
+      <circle cx="935" cy="470" r="52"/>
+      <circle cx="935" cy="470" r="20"/>
+      <circle cx="1062" cy="407" r="30"/>
+      <circle cx="1062" cy="407" r="12"/>
+      <circle cx="1027" cy="549" r="17"/>
+    </g>
+    <g stroke="#7cb8ff" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round">
+      <line x1="935" y1="418" x2="935" y2="450"/>
+      <line x1="935" y1="490" x2="935" y2="522"/>
+      <line x1="883" y1="470" x2="915" y2="470"/>
+      <line x1="955" y1="470" x2="987" y2="470"/>
+      <line x1="1062" y1="377" x2="1062" y2="395"/>
+      <line x1="1062" y1="419" x2="1062" y2="437"/>
+      <line x1="1032" y1="407" x2="1050" y2="407"/>
+      <line x1="1074" y1="407" x2="1092" y2="407"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="935" cy="470" r="6"/>
+      <circle cx="1062" cy="407" r="4.5"/>
+      <circle cx="1027" cy="549" r="4"/>
+    </g>
+    <!-- volta de recalculo (estorno) ao redor da engrenagem menor -->
+    <g fill="none" stroke="#7cb8ff" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round">
+      <path d="M1079.6,529.8 A56,56 0 1 1 1041.5,494.9"/>
+    </g>
+    <polygon points="1053.1,498.0 1035.8,500.7 1039.4,487.1" fill="#7cb8ff" fill-opacity="0.8"/>
+  </g>
+
+  <!-- veu de agua por cima do mecanismo: fica um pouco abafado, como submerso -->
+  <rect x="560" y="300" width="640" height="330" fill="#0b3a8a" fill-opacity="0.12" mask="url(#mascaraAgua)"/>
+  <g fill="none" stroke="#7cb8ff" stroke-linecap="round" stroke-opacity="0.18" stroke-width="1.5">
+    <path d="M820,350 C860,344 900,356 940,350"/>
+    <path d="M1100,520 C1130,514 1160,526 1185,520"/>
+    <path d="M860,600 C900,594 940,606 975,600"/>
+  </g>
+
+  <!-- linha d'agua -->
+  <rect x="600" y="299" width="600" height="2.5" fill="url(#linhaAgua)"/>
+  <rect x="600" y="296" width="600" height="8" fill="url(#linhaAgua)" opacity="0.25" filter="url(#brilho)"/>
+  <g fill="none" stroke="#7cb8ff" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round">
+    <path d="M760,314 L1170,314"/>
+    <path d="M860,327 L1120,327"/>
+    <ellipse cx="904" cy="301" rx="20" ry="4"/>
+    <ellipse cx="1088" cy="301" rx="20" ry="4"/>
+    <ellipse cx="985" cy="301" rx="18" ry="3.5"/>
+  </g>
+
+  <!-- a parte que vem de graca: rede leve, a vista, acima da agua -->
+  <g stroke="#7cb8ff" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round">
+    <line x1="830" y1="230" x2="895" y2="175"/>
+    <line x1="895" y1="175" x2="965" y2="225"/>
+    <line x1="895" y1="175" x2="1025" y2="150"/>
+    <line x1="965" y1="225" x2="1025" y2="150"/>
+    <line x1="965" y1="225" x2="1100" y2="215"/>
+    <line x1="1025" y1="150" x2="1100" y2="215"/>
+  </g>
+  <g>
+    <circle cx="1025" cy="150" r="22" fill="#7cb8ff" opacity="0.35" filter="url(#brilho)"/>
+    <circle cx="830" cy="230" r="7" fill="url(#no)"/>
+    <circle cx="895" cy="175" r="10" fill="url(#no)"/>
+    <circle cx="965" cy="225" r="9" fill="url(#no)"/>
+    <circle cx="1025" cy="150" r="12" fill="url(#no)"/>
+    <circle cx="1100" cy="215" r="9" fill="url(#no)"/>
+  </g>
+
+  <!-- etiqueta de preco vazia, presa a rede: o "gratis" -->
+  <path d="M1025,150 C1052,126 1074,106 1096,99" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+  <g transform="rotate(-18 1080 104)">
+    <path d="M1080,104 L1098,84 L1162,84 Q1170,84 1170,92 L1170,116 Q1170,124 1162,124 L1098,124 Z" fill="#7cb8ff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="1097" cy="104" r="5" fill="#040c1e" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5"/>
+  </g>
+</svg>
