@@ -34,6 +34,9 @@ Uso (sempre da pra ensaiar com --dry-run):
         (09/12: troca titulo <=30, titulo longo <=90 e descricao <=90 do grupo da PMax; o grupo ja
         esta no maximo, entao o --tirar sai antes na mesma chamada. Texto e imutavel: corrigir
         acento e tirar o antigo e por o novo.)
+  python3 ajustes-ia.py --pesquisa-imagens [--usar=<ids de imagem>] [--tirar=<ids>] [--logo-id=<id do logo>]
+        (09/12: so a Pesquisa — imagem do anuncio SEM TEXTO, senao reprova por "texto sobreposto",
+        e o logo da empresa na campanha; o --trocar-imagens mexe na PMax junto.)
 Negativa e exclusao nao reiniciam o aprendizado do lance. Registre no historico do painel.
 """
 import sys
@@ -431,6 +434,67 @@ def pmax_extensoes(c):
     print(f"  PMax: {len(rns)} sitelink(s) e {len(destaques)} destaque(s) ligados")
 
 
+def pesquisa_imagens(c):
+    """So a campanha de Pesquisa: imagem do anuncio (AD_IMAGE) e logo da empresa (BUSINESS_LOGO).
+    09/12/2026: as 3 telas reais de 07/12 foram reprovadas na Pesquisa por IMAGE_EXTENSIONS_TEXT_OR_GRAPHIC_OVERLAY
+    (na Pesquisa a imagem nao pode ter texto; tela de sistema e texto) — na PMax as mesmas foram aprovadas.
+    Na mesma hora, as 5 fotos de banco gratuitas do Google (as da PMax) tambem reprovaram: texto
+    sobreposto e colagem. Imagem da Pesquisa so passa com foto real sem nenhum texto.
+    O --trocar-imagens mexe nas duas campanhas: aqui o --tirar nao toca a PMax."""
+    E = c.cli.enums.AssetFieldTypeEnum
+    pesq = c.campanha(PESQUISA)
+    usar = [int(x) for x in lista(arg("usar"))]
+    tirar = [int(x) for x in lista(arg("tirar"))]
+    logo = arg("logo-id")
+    atual = {}
+    for r in c.q(f"SELECT campaign.id, campaign_asset.resource_name, campaign_asset.field_type, asset.id, asset.name "
+                 f"FROM campaign_asset WHERE campaign.id = {pesq.id} AND campaign_asset.status != 'REMOVED' "
+                 f"AND campaign_asset.field_type IN ('AD_IMAGE','BUSINESS_LOGO')"):
+        atual[(r.campaign_asset.field_type.name, r.asset.id)] = (r.campaign_asset.resource_name, r.asset.name)
+    novas = []
+    if usar:
+        for r in c.q(f"SELECT asset.id, asset.resource_name, asset.name, asset.image_asset.full_size.width_pixels, "
+                     f"asset.image_asset.full_size.height_pixels FROM asset WHERE asset.id IN ({','.join(map(str, usar))})"):
+            w, h = r.asset.image_asset.full_size.width_pixels, r.asset.image_asset.full_size.height_pixels
+            if not (abs(w / h - 1) < 0.01 or abs(w / h - 1.91) / 1.91 < 0.01):
+                raise SystemExit(f"{r.asset.id} {w}x{h}: imagem da Pesquisa e 1:1 ou 1,91:1")
+            if ("AD_IMAGE", r.asset.id) not in atual:
+                novas.append((r.asset.resource_name, f"{r.asset.id} {r.asset.name} {w}x{h}"))
+    falta = [i for i in tirar if ("AD_IMAGE", i) not in atual]
+    if falta:
+        raise SystemExit(f"nao sao imagens da Pesquisa: {falta}")
+    for _, d in novas:
+        print(f"  entra imagem: {d}")
+    for i in tirar:
+        print(f"  sai imagem: {i} {atual[('AD_IMAGE', i)][1]}")
+    logos_velhos = [k for k in atual if k[0] == "BUSINESS_LOGO" and str(k[1]) != str(logo)] if logo else []
+    if logo:
+        print(f"  logo: {logo} no lugar de {[k[1] for k in logos_velhos]}")
+    if c.seco:
+        print("  (dry-run)")
+        return
+    ops = []
+    for rn, _ in novas:  # entra antes de sair
+        op = c.cli.get_type("CampaignAssetOperation")
+        op.create.campaign = pesq.resource_name
+        op.create.asset = rn
+        op.create.field_type = E.AD_IMAGE
+        ops.append(op)
+    if logo and ("BUSINESS_LOGO", int(logo)) not in atual:
+        op = c.cli.get_type("CampaignAssetOperation")
+        op.create.campaign = pesq.resource_name
+        op.create.asset = c.cli.get_service("AssetService").asset_path(c.cid, logo)
+        op.create.field_type = E.BUSINESS_LOGO
+        ops.append(op)
+    for k in [("AD_IMAGE", i) for i in tirar] + logos_velhos:
+        op = c.cli.get_type("CampaignAssetOperation")
+        op.remove = atual[k][0]
+        ops.append(op)
+    if ops:
+        c.cli.get_service("CampaignAssetService").mutate_campaign_assets(customer_id=c.cid, operations=ops)
+    print(f"  Pesquisa: {len(novas)} imagem(ns) dentro, {len(tirar)} fora" + (f", logo trocado" if logo else ""))
+
+
 LIMITE_TEXTO = {"HEADLINE": (30, 3, 15), "LONG_HEADLINE": (90, 1, 5), "DESCRIPTION": (90, 2, 5)}  # (caracteres, min, max)
 
 
@@ -575,6 +639,8 @@ def main():
         pmax_extensoes(c); feito = True
     if arg("pmax-textos"):
         pmax_textos(c); feito = True
+    if arg("pesquisa-imagens"):
+        pesquisa_imagens(c); feito = True
     if not feito:
         print(__doc__)
 

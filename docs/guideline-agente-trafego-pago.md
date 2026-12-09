@@ -638,6 +638,22 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - **Depois da troca,** os 25 textos e os 8 sitelinks voltam para "em análise", e a força do anúncio fica PENDING até o Google revisar.
 - **"Clipes animados"** (o Google anima uma imagem com IA) **não existe na API v25** e é teste no painel. Na PMax, a IA já inventou painel com a nossa marca. Se o usuário quiser testar, criar no painel e conferir cada clipe antes de aceitar.
 
+**Recomendações do Google de 09/12 (planilha da Pesquisa, nota 88%)** — o que foi feito e o que foi recusado:
+- **Imagens na Pesquisa (+4,7, a maior):** na Pesquisa a imagem não pode ter texto (`IMAGE_EXTENSIONS_TEXT_OR_GRAPHIC_OVERLAY`).
+  - As telas reais de 07/12 foram reprovadas, embora a PMax aprove as mesmas.
+  - As fotos de banco gratuitas do Google (as da PMax) também reprovaram na hora, por texto ou colagem (`IMAGE_EXTENSIONS_COLLAGE`).
+  - Saíram todas; a Pesquisa segue sem imagem.
+  - Só passa foto real sem nenhum texto (equipe, escritório, evento de cliente). Pedir ao usuário; não gerar com IA.
+  - Ferramenta: `ajustes-ia.py --pesquisa-imagens --usar=… --tirar=…`. O `--trocar-imagens` mexe na PMax junto.
+- **Logo da empresa:** trocado pelo de 1200 px, na campanha (`--pesquisa-imagens --logo-id=`). A recomendação pede na conta, mas a conta é compartilhada.
+- **Recusadas:**
+  - **anúncio responsivo sugerido:** títulos genéricos ("Fale Conosco", "Entre Em Contato"), e os 2 grupos já têm um com 15 títulos. A força "Média" vem dos títulos fixados (demonstração e desconto), que são de propósito;
+  - **Rede de Display na Pesquisa:** a PMax já compra Display, e o tráfego de fora da busca é o de baixa intenção;
+  - **lista de clientes e dados de conversão no Customer Match:** mandaria contato de lead/cliente ao Google, contra a regra de dado pessoal;
+  - **formulário de lead do Google:** o lead não passa pelo cadastro e pelo WhatsApp do site;
+  - **app do Google Ads.**
+- **Gateway da tag do Google:** serve a tag pelo próprio domínio e recupera medição que bloqueador corta. Fica no Cloudflare, que é do usuário. Não procurar credencial; ele liga ou passa o acesso.
+
 **Acompanhar a troca de criativos** (relatório diário das 7h, dois blocos novos no `pmax.resumo_diario`):
 - **"PERFORMANCE MAX POR CRIATIVO":** impressões, cliques e taxa de clique por origem (tela real, vídeo real, foto de banco, e o que sobrar de automático ou IA).
   - Impressão e clique por recurso se sobrepõem, porque um anúncio mostra vários recursos. Compare a taxa de clique, não a soma.
@@ -782,7 +798,7 @@ Em `automation/ads/`, todas idempotentes:
 | `criar-campanha-bfr.py` | Primeira campanha da BFR. Valida RSA antes de enviar. |
 | `pmax.py` | **Leitura** da Performance Max e do AI Max: canal, recurso, termos (marca negativa da Pesquisa e busca de trabalho/curso), posicionamentos, páginas de destino da expansão de URL, AI Max × palavra-chave e lead → campanha pelo `click_view`. `--dias=`, `--desde=`, `--leads`. O `relatorio-diario.py` usa `resumo_diario()`; o `ga-stats.py` usa `mapear_gclids()`. |
 | `gtm.py` | **Leitura** do GTM-5GVDDWJR: versão publicada e nota, tags e o que dispara cada uma, mudanças não publicadas na área de trabalho. Edição pela API (conta de serviço com permissão total). Ver "Resolvido em 07/12 (versão 8 do GTM)". |
-| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`), `--pmax-recursos` (imagem nos 4 formatos, logo, vídeo do YouTube), `--subir-videos`, `--pmax-extensoes` (sitelinks da PMax sem UTM e destaques da Pesquisa) e `--pmax-textos` (troca título, título longo e descrição). Tem `--dry-run`. |
+| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`), `--pmax-recursos` (imagem nos 4 formatos, logo, vídeo do YouTube), `--subir-videos`, `--pmax-extensoes` (sitelinks da PMax sem UTM e destaques da Pesquisa) e `--pmax-textos` (troca título, título longo e descrição), `--pesquisa-imagens` (imagem e logo só da Pesquisa). Tem `--dry-run`. |
 | `criativos/` | Gera imagens e vídeos da PMax com as telas reais (`node criativos/gerar.mjs --saida=… --imagens --videos=16x9,9x16,1x1`). |
 | `metas-conversao.py` | O que conta pro lance: `--ver`, `--secundaria=`, `--principal=`, `--fora-do-lance=CATEGORIA/ORIGEM`. |
 | `criar-campanha-fim-de-ano.py` | Promoção de Fim de Ano (Maximizar cliques com teto, parceiros ligados). Herda negativas e destaques de outra campanha; idempotente. |

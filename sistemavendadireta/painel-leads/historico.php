@@ -22,6 +22,19 @@ return [
     [
         'data' => '2026-12-09',
         'area' => 'ads',
+        'titulo' => 'Pesquisa: logo de 1200 px; recomendações do Google avaliadas (imagens seguem fora)',
+        'porque' => 'Planilha de recomendações do Google para a Pesquisa (nota 88%). Usuário: "o q da pra melhorar" → '
+            . 'escolheu imagens e logo. A maior recomendação era pôr imagem: as 3 telas reais de 07/12 estavam '
+            . 'reprovadas por "texto sobreposto" (na Pesquisa a imagem não pode ter texto; a PMax aprova as mesmas).',
+        'efeito' => 'Logo antigo (142 px) trocado pelo de 1200 px da PMax, só na campanha. As 5 fotos de banco gratuitas '
+            . 'do Google também reprovaram na hora (texto ou colagem) e saíram junto com as 3 telas: a Pesquisa segue '
+            . 'sem imagem até haver foto real sem texto. Recusadas: anúncio sugerido com títulos genéricos, Rede de '
+            . 'Display, lista de clientes (dado pessoal ao Google), formulário de lead do Google. Gateway da tag do '
+            . 'Google depende do Cloudflare, com o usuário.',
+    ],
+    [
+        'data' => '2026-12-09',
+        'area' => 'ads',
         'titulo' => 'Performance Max: 8 sitelinks, 8 frases de destaque e 16 textos reescritos',
         'porque' => 'A PMax não tinha nenhum sitelink nem frase de destaque (estavam só na Pesquisa) e o grupo aparecia '
             . 'com "Sitelinks" em branco na qualidade do anúncio. Dos 15 títulos, 4 estavam sem acento ("Fabricas", '
