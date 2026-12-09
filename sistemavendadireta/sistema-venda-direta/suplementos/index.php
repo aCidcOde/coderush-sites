@@ -595,9 +595,11 @@ $seoDescription = 'Sistema para distribuidora de suplementos com consultores: es
     <div class="mx-auto max-w-site px-4 py-8 sm:px-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <a href="../../" target="_blank" rel="noopener" aria-label="Abrir o site do Sistema Venda Direta em nova aba"><img decoding="async" src="../../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[150px]" width="1000" height="300" loading="lazy" /></a>
-        <p class="text-sm text-white/85">
-          contato@sistemavendadireta.com.br · 11 99456-6726
-        </p>
+        <div class="text-sm leading-relaxed text-white/85">
+          <p>contato@sistemavendadireta.com.br · 11 99456-6726</p>
+          <p class="mt-1">CNPJ 23.775.966/0001-04 · Sede: Barueri/SP</p>
+          <p class="mt-1 text-white/70">Atendimento: Rua Oscar Gomes Cardim, 161 — Vila Cordeiro · São Paulo/SP · CEP 04580-040</p>
+        </div>
       </div>
       <p class="mt-6 text-xs text-white/60">
         © Sistema Venda Direta — Todos os direitos reservados.

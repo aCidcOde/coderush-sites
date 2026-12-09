@@ -828,7 +828,9 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
                  itemprop casa com o PostalAddress do JSON-LD da home. */ ?>
         <div class="text-sm leading-relaxed text-white/85">
           <p>contato@sistemavendadireta.com.br · 11 99456-6726</p>
+          <p class="mt-1">CNPJ 23.775.966/0001-04 · Sede: Barueri/SP</p>
           <address class="mt-1 not-italic text-white/70" itemscope itemtype="https://schema.org/PostalAddress">
+            Atendimento:
             <span itemprop="streetAddress">Rua Oscar Gomes Cardim, 161</span> — Vila Cordeiro ·
             <span itemprop="addressLocality">São Paulo</span>/<span itemprop="addressRegion">SP</span> ·
             CEP <span itemprop="postalCode">04580-040</span>

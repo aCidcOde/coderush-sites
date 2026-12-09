@@ -213,6 +213,9 @@ $seoLdGraph = [
             '@id' => $seoUrl . '#organization',
             'name' => 'Sistema Venda Direta',
             'url' => $seoUrl,
+            // 09/12/2026: CNPJ (nome fantasia, nunca a razao social — usuario). A sede
+            // do CNPJ e Barueri/SP; o PostalAddress abaixo e o endereco de atendimento.
+            'taxID' => '23.775.966/0001-04',
             'logo' => [
                 '@type' => 'ImageObject',
                 'url' => $seoLogo,
@@ -1192,9 +1195,11 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
           </p>
           <p class="text-sm text-white/90">Telefone: <a href="tel:+5511994566726" class="font-semibold hover:underline">11 99456-6726</a></p>
           <p class="text-sm text-white/90">Email: <a href="mailto:contato@sistemavendadireta.com.br" class="font-semibold hover:underline">contato@sistemavendadireta.com.br</a></p>
+          <p class="text-sm text-white/90">CNPJ: <span class="font-semibold">23.775.966/0001-04</span> · Sede: Barueri/SP</p>
           <?php /* itemprop casa o endereco visivel com o PostalAddress do JSON-LD:
                    dado estruturado que contradiz o que esta na tela vale menos. */ ?>
           <address class="text-sm not-italic leading-relaxed text-white/90" itemscope itemtype="https://schema.org/PostalAddress">
+            <span class="text-white/70">Atendimento:</span>
             <span itemprop="streetAddress">Rua Oscar Gomes Cardim, 161</span> — Vila Cordeiro<br />
             <span itemprop="addressLocality">São Paulo</span>/<span itemprop="addressRegion">SP</span>,
             CEP <span itemprop="postalCode">04580-040</span>

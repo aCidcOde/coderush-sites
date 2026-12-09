@@ -9,8 +9,9 @@ ao lead (inc/jornada.php), a mandar e-mail de acompanhamento com abertura/clique
 quanto tempo e como pedir acesso/exclusao, e tem o botao de desligar a medicao neste
 navegador (localStorage svd-sem-medicao: o GA4 e o js/jornada.js respeitam).
 Mudou algo do que o site coleta? Atualize aqui e a data do topo.
-Controlador identificado como aparece no rodape do site (nome, endereco, contato);
-CNPJ/razao social nao estao em lugar nenhum do repositorio — incluir quando o usuario passar.
+Controlador identificado pelo nome fantasia e CNPJ (09/12/2026; a razao social nao vai
+pro site, pedido do usuario). Sede do CNPJ em Barueri/SP; o endereco de Sao Paulo e o
+de atendimento, como no rodape.
 */
 $seoUrl = 'https://sistemavendadireta.com.br/privacidade/';
 $seoTitle = 'Política de Privacidade | Sistema Venda Direta';
@@ -79,10 +80,10 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
   <main id="conteudo" class="mx-auto max-w-site px-4 py-10 sm:px-6">
     <article class="priv">
       <h1>Política de Privacidade</h1>
-      <p class="atualizado">Última atualização: 07/12/2026</p>
+      <p class="atualizado">Última atualização: 09/12/2026</p>
 
       <p>Esta página explica quais dados o site <strong>sistemavendadireta.com.br</strong> coleta, para que servem, por quanto tempo ficam guardados e como você pode pedir acesso, correção ou exclusão, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
-      <p>O responsável pelos dados (controlador) é a <strong>Sistema Venda Direta</strong>, com endereço na Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP, CEP 04580-040. Canal de privacidade: <a href="mailto:contato@sistemavendadireta.com.br?subject=Privacidade">contato@sistemavendadireta.com.br</a>.</p>
+      <p>O responsável pelos dados (controlador) é a <strong>Sistema Venda Direta</strong>, CNPJ 23.775.966/0001-04, com sede em Barueri/SP e atendimento na Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP, CEP 04580-040. Canal de privacidade: <a href="mailto:contato@sistemavendadireta.com.br?subject=Privacidade">contato@sistemavendadireta.com.br</a>.</p>
 
       <h2>1. O que coletamos</h2>
       <p><strong>Quando você se cadastra</strong> para abrir o simulador ou a demonstração, para falar no WhatsApp ou pelo formulário de contato:</p>
@@ -172,7 +173,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8'
 
   <footer class="mt-10 border-t border-white/15">
     <div class="mx-auto max-w-site px-4 py-8 text-sm text-white/80 sm:px-6">
-      Sistema Venda Direta · Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP · <a href="mailto:contato@sistemavendadireta.com.br" class="underline">contato@sistemavendadireta.com.br</a>
+      Sistema Venda Direta · CNPJ 23.775.966/0001-04 · Sede: Barueri/SP · Atendimento: Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP · <a href="mailto:contato@sistemavendadireta.com.br" class="underline">contato@sistemavendadireta.com.br</a>
     </div>
   </footer>
 

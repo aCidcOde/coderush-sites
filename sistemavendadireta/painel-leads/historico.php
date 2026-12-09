@@ -22,6 +22,18 @@ return [
     [
         'data' => '2026-12-09',
         'area' => 'site',
+        'titulo' => 'CNPJ no site: rodapés, cases, Política de Privacidade, guia das IAs e dados do Google',
+        'porque' => 'Uma IA avaliando o fornecedor apontou que o site não tinha razão social, CNPJ nem endereço, e disse para '
+            . 'pedir o CNPJ antes de tudo (Receita, Jusbrasil, Reclame Aqui). Sem ele, a conversa começa com desconfiança.',
+        'efeito' => 'CNPJ 23.775.966/0001-04 com o nome fantasia Sistema Venda Direta (a razão social não aparece, pedido do '
+            . 'usuário). Sede: Barueri/SP, só a cidade, como na consulta pública; o endereço de São Paulo virou '
+            . '"Atendimento". Está nos rodapés da home, cases, IA, WordPress, página MMN, 5 páginas de anúncio e 24 posts '
+            . '(e nos posts novos), na Política de Privacidade (controlador), no /guia-ia/ e no taxID do JSON-LD da home. '
+            . 'Conferido na Receita: ATIVA desde 02/12/2015.',
+    ],
+    [
+        'data' => '2026-12-09',
+        'area' => 'site',
         'titulo' => 'Cadastro só uma vez: quem já preencheu abre demonstração e simulador direto',
         'porque' => 'A caixa de cadastro aparecia sempre na demonstração (regra de 27/11) e no simulador (02/12), mesmo '
             . 'para quem já tinha deixado nome e WhatsApp: vinha preenchida, mas era mais um clique a cada visita. '

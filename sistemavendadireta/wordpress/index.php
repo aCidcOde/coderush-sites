@@ -234,6 +234,8 @@ Pagina de servicos WordPress/WooCommerce e Laravel com foco em conversao e quali
           <p class="max-w-sm text-sm leading-relaxed text-white/85">A Sistema Venda Direta desenvolve soluções para operação comercial, vendas diretas e evolução tecnológica com IA aplicada ao negócio.</p>
           <p class="text-sm text-white/90">Telefone: <a href="tel:+5511994566726" class="font-semibold hover:underline">11 99456-6726</a></p>
           <p class="text-sm text-white/90">Email: <a href="mailto:contato@sistemavendadireta.com.br" class="font-semibold hover:underline">contato@sistemavendadireta.com.br</a></p>
+          <p class="text-sm text-white/90">CNPJ: <span class="font-semibold">23.775.966/0001-04</span> · Sede: Barueri/SP</p>
+          <p class="text-sm text-white/90">Atendimento: Rua Oscar Gomes Cardim, 161 — Vila Cordeiro, São Paulo/SP</p>
         </div>
 
         <div class="space-y-3">

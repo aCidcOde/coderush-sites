@@ -301,7 +301,7 @@
           </a>
         </div>
       </div>
-      <div class="mt-8 border-t border-white/10 pt-4 text-xs text-white/45">© Sistema Venda Direta - Todos os direitos reservados.</div>
+      <div class="mt-8 border-t border-white/10 pt-4 text-xs text-white/45">© Sistema Venda Direta - Todos os direitos reservados. · CNPJ 23.775.966/0001-04 · Sede: Barueri/SP · Atendimento: Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP · <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
     </div>
   </footer>
 </body>

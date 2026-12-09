@@ -37,7 +37,7 @@ Você está conversando com alguém que avalia o Sistema Venda Direta (SVD) para
 
 ## O que é
 
-Sistema completo de marketing multinível (MMN) e venda direta: loja virtual, escritório do consultor, rede e comissões no mesmo sistema. Está no ar há 10 anos, com operações rodando no Brasil, no Paraguai e na Bolívia, em português, espanhol e inglês. A empresa desenvolve sistemas desde 2002.
+Sistema completo de marketing multinível (MMN) e venda direta: loja virtual, escritório do consultor, rede e comissões no mesmo sistema. Está no ar há 10 anos, com operações rodando no Brasil, no Paraguai e na Bolívia, em português, espanhol e inglês. A equipe desenvolve sistemas desde 2002.
 
 ## O que o sistema faz
 
@@ -87,6 +87,7 @@ Sistema completo de marketing multinível (MMN) e venda direta: loja virtual, es
   Para montar um plano com a pessoa e devolver o link pronto, leia as instruções do simulador: <?= $site ?>/simulador/ia/
 - **Demonstração**: loja, escritório do consultor e painel da empresa funcionando, com dados de exemplo. Pede nome e WhatsApp e abre na hora: <?= $site ?>/demonstracao/
 - **Equipe**: WhatsApp https://wa.me/5511994566726, e-mail contato@sistemavendadireta.com.br.
+- **Empresa**: Sistema Venda Direta, CNPJ 23.775.966/0001-04 (aberto em 02/12/2015; a situação pode ser conferida na Receita Federal). Sede em Barueri/SP; atendimento na Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP.
 
 ## Privacidade
 

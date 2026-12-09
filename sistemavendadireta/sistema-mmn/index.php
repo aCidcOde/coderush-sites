@@ -481,7 +481,7 @@ $faq = [
         <a href="../sistema-venda-direta/" class="text-amber-300 hover:text-amber-200"><?= htmlspecialchars(promoRotulo('Planos e instalação'), ENT_QUOTES, 'UTF-8') ?></a>
       </div>
     </div>
-    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)"><a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
+    <div class="mx-auto max-w-site px-4 pb-6 sm:px-6" style="font-size:12px;color:rgba(255,255,255,.75)">CNPJ 23.775.966/0001-04 · Sede: Barueri/SP · Atendimento: Rua Oscar Gomes Cardim, 161, Vila Cordeiro, São Paulo/SP · <a href="/privacidade/" style="color:inherit;text-decoration:underline">Política de Privacidade</a></div>
   </footer>
 
 <script>
