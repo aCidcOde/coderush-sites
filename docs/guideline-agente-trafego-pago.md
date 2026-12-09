@@ -660,6 +660,12 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
   - inclui anúncio responsivo, força do anúncio (ligada na reunião de 07/12), correspondência ampla, aumento do CPA desejado e rotação de anúncios;
   - ao ler a conta, conferir no `change_event` o que mudou sozinho;
   - mudança que não fomos nós que fizemos: o `client_type` é `GOOGLE_ADS_RECOMMENDATIONS` (aplicada por alguém no painel de recomendações) ou de assinatura (automática).
+- **O AI Max compra nome de outra empresa** (08–09/12: simplifique, softcom, appmax, soften, fruitfy, upseller, "e commerce"):
+  - nesses dois dias, quase todo o custo da Pesquisa foi para esses termos, com CPC de R$ 5–11, visita de 1 a 10 s e nenhuma conversão;
+  - em 08/12 faltou verba para as nossas palavras (perda de 90% por orçamento);
+  - **decisão do usuário (09/12): manter o AI Max e negativar todo dia.** Na rotina, ler o bloco "AI MAX NA PESQUISA" e negativar em frase todo nome de empresa ou produto que não é o nosso (`negativas.py --add=`) e copiar para a PMax (`ajustes-ia.py --copiar-negativas`);
+  - termo genérico de outro mercado vai como exata (`--exatas="e commerce"`) para não barrar "sistema mmn com e-commerce";
+  - se o AI Max continuar levando a maior parte do custo sem conversão, levar de novo ao usuário na leitura de 15/12. A opção é desligar só a expansão de termos (`ai_max_ad_group_setting.disable_search_term_matching` nos 2 grupos), sem desligar o resto do AI Max.
 - **Gateway da tag do Google:** serve a tag pelo próprio domínio e recupera medição que bloqueador corta. Fica no Cloudflare, que é do usuário. Não procurar credencial; ele liga ou passa o acesso.
 
 **Acompanhar a troca de criativos** (relatório diário das 7h, dois blocos novos no `pmax.resumo_diario`):

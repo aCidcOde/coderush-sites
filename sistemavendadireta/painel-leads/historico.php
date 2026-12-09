@@ -22,6 +22,18 @@ return [
     [
         'data' => '2026-12-09',
         'area' => 'ads',
+        'titulo' => '8 negativas de nomes de outras empresas que o AI Max comprou; AI Max segue ligado (decisão do usuário)',
+        'porque' => 'Desde 07/12 o AI Max da Pesquisa leva quase toda a verba para buscas por outras empresas: em 08/12, R$ 26 em '
+            . '"simplifique", "softcom" e "appmax"; em 09/12 até 11h, R$ 28 em "soften", "e commerce", "appmax", "fruitfy" e '
+            . '"upseller" (CPC R$ 5,61, visita de 1 s). Em 08/12 a Pesquisa perdeu 90% das aparições por verba, faltando '
+            . 'dinheiro para as palavras que trouxeram os leads.',
+        'efeito' => 'Negativas de frase appmax, soften, softcom, simplifique, fruitfy e upseller; exatas [e commerce] e '
+            . '[ecommerce]. Valem na Pesquisa e na PMax (154 na Pesquisa). Usuário escolheu "Manter e só negativar": o AI '
+            . 'Max continua, e os nomes novos são negativados todo dia pelo bloco "AI MAX NA PESQUISA" do relatório.',
+    ],
+    [
+        'data' => '2026-12-09',
+        'area' => 'ads',
         'titulo' => 'Pesquisa: verba foi a R$ 41 por uma recomendação e voltou a R$ 20; CPA desejado de R$ 98,40 ficou; anúncio sugerido pausado',
         'porque' => 'O usuário aplicou recomendações do Google ("adicionei 20 em cada campanha"). Às 09:43, a recomendação de verba '
             . 'levou a Pesquisa de R$ 20 para R$ 41 e pôs CPA desejado de R$ 98,40, que antes não havia (CPA real de 25/11 a '
