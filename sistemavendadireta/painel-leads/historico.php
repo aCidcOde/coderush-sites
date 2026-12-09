@@ -22,6 +22,19 @@ return [
     [
         'data' => '2026-12-09',
         'area' => 'ads',
+        'titulo' => 'Pesquisa: verba de R$ 20 para R$ 41 por dia, com CPA desejado de R$ 98,40; anúncio sugerido pelo Google pausado',
+        'porque' => 'O usuário aplicou recomendações do Google ("adicionei 20 em cada campanha"). Às 09:43, a recomendação de verba '
+            . 'levou a Pesquisa de R$ 20 para R$ 41 e pôs CPA desejado de R$ 98,40, que antes não havia (CPA real de 25/11 a '
+            . '08/12: R$ 79,66, 5 conversões). A PMax continuou em R$ 20, sem mudança registrada. O "Adicionar anúncios '
+            . 'responsivos" criou no grupo Venda Direta um segundo anúncio com 6 títulos genéricos ("Fale Conosco", "Entre Em '
+            . 'Contato") e destino na home.',
+        'efeito' => 'Anúncio sugerido pausado a pedido do usuário; fica só o de 15 títulos. A aplicação automática de recomendações '
+            . 'segue ligada por decisão do usuário (anúncio responsivo, força do anúncio, correspondência ampla, aumento de CPA, '
+            . 'rotação). Até 24/12, quando o agendamento baixa a verba para R$ 10, a Pesquisa gasta até R$ 41 por dia.',
+    ],
+    [
+        'data' => '2026-12-09',
+        'area' => 'ads',
         'titulo' => 'Pesquisa: logo de 1200 px; recomendações do Google avaliadas (imagens seguem fora)',
         'porque' => 'Planilha de recomendações do Google para a Pesquisa (nota 88%). Usuário: "o q da pra melhorar" → '
             . 'escolheu imagens e logo. A maior recomendação era pôr imagem: as 3 telas reais de 07/12 estavam '

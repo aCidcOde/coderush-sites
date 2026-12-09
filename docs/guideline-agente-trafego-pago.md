@@ -652,6 +652,14 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
   - **lista de clientes e dados de conversão no Customer Match:** mandaria contato de lead/cliente ao Google, contra a regra de dado pessoal;
   - **formulário de lead do Google:** o lead não passa pelo cadastro e pelo WhatsApp do site;
   - **app do Google Ads.**
+- **Aplicado pelo usuário no painel (09/12, 09:43):**
+  - a recomendação de verba levou a Pesquisa de R$ 20 para R$ 41 e, no mesmo clique, pôs CPA desejado de R$ 98,40. O "aumentar verba" do Google vem com CPA junto, e o `change_event` registra as duas coisas como `GOOGLE_ADS_RECOMMENDATIONS`;
+  - o usuário quis "+20 em cada campanha", mas a PMax ficou em R$ 20. Mudar verba pela API só com pedido explícito: o classificador barra quando o usuário apenas descreveu o que fez;
+  - o "Adicionar anúncios responsivos" criou um segundo anúncio genérico no grupo Venda Direta, que foi pausado a pedido dele.
+- **Aplicação automática de recomendações: LIGADA por decisão do usuário** (09/12, "Deixar ligado"):
+  - inclui anúncio responsivo, força do anúncio (ligada na reunião de 07/12), correspondência ampla, aumento do CPA desejado e rotação de anúncios;
+  - ao ler a conta, conferir no `change_event` o que mudou sozinho;
+  - mudança que não fomos nós que fizemos: o `client_type` é `GOOGLE_ADS_RECOMMENDATIONS` (aplicada por alguém no painel de recomendações) ou de assinatura (automática).
 - **Gateway da tag do Google:** serve a tag pelo próprio domínio e recupera medição que bloqueador corta. Fica no Cloudflare, que é do usuário. Não procurar credencial; ele liga ou passa o acesso.
 
 **Acompanhar a troca de criativos** (relatório diário das 7h, dois blocos novos no `pmax.resumo_diario`):
