@@ -22,6 +22,19 @@ return [
     [
         'data' => '2026-12-09',
         'area' => 'site',
+        'titulo' => 'Cadastro só uma vez: quem já preencheu abre demonstração e simulador direto',
+        'porque' => 'A caixa de cadastro aparecia sempre na demonstração (regra de 27/11) e no simulador (02/12), mesmo '
+            . 'para quem já tinha deixado nome e WhatsApp: vinha preenchida, mas era mais um clique a cada visita. '
+            . 'Usuário: "depois q ele preenche os dados 1x, não aparece isso denovo. Libera tudo mais vai guardando '
+            . 'aonde ele acessa".',
+        'efeito' => 'Identificado neste navegador (cadastro ou formulário) passa direto na demonstração, no simulador, '
+            . 'no WhatsApp e na IA; a /demonstracao/ e o sitelink ?abrir=demo abrem o painel sozinhos. Cada abertura '
+            . 'continua na jornada do lead ("entrou na demonstração", "entrou no simulador", páginas vistas). Quem '
+            . 'nunca preencheu segue vendo a caixa. Para testar a caixa num aparelho já cadastrado: aba anônima.',
+    ],
+    [
+        'data' => '2026-12-09',
+        'area' => 'site',
         'titulo' => 'Topo da página dos anúncios arrumado no celular (e nas 4 páginas por segmento)',
         'porque' => 'No celular, o logo e os 3 links ("Ver demonstração", "Simulador de plano", "Cases") dividiam uma linha: '
             . 'o logo encolhia para ~90 px, os links quebravam em duas linhas e a faixa da promoção também. É a primeira '

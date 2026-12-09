@@ -122,7 +122,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
   <style>
     html.zg-sim-travado main.sim, html.zg-sim-travado .sim-rodape{filter:blur(6px);pointer-events:none;user-select:none}
   </style>
-  <script>try{if(sessionStorage.getItem("svd-sim-liberado")!=="1"){document.documentElement.classList.add("zg-sim-travado")}}catch(e){}</script>
+  <script>/* 09/12/2026: quem ja se identificou (svd-lead-contato, inc/zap-gate.php) nao trava */(function(){var l=null;try{l=JSON.parse(localStorage.getItem("svd-lead-contato")||"null")}catch(e){}try{if(sessionStorage.getItem("svd-sim-liberado")!=="1"&&!(l&&l.nome&&l.whatsapp)){document.documentElement.classList.add("zg-sim-travado")}}catch(e){}})()</script>
 </head>
 <body class="bg-brand text-white antialiased font-[var(--font-body)] site-optimized">
 

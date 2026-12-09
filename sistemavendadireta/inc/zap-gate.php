@@ -85,6 +85,20 @@ Liberou uma vez, a aba segue liberada (sessionStorage svd-sim-liberado) — sem
 isso, o clique no menu pediria os dados e a chegada na pagina pediria de novo.
 As calculadoras de faixa das paginas de produto continuam livres.
 
+PREENCHEU UMA VEZ, PASSA DIRETO EM TUDO — 09/12/2026.
+
+Usuario, 09/12, vendo a caixa da demonstracao aparecer de novo pra quem ja tinha
+cadastro: "Depois q ele preenche os dados 1x, nao aparece isso denovo. Libera tudo
+mais vai guardando aonde ele acessa". Revoga a regra de 27/11 (caixa sempre na
+demonstracao) e a de 02/12 (caixa sempre no simulador): quem ja se identificou
+neste navegador (localStorage svd-lead-contato, ou o formulario da pagina) abre a
+demonstracao, o simulador, o WhatsApp e a IA sem caixa. Na chegada a /demonstracao/
+ou com ?abrir=demo, o painel abre sozinho; no /simulador/, o <head> ja nao trava.
+"Onde ele acessa" fica na jornada (js/jornada.js, ligada ao lead pelo cadastro):
+pagina vista e demo_click / simulador_aberto / whatsapp_click / site_ia, que
+continuam saindo daqui a cada abertura. Pra ver a caixa de novo num aparelho de
+teste: aba anonima.
+
 Uso, antes do </body> (o inc/zap-tracking.php ja inclui):
     <?php $zapOrigem = 'pagina-x'; include __DIR__ . '/inc/zap-gate.php'; ?>
 */
@@ -428,30 +442,51 @@ $zapOrigemGate = isset($zapOrigem) && $zapOrigem !== '' ? $zapOrigem : 'site';
       // o clique no botao, antes do cadastro (07/12/2026): mede o interesse por botao
       // mesmo de quem desiste da caixa — o gatilho que o Google pediu
       if (tipo === "whatsapp") { evento("whatsapp_botao", { page: ORIGEM, botao: botaoDe(a) }); }
-      // Demonstracao: a caixa aparece SEMPRE, mesmo pra quem ja se identificou —
-      // vem preenchida e abre com um clique (usuario, 27/11: "ainda ta acessando
-      // sem pedir dados"). O WhatsApp segue passando direto pra quem ja se identificou.
+      // Quem ja se identificou passa direto em todas as portas (usuario, 09/12:
+      // "depois q ele preenche os dados 1x, nao aparece isso denovo"). O seguir()
+      // manda o evento de cada abertura, que a jornada grava no lead.
       var quem = identificado();
       if (tipo === "ia" && identificadoTel()) {
         seguir(a, tipo, (identificadoTel() || {}).nome || "");
         return;
       }
-      if (quem && tipo === "whatsapp") {
+      if (quem) {
         seguir(a, tipo, quem.nome);
         return;
       }
       abrirGate(a, tipo);
     }, true);
 
+    // Quem ja se identificou e chega na /demonstracao/ (ou com ?abrir=demo): o painel
+    // abre nesta aba, sem caixa. Espera o DOMContentLoaded (o js/jornada.js e defer:
+    // antes dele o demo_click nao chega na jornada) e, por ate 1,5 s, o GTM carregar
+    // (senao o GA4 perde a abertura). replace: o "voltar" do painel nao cai de novo
+    // aqui, o que abriria o painel outra vez.
+    function demoDireto() {
+      function vai() {
+        evento("demo_click", { page: window.location.pathname, link_url: DEMO.split("?")[0] });
+        setTimeout(function () { abrirLink(DEMO, false, true); }, 300);
+      }
+      function esperaGtm(n) {
+        if (window.google_tag_manager || n <= 0) { vai(); return; }
+        setTimeout(function () { esperaGtm(n - 1); }, 100);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { esperaGtm(15); });
+      } else { esperaGtm(15); }
+    }
+
     // Abre o cadastro na chegada: na /demonstracao/ (link de qualquer botao aberto
     // em nova aba, ou copiado) e com ?abrir=demo (sitelink "Ver demonstracao").
-    // Sempre com a caixa, inclusive pra quem ja se identificou (vem preenchida).
+    // Quem ja se identificou nao ve a caixa (09/12/2026).
     try {
       if (NA_PAGINA_DEMO || new URLSearchParams(window.location.search).get("abrir") === "demo") {
-        setTimeout(function () { abrirGate(null, "demo"); }, NA_PAGINA_DEMO ? 0 : 300);
+        if (identificado()) { demoDireto(); } else {
+          setTimeout(function () { abrirGate(null, "demo"); }, NA_PAGINA_DEMO ? 0 : 300);
+        }
       }
       if (NA_PAGINA_SIM) {
-        if (simLiberado()) { destravarSimulador(); } else {
+        if (simLiberado() || identificado()) { destravarSimulador(); } else {
           document.documentElement.classList.add("zg-sim-travado");
           setTimeout(function () { abrirGate(null, "simulador"); }, 0);
         }
