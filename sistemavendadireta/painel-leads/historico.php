@@ -21,6 +21,17 @@ Campos:
 return [
     [
         'data' => '2026-12-09',
+        'area' => 'site',
+        'titulo' => 'Topo da página dos anúncios arrumado no celular (e nas 4 páginas por segmento)',
+        'porque' => 'No celular, o logo e os 3 links ("Ver demonstração", "Simulador de plano", "Cases") dividiam uma linha: '
+            . 'o logo encolhia para ~90 px, os links quebravam em duas linhas e a faixa da promoção também. É a primeira '
+            . 'tela de quem chega pelo anúncio.',
+        'efeito' => 'Abaixo de 768 px: logo de 160 px + botão amarelo "Ver demonstração" em cima, "Simulador de plano" e '
+            . '"Cases" numa linha fina embaixo; faixa em uma linha ("Fim de Ano: até 40% OFF", campo curto em '
+            . 'inc/promo.php). Conferido em 320, 360, 375, 768, 1024 e 1280 px; no computador ficou como era.',
+    ],
+    [
+        'data' => '2026-12-09',
         'area' => 'ads',
         'titulo' => '8 negativas de nomes de outras empresas que o AI Max comprou; AI Max segue ligado (decisão do usuário)',
         'porque' => 'Desde 07/12 o AI Max da Pesquisa leva quase toda a verba para buscas por outras empresas: em 08/12, R$ 26 em '

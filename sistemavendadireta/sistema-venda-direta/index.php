@@ -225,7 +225,7 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
     <div class="sticky top-0 z-50 border-b border-amber-300/40 bg-amber-400 text-brand">
       <div class="mx-auto flex max-w-site flex-nowrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
         <p class="min-w-0 text-xs font-bold uppercase leading-tight tracking-wide sm:text-sm">
-          <?= htmlspecialchars(PROMO_NOME, ENT_QUOTES, 'UTF-8') ?>: até <?= (int) $discountCashPct ?>% OFF<span class="hidden md:inline"> na instalação · encerra <?= htmlspecialchars($deadlineLabel, ENT_QUOTES, 'UTF-8') ?></span>
+          <span class="sm:hidden"><?= htmlspecialchars(PROMO_CURTO, ENT_QUOTES, 'UTF-8') ?></span><span class="hidden sm:inline"><?= htmlspecialchars(PROMO_NOME, ENT_QUOTES, 'UTF-8') ?></span>:<span class="max-[359px]:hidden"> até</span> <?= (int) $discountCashPct ?>% OFF<span class="hidden lg:inline"> na instalação · encerra <?= htmlspecialchars($deadlineLabel, ENT_QUOTES, 'UTF-8') ?></span>
           <span class="ml-1 whitespace-nowrap rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white sm:text-xs"><?= (int) $daysLeft ?> dia<?= $daysLeft === 1 ? '' : 's' ?></span>
         </p>
         <a href="#garantir" class="shrink-0 whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white hover:bg-brand-dark sm:px-4 sm:text-xs">
@@ -236,17 +236,24 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
   <?php endif; ?>
 
   <header class="border-b border-white/10 bg-brand/95">
-    <div class="mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-8">
-      <a href="../" target="_blank" rel="noopener" aria-label="Abrir o site do Sistema Venda Direta em nova aba"><img decoding="async" src="../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[150px] sm:w-[200px]" width="1000" height="300" loading="eager" /></a>
+    <?php /* 09/12/2026: no celular eram logo + 3 links na mesma linha — o logo encolhia pra ~90 px
+             e "Ver demonstração"/"Simulador de plano" quebravam em duas linhas. Agora, abaixo do md:
+             logo + botão da demonstração em cima, simulador e cases na linha fina de baixo. */ ?>
+    <div class="mx-auto flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-8">
+      <a href="../" target="_blank" rel="noopener" class="shrink-0" aria-label="Abrir o site do Sistema Venda Direta em nova aba"><img decoding="async" src="../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" class="h-auto w-[160px] max-[359px]:w-[128px] sm:w-[200px]" width="1000" height="300" loading="eager" /></a>
       <div class="flex items-center gap-5">
-        <a href="/demonstracao/?de=venda-direta-topo" target="_blank" rel="noopener" class="text-sm font-semibold text-amber-300 hover:text-amber-200">Ver demonstração</a>
-        <a href="../simulador/" class="inline-flex items-center gap-2 text-sm font-semibold text-white/85 hover:text-white">Simulador de plano <span class="hidden sm:inline"><span class="svd-novo">Novo</span></span></a>
-        <a href="../cases/" class="text-sm font-semibold text-white/85 hover:text-white">Cases</a>
-        <a href="<?= htmlspecialchars($whatsappHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="hidden rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold sm:inline-flex">
+        <a href="/demonstracao/?de=venda-direta-topo" target="_blank" rel="noopener" class="whitespace-nowrap rounded-full bg-amber-400 px-4 py-2 text-[13px] font-bold text-brand hover:bg-amber-300 max-[359px]:px-3 max-[359px]:text-xs md:rounded-none md:bg-transparent md:p-0 md:text-sm md:font-semibold md:text-amber-300 md:hover:bg-transparent md:hover:text-amber-200">Ver demonstração</a>
+        <a href="../simulador/" class="hidden items-center gap-2 whitespace-nowrap text-sm font-semibold text-white/85 hover:text-white md:inline-flex">Simulador de plano <span class="svd-novo">Novo</span></a>
+        <a href="../cases/" class="hidden whitespace-nowrap text-sm font-semibold text-white/85 hover:text-white md:inline">Cases</a>
+        <a href="<?= htmlspecialchars($whatsappHref, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="hidden whitespace-nowrap rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold lg:inline-flex">
           Falar agora
         </a>
       </div>
     </div>
+    <nav class="flex items-center justify-center gap-6 border-t border-white/10 px-4 py-2 md:hidden" aria-label="Mais atalhos">
+      <a href="../simulador/" class="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-semibold text-white/85 hover:text-white">Simulador de plano <span class="svd-novo">Novo</span></a>
+      <a href="../cases/" class="whitespace-nowrap text-[13px] font-semibold text-white/85 hover:text-white">Cases</a>
+    </nav>
   </header>
 
   <main class="mx-auto max-w-site px-4 sm:px-6">

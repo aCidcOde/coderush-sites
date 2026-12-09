@@ -59,9 +59,9 @@ function demoLink(string $de): string
  * regex — manter o formato 'fim' => 'AAAA-MM-DD'.
  */
 const PROMO_CALENDARIO = [
-    ['fim' => '2026-10-31', 'nome' => 'Promoção 10 Anos', 'slug' => 'promo-10-anos',
+    ['fim' => '2026-10-31', 'nome' => 'Promoção 10 Anos', 'curto' => '10 Anos', 'slug' => 'promo-10-anos',
      'selo' => 'Celebrando 10 anos', 'vagas' => [10, 7]],
-    ['fim' => '2026-12-31', 'nome' => 'Promoção de Fim de Ano', 'slug' => 'promo-fim-de-ano',
+    ['fim' => '2026-12-31', 'nome' => 'Promoção de Fim de Ano', 'curto' => 'Fim de Ano', 'slug' => 'promo-fim-de-ano',
      'selo' => 'Comece 2027 com sistema novo', 'vagas' => null],
 ];
 
@@ -96,6 +96,9 @@ function promoVigente(): array
 
 define('PROMO_DEADLINE', promoVigente()['fim']);
 define('PROMO_NOME', promoVigente()['nome']);
+// 'curto' (09/12/2026): nome que cabe na faixa do topo no celular, ao lado do
+// contador e do botao; o 'nome' inteiro quebrava a faixa em duas linhas
+define('PROMO_CURTO', promoVigente()['curto'] ?? promoVigente()['nome']);
 // vai no utm_campaign dos links internos e do anuncio: separa no painel o lead
 // de cada promocao sem depender da data do clique
 define('PROMO_SLUG', promoVigente()['slug']);
