@@ -620,6 +620,24 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
     - no GAQL, o recurso é `you_tube_video_upload`.
 - **Em 08/12 subiram os 3 vídeos reais:** youtu.be/D1mGfVDyRlk (16:9), youtu.be/T4CinpuLKMU (9:16) e youtu.be/apWISfpHPIc (1:1). Na PMax, eles entraram no lugar dos 4 automáticos.
 
+**Aplicado em 09/12 — sitelinks e textos** ("vamos trabalhar os siteslinks pra melhorar o anuncio" → "o titulos tb" → "Trocar tudo", com o preço):
+- **A PMax estava sem sitelink e sem frase de destaque.** Os da Pesquisa ficam no `campaign_asset` da Pesquisa e não valem para a PMax. A qualidade do grupo mostrava "Sitelinks" em branco.
+- **8 sitelinks próprios da PMax, sem UTM** (`SITELINKS_PMAX` no `ajustes-ia.py`, `--pmax-extensoes`, idempotente):
+  - os da Pesquisa levam `utm_campaign=promo-fim-de-ano`, e a PMax segue em janeiro;
+  - com a marcação automática ligada, o gclid já dá o nome da campanha no GA4;
+  - cada sitelink num endereço diferente, porque o Google reprova destino repetido. Âncoras: `#simulador`, `#garantir`, `#ia-bfr` e `#simulador-plano` da `/sistema-venda-direta/`, `#demonstracao` e `#integracoes` da `/sistema-mmn/`.
+- **Frase de destaque não tem URL:** reaproveita o recurso da Pesquisa, e as métricas somam. Fica de fora a de promoção com data.
+- **Textos** (`--pmax-textos --tirar=… --titulos="A|B" --longos=… --descricoes=…`):
+  - o grupo já estava no máximo (15 títulos, 5 longos, 5 descrições), então o `--tirar` sai antes na mesma chamada;
+  - texto é imutável: corrigir acento é tirar o antigo e pôr o novo;
+  - o script barra limite de caracteres (30/90/90), mínimo e máximo por tipo, exclamação, e exige uma descrição de até 60.
+- **Critério da troca:**
+  - **saíram:** os sem acento; os genéricos ("Plataforma Completa", "Tudo em 1 para o Sucesso", "Revolucionar"); o "B2B" que o site não usa como posicionamento;
+  - **ficaram:** os que mais trouxeram clique em 07–08/12;
+  - **entraram:** textos que dizem o que o sistema faz e que o site sustenta (5 países, Bling, binário/unilevel, suporte 24h com IA, demonstração com o sistema real). Também entrou "Mensalidade desde R$ 500", para afastar o clique só de curiosidade.
+- **Depois da troca,** os 25 textos e os 8 sitelinks voltam para "em análise", e a força do anúncio fica PENDING até o Google revisar.
+- **"Clipes animados"** (o Google anima uma imagem com IA) **não existe na API v25** e é teste no painel. Na PMax, a IA já inventou painel com a nossa marca. Se o usuário quiser testar, criar no painel e conferir cada clipe antes de aceitar.
+
 **Acompanhar a troca de criativos** (relatório diário das 7h, dois blocos novos no `pmax.resumo_diario`):
 - **"PERFORMANCE MAX POR CRIATIVO":** impressões, cliques e taxa de clique por origem (tela real, vídeo real, foto de banco, e o que sobrar de automático ou IA).
   - Impressão e clique por recurso se sobrepõem, porque um anúncio mostra vários recursos. Compare a taxa de clique, não a soma.
@@ -764,7 +782,7 @@ Em `automation/ads/`, todas idempotentes:
 | `criar-campanha-bfr.py` | Primeira campanha da BFR. Valida RSA antes de enviar. |
 | `pmax.py` | **Leitura** da Performance Max e do AI Max: canal, recurso, termos (marca negativa da Pesquisa e busca de trabalho/curso), posicionamentos, páginas de destino da expansão de URL, AI Max × palavra-chave e lead → campanha pelo `click_view`. `--dias=`, `--desde=`, `--leads`. O `relatorio-diario.py` usa `resumo_diario()`; o `ga-stats.py` usa `mapear_gclids()`. |
 | `gtm.py` | **Leitura** do GTM-5GVDDWJR: versão publicada e nota, tags e o que dispara cada uma, mudanças não publicadas na área de trabalho. Edição pela API (conta de serviço com permissão total). Ver "Resolvido em 07/12 (versão 8 do GTM)". |
-| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`), `--pmax-recursos` (imagem nos 4 formatos, logo, vídeo do YouTube). Tem `--dry-run`. |
+| `ajustes-ia.py` | Ajustes da PMax e do AI Max: `--copiar-negativas` (com `--extra=`), `--presenca`, `--excluir-urls=`, `--trocar-imagens` (`--tirar=`, `--por=` ou `--usar=`), `--pmax-recursos` (imagem nos 4 formatos, logo, vídeo do YouTube), `--subir-videos`, `--pmax-extensoes` (sitelinks da PMax sem UTM e destaques da Pesquisa) e `--pmax-textos` (troca título, título longo e descrição). Tem `--dry-run`. |
 | `criativos/` | Gera imagens e vídeos da PMax com as telas reais (`node criativos/gerar.mjs --saida=… --imagens --videos=16x9,9x16,1x1`). |
 | `metas-conversao.py` | O que conta pro lance: `--ver`, `--secundaria=`, `--principal=`, `--fora-do-lance=CATEGORIA/ORIGEM`. |
 | `criar-campanha-fim-de-ano.py` | Promoção de Fim de Ano (Maximizar cliques com teto, parceiros ligados). Herda negativas e destaques de outra campanha; idempotente. |
@@ -889,7 +907,8 @@ correta é `https://site.com/?utm_source=...#contato`.
 
 ---
 
-*Última atualização: 30/11/2026 — "plataforma (de) venda direta" pausadas (6 de 6 cliques eram consumidor procurando outra empresa); +25 negativas; localização só por presença; parceiros seguem ligados; lead do Yampi marcado perdido (conversão do GA4 não se retira); cópia do SVD em coderush.com.br/sistemavendadireta/ vira 301 pro domínio.
+*Última atualização: 09/12/2026 — PMax ganhou 8 sitelinks sem UTM e 8 destaques; 16 textos reescritos (acento, genéricos fora, preço dentro).
+Anterior: 30/11/2026 — "plataforma (de) venda direta" pausadas (6 de 6 cliques eram consumidor procurando outra empresa); +25 negativas; localização só por presença; parceiros seguem ligados; lead do Yampi marcado perdido (conversão do GA4 não se retira); cópia do SVD em coderush.com.br/sistemavendadireta/ vira 301 pro domínio.
 Anterior: 27/11/2026 — demonstração passa pelo cadastro de nome e WhatsApp; anúncio, destaque e sitelink sem "sem cadastro" (sitelink agora na /sistema-mmn/?abrir=demo); verba R$ 30/dia; relatório conta a seca desde o último lead real.
 Anterior: 23/11/2026 — Fim de Ano RELIGADA em 23/11 (o usuário antecipou
 para ajustar até 01/12; verba R$ 10 em 24/12 e fim do relatório seguem agendados): títulos

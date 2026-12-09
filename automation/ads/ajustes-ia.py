@@ -28,6 +28,12 @@ Uso (sempre da pra ensaiar com --dry-run):
         Sem channel_id o video vai pro canal que o Google mantem pra conta de anuncios, sempre
         "nao listado" — o mesmo lugar dos videos automaticos. Espera o YouTube processar e, com
         --ligar, poe na PMax e tira os --tirar na mesma chamada.)
+  python3 ajustes-ia.py --pmax-extensoes        # 09/12: sitelinks proprios da PMax (SITELINKS_PMAX, sem UTM)
+                                                #        + frases de destaque da Pesquisa (menos promocao)
+  python3 ajustes-ia.py --pmax-textos --tirar=<ids> [--titulos="A|B"] [--longos="..."] [--descricoes="..."]
+        (09/12: troca titulo <=30, titulo longo <=90 e descricao <=90 do grupo da PMax; o grupo ja
+        esta no maximo, entao o --tirar sai antes na mesma chamada. Texto e imutavel: corrigir
+        acento e tirar o antigo e por o novo.)
 Negativa e exclusao nao reiniciam o aprendizado do lance. Registre no historico do painel.
 """
 import sys
@@ -354,6 +360,138 @@ def pmax_recursos(c):
         print(f"  logo: {rn} no lugar de {len(cops) - 1} antigo(s)")
 
 
+# 09/12/2026: a PMax nao tinha sitelink nem frase de destaque — os 6 sitelinks e os destaques
+# estavam so na Pesquisa, e o grupo marcava "Sitelinks" em branco na qualidade do anuncio.
+# Os sitelinks da Pesquisa levam utm_campaign=promo-fim-de-ano, entao a PMax ganha os seus, SEM
+# UTM: a marcacao automatica (gclid) ja da o nome da campanha no GA4, e a PMax segue em janeiro.
+# Cada sitelink num endereco diferente (o Google reprova destino repetido).
+# Frase de destaque nao tem URL: reaproveita o recurso da Pesquisa (as metricas somam), menos
+# promocao com data.
+SITE_SVD = "https://sistemavendadireta.com.br"
+SITELINKS_PMAX = [  # (texto <=25, linha 1 <=35, linha 2 <=35, caminho)
+    ("Ver demonstração", "Sistema real, abre na hora", "Loja, escritório e painel", "/sistema-mmn/?abrir=demo#demonstracao"),
+    ("Simular comissões", "Custo da rede por consultor", "Simulador em 30 segundos", "/simulador/"),
+    ("Planos e mensalidade", "A partir de R$ 500 por mês", "Proporcional ao faturamento", "/sistema-venda-direta/#simulador"),
+    ("Cases reais", "Quem já opera com o SVD", "Brasil, Paraguai e Bolívia", "/cases/"),
+    ("Integração com ERP e NF", "Bling, TOTVS, Efí e Correios", "NF-e com os campos de IBS e CBS", "/sistema-mmn/#integracoes"),
+    ("Falar com especialista", "Tire dúvidas sem compromisso", "Resposta no mesmo dia", "/sistema-venda-direta/#garantir"),
+    ("Suporte 24h com IA", "Agente de IA no seu servidor", "Dúvida de madrugada respondida", "/sistema-venda-direta/#ia-bfr"),
+    ("Montar plano de comissão", "Binário, unilevel ou o seu", "Veja se a conta fecha mês a mês", "/sistema-venda-direta/#simulador-plano"),
+]
+
+
+def pmax_extensoes(c):
+    """Sitelinks proprios da PMax (sem UTM) e as frases de destaque da Pesquisa. Idempotente."""
+    E = c.cli.enums.AssetFieldTypeEnum
+    pmax = c.campanha(PMAX)
+    erros = [f"{x!r} {len(x)}/{n}" for t, l1, l2, _ in SITELINKS_PMAX for x, n in ((t, 25), (l1, 35), (l2, 35)) if len(x) > n]
+    urls = [u for *_, u in SITELINKS_PMAX]
+    if erros or len(set(urls)) != len(urls):
+        raise SystemExit(f"sitelink fora do limite ou endereco repetido: {erros}")
+    ja = {}
+    for r in c.q(f"SELECT campaign.id, campaign_asset.field_type, asset.id, asset.sitelink_asset.link_text, "
+                 f"asset.callout_asset.callout_text FROM campaign_asset WHERE campaign.id = {pmax.id} "
+                 f"AND campaign_asset.status != 'REMOVED' AND campaign_asset.field_type IN ('SITELINK','CALLOUT')"):
+        ja[r.asset.sitelink_asset.link_text or r.asset.callout_asset.callout_text] = r.asset.id
+    novos = [s for s in SITELINKS_PMAX if s[0] not in ja]
+    pesq = c.campanha(PESQUISA)
+    destaques = []
+    for r in c.q(f"SELECT campaign.id, asset.resource_name, asset.callout_asset.callout_text FROM campaign_asset "
+                 f"WHERE campaign.id = {pesq.id} AND campaign_asset.field_type = 'CALLOUT' AND campaign_asset.status != 'REMOVED'"):
+        t = r.asset.callout_asset.callout_text
+        if t not in ja and "promo" not in t.lower():
+            destaques.append((t, r.asset.resource_name))
+    for t, l1, l2, u in novos:
+        print(f"  sitelink novo: {t} | {l1} | {l2} -> {SITE_SVD}{u}")
+    for t, _ in destaques:
+        print(f"  destaque da Pesquisa: {t}")
+    print(f"  ja na PMax: {len(ja)}")
+    if c.seco or not (novos or destaques):
+        print("  (dry-run)" if c.seco else "  nada a fazer")
+        return
+    ops = []
+    for t, l1, l2, u in novos:
+        op = c.cli.get_type("AssetOperation")
+        a = op.create
+        a.name = f"PMax sitelink - {t}"
+        a.final_urls.append(SITE_SVD + u)
+        a.sitelink_asset.link_text = t
+        a.sitelink_asset.description1 = l1
+        a.sitelink_asset.description2 = l2
+        ops.append(op)
+    rns = [r.resource_name for r in c.cli.get_service("AssetService").mutate_assets(customer_id=c.cid, operations=ops).results] if ops else []
+    cops = []
+    for rn, campo in [(r, E.SITELINK) for r in rns] + [(r, E.CALLOUT) for _, r in destaques]:
+        op = c.cli.get_type("CampaignAssetOperation")
+        op.create.campaign = pmax.resource_name
+        op.create.asset = rn
+        op.create.field_type = campo
+        cops.append(op)
+    c.cli.get_service("CampaignAssetService").mutate_campaign_assets(customer_id=c.cid, operations=cops)
+    print(f"  PMax: {len(rns)} sitelink(s) e {len(destaques)} destaque(s) ligados")
+
+
+LIMITE_TEXTO = {"HEADLINE": (30, 3, 15), "LONG_HEADLINE": (90, 1, 5), "DESCRIPTION": (90, 2, 5)}  # (caracteres, min, max)
+
+
+def pmax_textos(c):
+    """Troca titulo, titulo longo e descricao do grupo da PMax. --tirar sai antes na mesma chamada
+    (o grupo ja esta no maximo: 15 titulos, 5 longos, 5 descricoes). Textos separados por |."""
+    E = c.cli.enums.AssetFieldTypeEnum
+    pmax = c.campanha(PMAX)
+    grupo = c.q(f"SELECT asset_group.resource_name FROM asset_group WHERE campaign.id = {pmax.id}")[0].asset_group.resource_name
+    atual = {}
+    for r in c.q(f"SELECT asset_group_asset.resource_name, asset_group_asset.field_type, asset.id, asset.text_asset.text "
+                 f"FROM asset_group_asset WHERE campaign.id = {pmax.id} AND asset_group_asset.status != 'REMOVED' "
+                 f"AND asset_group_asset.field_type IN ('HEADLINE','LONG_HEADLINE','DESCRIPTION')"):
+        atual[r.asset.id] = (r.asset_group_asset.resource_name, r.asset_group_asset.field_type.name, r.asset.text_asset.text)
+    tirar = [int(x) for x in lista(arg("tirar"))]
+    falta = [i for i in tirar if i not in atual]
+    if falta:
+        raise SystemExit(f"nao sao textos do grupo da PMax: {falta}")
+    novos = [(campo, t.strip()) for campo, chave in (("HEADLINE", "titulos"), ("LONG_HEADLINE", "longos"), ("DESCRIPTION", "descricoes"))
+             for t in str(arg(chave, "")).split("|") if t.strip()]
+    textos_atuais = {(v[1], v[2]) for i, v in atual.items() if i not in tirar}
+    novos = [n for n in novos if n not in textos_atuais]
+    erros = []
+    for campo, (n, mn, mx) in LIMITE_TEXTO.items():
+        fica = [v[2] for i, v in atual.items() if v[1] == campo and i not in tirar] + [t for f, t in novos if f == campo]
+        erros += [f"{campo} {len(t)}/{n}: {t}" for t in fica if len(t) > n]
+        if not mn <= len(fica) <= mx:
+            erros.append(f"{campo}: ficariam {len(fica)} (aceita {mn} a {mx})")
+        if campo == "DESCRIPTION" and not any(len(t) <= 60 for t in fica):
+            erros.append("DESCRIPTION: precisa de pelo menos uma com ate 60 caracteres")
+        erros += [f"{campo} com exclamacao: {t}" for t in fica if "!" in t]
+    if erros:
+        raise SystemExit("\n".join(erros))
+    for i in tirar:
+        print(f"  sai  {atual[i][1]:13} {atual[i][2]}")
+    for f, t in novos:
+        print(f"  entra {f:13} {t}")
+    if c.seco:
+        print("  (dry-run)")
+        return
+    ops = []
+    for f, t in novos:
+        op = c.cli.get_type("AssetOperation")
+        op.create.text_asset.text = t
+        ops.append(op)
+    rns = [r.resource_name for r in c.cli.get_service("AssetService").mutate_assets(customer_id=c.cid, operations=ops).results] if ops else []
+    gops = []
+    for i in tirar:
+        op = c.cli.get_type("AssetGroupAssetOperation")
+        op.remove = atual[i][0]
+        gops.append(op)
+    for rn, (f, _) in zip(rns, novos):
+        op = c.cli.get_type("AssetGroupAssetOperation")
+        op.create.asset_group = grupo
+        op.create.asset = rn
+        op.create.field_type = getattr(E, f)
+        gops.append(op)
+    c.cli.get_service("AssetGroupAssetService").mutate_asset_group_assets(customer_id=c.cid, operations=gops)
+    print(f"  grupo da PMax: {len(tirar)} texto(s) fora, {len(rns)} dentro")
+
+
 def subir_videos(c):
     """Sobe MP4 pro YouTube pela API do Ads (08/12/2026, usuario: "manda os videos via api")."""
     import os
@@ -433,6 +571,10 @@ def main():
         pmax_recursos(c); feito = True
     if arg("subir-videos"):
         subir_videos(c); feito = True
+    if arg("pmax-extensoes"):
+        pmax_extensoes(c); feito = True
+    if arg("pmax-textos"):
+        pmax_textos(c); feito = True
     if not feito:
         print(__doc__)
 

@@ -87,6 +87,7 @@ Renderer: emite JSON-LD `BlogPosting` + `FAQPage` quando aplicável.
     - Vídeo: sobe pela própria API do Ads, com `--subir-videos`, sem login do YouTube.
     - Imagem sem texto por cima.
     - O relatório diário compara a taxa de clique por origem do criativo e a qualidade da visita por campanha (GA4).
+    - Sitelinks e textos (09/12): a PMax tem os seus sitelinks, sem UTM (`ajustes-ia.py --pmax-extensoes`). A extensão da Pesquisa não vale para ela. Troca de título e descrição com `--pmax-textos`.
 
   Textos em `follow-up-textos.php` (prévia: `--previa=<dir>`, ensaio: `--ensaio`). Descadastro em `/descadastrar/`.
 

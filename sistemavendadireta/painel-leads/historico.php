@@ -20,6 +20,26 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-09',
+        'area' => 'ads',
+        'titulo' => 'Performance Max: 8 sitelinks, 8 frases de destaque e 16 textos reescritos',
+        'porque' => 'A PMax não tinha nenhum sitelink nem frase de destaque (estavam só na Pesquisa) e o grupo aparecia '
+            . 'com "Sitelinks" em branco na qualidade do anúncio. Dos 15 títulos, 4 estavam sem acento ("Fabricas", '
+            . '"Industrias", "Industria", "Gestao") e vários eram genéricos ("Plataforma Completa", "Consultores Ativos"). '
+            . 'Os títulos longos e as descrições falavam em "Tudo em 1 para o Sucesso" e "Revolucionar", sem dizer o que '
+            . 'o sistema faz. Usuário: "vamos trabalhar os siteslinks pra melhorar o anuncio" → "o titulos tb" → '
+            . '"Trocar tudo", com o preço.',
+        'efeito' => 'Sitelinks próprios da PMax, sem UTM (o gclid já dá a campanha no GA4): Ver demonstração, Simular '
+            . 'comissões, Planos e mensalidade, Cases reais, Integração com ERP e NF, Falar com especialista, Suporte 24h '
+            . 'com IA e Montar plano de comissão. As 8 frases de destaque da Pesquisa, menos a da promoção. Saíram 9 '
+            . 'títulos, 4 títulos longos e 3 descrições. Entraram textos concretos: comissão e bônus automáticos, loja '
+            . 'e escritório no celular, demonstração real, 5 países, binário ou unilevel e "Mensalidade desde R$ 500". '
+            . 'O preço serve para afastar o clique só por curiosidade. Ficaram os que mais trouxeram clique (Portal do '
+            . 'Distribuidor B2B, Controle de Estoque e CDs, Suporte 24h com IA). Tudo entrou em análise no Google em 09/12. '
+            . 'Script: ajustes-ia.py --pmax-extensoes / --pmax-textos. A leitura de 15/12 junta esta troca e a das '
+            . 'imagens de 08/12.',
+    ],
+    [
         'data' => '2026-12-08',
         'area' => 'ads',
         'titulo' => 'Performance Max: imagens com telas reais, logo em 1200 px, sem os vídeos de 2023 e sem transmissão ao vivo',
