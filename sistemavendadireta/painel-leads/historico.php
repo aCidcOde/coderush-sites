@@ -22,7 +22,7 @@ return [
     [
         'data' => '2026-12-09',
         'area' => 'ads',
-        'titulo' => 'Pesquisa: verba de R$ 20 para R$ 41 por dia, com CPA desejado de R$ 98,40; anúncio sugerido pelo Google pausado',
+        'titulo' => 'Pesquisa: verba foi a R$ 41 por uma recomendação e voltou a R$ 20; CPA desejado de R$ 98,40 ficou; anúncio sugerido pausado',
         'porque' => 'O usuário aplicou recomendações do Google ("adicionei 20 em cada campanha"). Às 09:43, a recomendação de verba '
             . 'levou a Pesquisa de R$ 20 para R$ 41 e pôs CPA desejado de R$ 98,40, que antes não havia (CPA real de 25/11 a '
             . '08/12: R$ 79,66, 5 conversões). A PMax continuou em R$ 20, sem mudança registrada. O "Adicionar anúncios '
@@ -30,7 +30,9 @@ return [
             . 'Contato") e destino na home.',
         'efeito' => 'Anúncio sugerido pausado a pedido do usuário; fica só o de 15 títulos. A aplicação automática de recomendações '
             . 'segue ligada por decisão do usuário (anúncio responsivo, força do anúncio, correspondência ampla, aumento de CPA, '
-            . 'rotação). Até 24/12, quando o agendamento baixa a verba para R$ 10, a Pesquisa gasta até R$ 41 por dia.',
+            . 'rotação). Mais tarde o usuário voltou a verba da Pesquisa para R$ 20 ("voltei custo pra 20, ai fica 20 de cada"): '
+            . 'as duas campanhas seguem com R$ 20 por dia. O CPA desejado de R$ 98,40, que veio junto com a recomendação, continua '
+            . 'na Pesquisa.',
     ],
     [
         'data' => '2026-12-09',
