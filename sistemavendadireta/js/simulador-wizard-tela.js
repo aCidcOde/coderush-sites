@@ -15,7 +15,7 @@
   var Q = W.PERGUNTAS;
   var CURTO = { segmento: "Produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
     minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", clientes: "Vendas pra clientes",
-    custos: "Custo fixo", investimento: "Investimento" };
+    custos: "Custo fixo" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
 
   // ------------------------------------------------------------------ icones
@@ -217,7 +217,7 @@
           '<span class="wz-salvo-chips">' +
             chip("presente", "R$ " + Math.round(r.por100.bonus) + " pra rede") +
             chip("cofre", "R$ " + Math.round(r.por100.sobra) + " de sobra") +
-            chip("calendario", r.retorno ? "volta no mês " + r.retorno : "não volta em 12 meses") +
+            chip("calendario", r.semVermelho ? "caixa sempre positivo" : r.retorno ? "sai do vermelho no mês " + r.retorno : "no vermelho em 12 meses") +
             (seg ? chip(seg.icone, esc(seg.rot)) : "") +
           "</span>" +
         "</span>" + icone("seta") +
@@ -237,7 +237,7 @@
     return (
       '<section class="wz-inicio">' +
         '<span class="wz-selo">Simulador guiado · Plano de bônus</span>' +
-        "<h1>Monte o plano de bônus da sua empresa <em>em 10 perguntas</em></h1>" +
+        "<h1>Monte o plano de bônus da sua empresa <em>em " + Q.length + " perguntas</em></h1>" +
         '<p class="wz-lead">Sem termo técnico. No fim você vê quanto a rede pode vender, quanto ela recebe e quanto sobra pra empresa — e cria outras versões pra comparar.</p>' +
         '<ol class="wz-como">' +
           "<li>" + icone("lista") + "<span><strong>Responda</strong> perguntas simples sobre a sua empresa</span></li>" +
@@ -334,7 +334,7 @@
         '<p class="wz-sub">Na entrada (kit ou pedido mínimo), até ' + rs(t.adesao) + " de cada R$ 100. Só recebe quem comprou no mês, então na prática sai menos.</p></div>" +
       '<p class="wz-previa">No mês 12, com o seu plano: a rede recebe <strong>~' + W.moeda(r.bonusRede) + " por mês</strong> em bônus" +
         (r.comissaoClientes > 0 ? " (fora " + W.moeda(r.comissaoClientes) + " de comissão nas vendas pros clientes)" : "") + ", " + sobraMes +
-        " e o investimento " + (r.retorno ? "<strong>volta no mês " + r.retorno + "</strong>" : "<strong>não volta em 12 meses</strong>") + ".</p>";
+        " e o caixa " + (r.semVermelho ? "<strong>fica positivo desde o mês 1</strong>" : r.retorno ? "<strong>sai do vermelho no mês " + r.retorno + "</strong>" : "<strong>não sai do vermelho em 12 meses</strong>") + ".</p>";
   }
   function ligarFaixa() {
     var r = document.getElementById("wz-range");
@@ -488,11 +488,11 @@
   }
 
   // ..................................................................... resultado
-  // situacao vem de SIMW.resumo (margem + custo fixo + retorno)
+  // situacao vem de SIMW.resumo (margem + custo fixo + mes em que o caixa sai do vermelho)
   var VEREDITO = {
     paga: { ic: "ok", cor: "ok", t: "O plano se paga", curto: "Se paga" },
     apertado: { ic: "alerta", cor: "alerta", t: "Se paga, mas com margem apertada", curto: "Margem apertada" },
-    demora: { ic: "alerta", cor: "alerta", t: "Dá lucro todo mês, mas o investimento demora a voltar", curto: "Volta depois de 12 meses" },
+    demora: { ic: "alerta", cor: "alerta", t: "Já dá lucro no mês, mas o caixa ainda não saiu do vermelho", curto: "No vermelho em 12 meses" },
     "custo-fixo": { ic: "alerta", cor: "alerta", t: "As vendas ainda não pagam o custo fixo", curto: "Não paga o custo fixo" },
     quebra: { ic: "erro", cor: "erro", t: "Do jeito que está, cada venda dá prejuízo", curto: "Venda dá prejuízo" }
   };
@@ -555,23 +555,25 @@
   function graficoCaixa() {
     var r = calc(planoAtual(), estado.cenario).r, cx = r.caixaMeses, iMin = cx.indexOf(Math.min.apply(null, cx));
     var fim = cx[cx.length - 1];
+    // 10/12/2026: comeca do zero, sem investimento (usuario: "comeca zerado
+    // deixando os meses de prejuizo vermelho e qdo comeca dar lucro verde")
     return '<div class="wz-card wz-viz"><h2>Caixa da empresa, mês a mês</h2>' +
-      '<p class="wz-sub">Cada barra é o dinheiro da empresa no fim do mês, contando o investimento de ' + W.moeda(r.investimento) +
-      ' do começo. <strong>Cinza</strong>: ainda não voltou o que foi investido. <strong>Verde</strong>: já voltou e está sobrando.</p>' +
+      '<p class="wz-sub">Cada barra é o caixa da empresa no fim do mês: o lucro de cada mês somado ao dos anteriores, começando do zero. ' +
+      '<strong>Vermelho</strong>: ainda no prejuízo. <strong>Verde</strong>: já está no lucro.</p>' +
       '<div class="wz-caixa"><div class="wz-caixa-svg"></div><div class="wz-tip" role="status" hidden></div></div>' +
-      '<p class="wz-eixo">Meses 1 a 12 · <span class="pos">■</span> caixa positivo <span class="neg">■</span> ainda negativo</p>' +
+      '<p class="wz-eixo">Meses 1 a 12 · <span class="pos">■</span> no lucro <span class="neg">■</span> no prejuízo</p>' +
       '<ul class="wz-marcos">' +
         (cx[iMin] < 0 ? "<li>" + icone("alerta") + "<span><strong>Pior momento: mês " + (iMin + 1) + ", " + W.moeda(cx[iMin]) + ".</strong> É o dinheiro que você precisa ter pra atravessar o começo.</span></li>" : "") +
-        "<li>" + icone(r.retorno ? "ok" : "calendario") + "<span>" + (r.retorno ? "<strong>O investimento volta no mês " + r.retorno + ".</strong>" : "<strong>O investimento não volta em 12 meses.</strong>") + "</span></li>" +
-        "<li>" + icone("cofre") + "<span>No fim do mês 12 a empresa tem <strong>" + W.moeda(fim) + "</strong> em caixa.</span></li>" +
+        "<li>" + icone(r.retorno ? "ok" : "calendario") + "<span>" + (r.semVermelho ? "<strong>O caixa fica positivo desde o primeiro mês.</strong>" : r.retorno ? "<strong>O caixa sai do vermelho no mês " + r.retorno + ".</strong>" : "<strong>O caixa não sai do vermelho em 12 meses.</strong>") + "</span></li>" +
+        "<li>" + icone("cofre") + "<span>" + (fim >= 0 ? "No fim do mês 12 a empresa tem <strong>" + W.moeda(fim) + "</strong> em caixa." : "No fim do mês 12 o caixa ainda está em <strong>" + W.moeda(fim) + "</strong>.") + "</span></li>" +
       "</ul></div>";
   }
 
   // tabela de 12 meses, resumida pro leigo (a do avancado tem 20+ linhas)
   function tabelaMeses(r) {
     var linhas = r.meses.map(function (m, i) {
-      var volta = r.retorno === i + 1;
-      return "<tr" + (volta ? ' class="volta"' : "") + "><th scope=\"row\"><span class=\"lg\">Mês </span>" + (i + 1) + (volta ? ' <span class="wz-tag-volta">voltou o investimento</span>' : "") + "</th>" +
+      var volta = !r.semVermelho && r.retorno === i + 1;
+      return "<tr" + (volta ? ' class="volta"' : "") + "><th scope=\"row\"><span class=\"lg\">Mês </span>" + (i + 1) + (volta ? ' <span class="wz-tag-volta">saiu do vermelho</span>' : "") + "</th>" +
         '<td class="opc">' + m.ativos.toLocaleString("pt-BR") + "</td>" +
         "<td>" + W.moeda(m.vendas) + "</td>" +
         '<td class="opc">' + W.moeda(m.bonus) + "</td>" +
@@ -580,10 +582,10 @@
     }).join("");
     return '<div class="wz-card wz-meses"><h2>Mês a mês, em resumo</h2>' +
       '<p class="wz-sub"><strong>Lucro do mês</strong> = vendas menos produto, bônus, impostos, frete, operação e custo fixo. ' +
-      "<strong>Caixa</strong> = o investimento do começo (negativo) mais o lucro de cada mês.</p>" +
+      "<strong>Caixa</strong> = o lucro de cada mês somado ao dos anteriores, começando do zero.</p>" +
       '<div class="wz-meses-wrap"><table><thead><tr><th scope="col">Mês</th><th scope="col" class="opc">Revendedores</th><th scope="col">Vendas</th>' +
       '<th scope="col" class="opc">Bônus pra rede</th><th scope="col">Lucro<span class="lg"> do mês</span></th><th scope="col">Caixa</th></tr></thead><tbody>' + linhas + "</tbody></table></div>" +
-      (r.retorno ? '<p class="wz-meses-nota"><span class="wz-tag-volta">mês ' + r.retorno + "</span> linha verde: o investimento voltou</p>" : "") + "</div>";
+      (r.retorno && !r.semVermelho ? '<p class="wz-meses-nota"><span class="wz-tag-volta">mês ' + r.retorno + "</span> linha verde: o caixa saiu do vermelho</p>" : "") + "</div>";
   }
 
   function svgCaixa(r, L) {
@@ -598,7 +600,10 @@
     var rotular = function (i) { return i === n - 1 || (i === iMin && n - 1 - iMin >= (L < 420 ? 5 : 3)); };
     var barras = vals.map(function (v, i) {
       var x = mx + i * passo + (passo - larg) / 2, yv = y(v), alto = Math.max(1, Math.abs(yv - y0));
-      var cor = v >= 0 ? "#199e70" : "#5b6b85", rr = Math.min(4, alto, larg / 2), d;
+      // verde no lucro, vermelho no prejuizo (10/12/2026). Par validado no
+      // dataviz validate_palette sobre #0a1628: CVD protan 6,5 (faixa que exige
+      // 2a codificacao: aqui e a barra acima/abaixo do zero e a legenda)
+      var cor = v >= 0 ? "#199e70" : "#e66767", rr = Math.min(4, alto, larg / 2), d;
       // ponta arredondada so na extremidade de dado; base reta no zero
       if (v >= 0) d = "M" + x + "," + y0 + "V" + (yv + rr) + "Q" + x + "," + yv + " " + (x + rr) + "," + yv + "H" + (x + larg - rr) + "Q" + (x + larg) + "," + yv + " " + (x + larg) + "," + (yv + rr) + "V" + y0 + "Z";
       else d = "M" + x + "," + y0 + "V" + (yv - rr) + "Q" + x + "," + yv + " " + (x + rr) + "," + yv + "H" + (x + larg - rr) + "Q" + (x + larg) + "," + yv + " " + (x + larg) + "," + (yv - rr) + "V" + y0 + "Z";
@@ -650,13 +655,14 @@
       : "De cada R$ 100 vendidos, R$ " + bonus + " voltam pra rede em bônus e sobram R$ " + sobra + " pra empresa, depois de produto, impostos, frete e operação.";
     var retorno = r.situacao === "quebra" ? ""
       : r.situacao === "custo-fixo" ? "No mês 12 essa sobra ainda fica " + W.moeda(-r.resultadoMes) + " abaixo do custo fixo."
-      : r.retorno ? "O investimento volta no mês " + r.retorno + "."
-      : "No mês 12 já sobram " + W.moeda(r.resultadoMes) + " depois do custo fixo, mas o investimento ainda não voltou.";
+      : r.semVermelho ? "O caixa fica positivo desde o primeiro mês."
+      : r.retorno ? "O caixa sai do vermelho no mês " + r.retorno + "."
+      : "No mês 12 já sobram " + W.moeda(r.resultadoMes) + " depois do custo fixo, mas o caixa ainda não saiu do vermelho.";
     var kpis = [
       { ic: "pessoas", rot: "Revendedores ativos", val: inteiro(r.ativos), sub: "no mês 12" },
       { ic: "vendas", rot: "Vendas por mês", val: W.moeda(r.faturamentoMes), sub: "no mês 12 · " + W.moeda(r.faturamentoAno) + " no ano" },
       { ic: "presente", rot: "Bônus e comissões pagos", val: W.moeda(r.bonusMes) + "/mês", sub: "R$ " + bonus + " de cada R$ 100" },
-      { ic: "calendario", rot: "Investimento volta", val: r.retorno ? "Mês " + r.retorno : "Depois de 12 meses", sub: "caixa no mês 12: " + W.moeda(r.caixaFinal) }
+      { ic: "calendario", rot: r.semVermelho ? "Caixa positivo" : "Sai do vermelho", val: r.semVermelho ? "Desde o mês 1" : r.retorno ? "Mês " + r.retorno : "Depois de 12 meses", sub: "caixa no mês 12: " + W.moeda(r.caixaFinal) }
     ].map(function (k) {
       return '<div class="wz-kpi">' + icone(k.ic) + '<span class="rot">' + k.rot + '</span><span class="val">' + esc(k.val) + '</span><span class="sub">' + esc(k.sub) + "</span></div>";
     }).join("");
@@ -767,7 +773,7 @@
         linha("Revendedores ativos (mês 12)", "pessoas", function (r) { return r.ativos; }, function (r) { return inteiro(r.ativos); }, "maior") +
         linha("Vendas por mês (mês 12)", "vendas", function (r) { return Math.round(r.faturamentoMes); }, function (r) { return W.moeda(r.faturamentoMes); }, "maior") +
         linha("Caixa no mês 12", "carteira", function (r) { return Math.round(r.caixaFinal); }, function (r) { return W.moeda(r.caixaFinal); }, "maior") +
-        linha("Investimento volta", "calendario", function (r) { return r.retorno || null; }, function (r) { return r.retorno ? "mês " + r.retorno : "depois de 12 meses"; }, "menor") +
+        linha("Sai do vermelho", "calendario", function (r) { return r.retorno || null; }, function (r) { return r.semVermelho ? "desde o mês 1" : r.retorno ? "mês " + r.retorno : "depois de 12 meses"; }, "menor") +
         "</tbody></table></div>" +
         '<div class="wz-comp-mob"><ul class="wz-comp-planos">' + ps.map(function (p) {
           return '<li><span>' + esc(p.nome) + '</span><button type="button" class="wz-mini" data-acao="abrir" data-id="' + p.id + '">abrir</button>' +
@@ -850,7 +856,7 @@
       window.SIMIA.abrir({ modo: "guiado",
         link: comPlano ? location.origin + "/simulador/guiado/?" + W.paraParametros(pia.resp) : "",
         resumo: ria ? "de cada R$ 100 vendidos, R$ " + Math.round(ria.por100.bonus) + " vão pra rede e sobram R$ " + Math.round(ria.por100.sobra) +
-          " pra empresa; " + (ria.retorno ? "o investimento volta no mês " + ria.retorno : "o investimento não volta em 12 meses") + " (cenário " + estado.cenario + ")." : "" });
+          " pra empresa; " + (ria.semVermelho ? "o caixa fica positivo desde o mês 1" : ria.retorno ? "o caixa sai do vermelho no mês " + ria.retorno : "o caixa não sai do vermelho em 12 meses") + " (cenário " + estado.cenario + ")." : "" });
     } else if (acao === "nome" || acao === "mudar-nome") {
       ir("nome", acao === "mudar-nome" ? { voltarPara: "resultado" } : null);
       focarEmpresa();

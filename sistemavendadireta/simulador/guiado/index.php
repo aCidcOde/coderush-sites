@@ -15,7 +15,7 @@ cadastro, se a pessoa quer o modo guiado (este, recomendado) ou o avancado
 wizard ou abrir o modo avancado"). Passa pelo mesmo cadastro (inc/zap-gate.php
 trata todo /simulador/*) e tem GA4. Segue noindex: a pagina indexavel e o
 /simulador/; esta e um modo dele. O calculo e o mesmo motor
-(js/simulador-plano.js); js/simulador-wizard.js traduz as 10 respostas em
+(js/simulador-plano.js); js/simulador-wizard.js traduz as 9 respostas em
 configuracao do motor, js/simulador-wizard-tela.js e a tela.
 */
 require_once __DIR__ . '/../../inc/promo.php';

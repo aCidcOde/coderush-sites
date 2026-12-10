@@ -48,9 +48,9 @@ L(
   "",
   "## Como ajudar",
   "",
-  "1. Faça perguntas simples, uma de cada vez: o que a empresa vende, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais, custo fixo da empresa e quanto vai investir.",
+  "1. Faça perguntas simples, uma de cada vez: o que a empresa vende, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.",
   "2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o \"teto\"), como isso se divide entre quem indicou e as gerações acima, e por quê.",
-  "3. Entregue o link pronto. Comece pelo **modo guiado** (10 respostas). Use o **modo avançado** só quando a pessoa quiser mexer regra por regra (níveis, títulos, valor do ponto).",
+  "3. Entregue o link pronto. Comece pelo **modo guiado** (" + W.PERGUNTAS.length + " respostas). Use o **modo avançado** só quando a pessoa quiser mexer regra por regra (níveis, títulos, valor do ponto).",
   "4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.",
   "",
   "Regras:",
@@ -85,7 +85,7 @@ Q.forEach((q) => {
   const pad = q.id === "modelo" ? (W.PADRAO.modelo === "svd" ? "completo" : "simples") : W.PADRAO[q.id];
   L("| `" + k + "` | " + celula(q.titulo) + " | " + celula(valores) + " | " + pad + " |");
 });
-const ex1 = W.deParametros((k) => ({ empresa: "Bela Cosméticos", segmento: "cosmeticos", rede: "40", novos: "30", kit: "300", minimo: "150", modelo: "simples", clientes: "3", ticket: "200", comissao: "25", custos: "18000", investimento: "50000", teto: "22" }[k]));
+const ex1 = W.deParametros((k) => ({ empresa: "Bela Cosméticos", segmento: "cosmeticos", rede: "40", novos: "30", kit: "300", minimo: "150", modelo: "simples", clientes: "3", ticket: "200", comissao: "25", custos: "18000", teto: "22" }[k]));
 L("", "Exemplo:", "", "`" + SITE + "/simulador/guiado/?" + W.paraParametros(ex1).replace(/&(equipe|aluguel|sistema|marketing|operacional)=[^&]*/g, "") + "&custos=18000`", "");
 L("O teto (`teto`) é a parte de cada pedido que pode virar bônus para a rede. No modelo simples ela se divide assim (pedido de R$ 100, teto de 25%): quem indicou R$ 5,50, 2ª geração R$ 4,17, 3ª R$ 3,50, 4ª R$ 2,83, 5ª R$ 2,17, 6ª R$ 1,33 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.", "");
 
@@ -157,7 +157,7 @@ if (sobrou.length) { console.error("caminhos sem grupo na doc:", sobrou.join(", 
 L(
   "## Depois de abrir o link",
   "",
-  "A pessoa vê: o veredito (o plano se paga / demora a voltar / não fecha a conta), para onde vão R$ 100 vendidos (bônus, produto, frete e operação, impostos, sobra), o caixa mês a mês e quando o investimento volta. No modo guiado ela compara versões; no avançado, cada bônus em detalhe. Peça para ela te contar o que apareceu e ajuste o plano a partir disso.",
+  "A pessoa vê: o veredito (o plano se paga / o caixa ainda não sai do vermelho em 12 meses / não fecha a conta), para onde vão R$ 100 vendidos (bônus, produto, frete e operação, impostos, sobra), o caixa mês a mês e em que mês ele sai do vermelho. No modo guiado o caixa começa do zero, sem investimento inicial, e ela compara versões; no avançado, cada bônus em detalhe e o investimento inicial (`operacao.investimento`), se ela quiser contar com ele. Peça para ela te contar o que apareceu e ajuste o plano a partir disso.",
   "",
   "Gerado a partir do próprio simulador em " + new Date().toISOString().slice(0, 10) + " (motor " + SIM.VERSAO_ATUAL + ")."
 );

@@ -20,6 +20,20 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-10',
+        'area' => 'site',
+        'titulo' => 'Simulador guiado sem investimento inicial: o caixa começa do zero, prejuízo em vermelho e lucro em verde',
+        'porque' => 'A pergunta "quanto você vai investir pra começar?" jogava o caixa negativo desde o mês 1 e deixava o '
+            . 'gráfico quase todo abaixo do zero, mesmo em plano que dá lucro. Usuário: "tira essa parada de investir no '
+            . 'começo [...] começa zerado deixando os meses de prejuízo vermelho e qdo começa dar lucro verde".',
+        'efeito' => 'O guiado tem 9 perguntas (saiu a do investimento) e o caixa soma o lucro de cada mês a partir do zero. '
+            . 'Barra vermelha enquanto está no prejuízo, verde quando passa a dar lucro. "O investimento volta no mês X" '
+            . 'virou "o caixa sai do vermelho no mês X", e o "pior momento" segue dizendo quanto dinheiro é preciso pra '
+            . 'atravessar o começo. Links e planos salvos antigos abrem do mesmo jeito; o investimento que vier neles é '
+            . 'ignorado. O simulador completo mantém o campo "Investimento inicial" (o ajuste fino abre com zero). A foto do '
+            . 'resultado na home e na página dos anúncios foi refeita, e o guia das IAs atualizado.',
+    ],
+    [
         'data' => '2026-12-09',
         'area' => 'site',
         'titulo' => 'CNPJ no site: rodapés, cases, Política de Privacidade, guia das IAs e dados do Google',

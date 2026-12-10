@@ -517,7 +517,7 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../' . $
           <span class="sc-tag">Recomendado</span>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>
           <strong>Guiado</strong>
-          <span class="t">10 perguntas simples, sem termo técnico. Em 2 minutos você vê se o plano se paga e compara versões lado a lado.</span>
+          <span class="t">9 perguntas simples, sem termo técnico. Em 2 minutos você vê se o plano se paga e compara versões lado a lado.</span>
           <span class="cta">Montar respondendo perguntas &rarr;</span>
         </a>
         <button type="button" class="sc-op" data-sc="avancado">

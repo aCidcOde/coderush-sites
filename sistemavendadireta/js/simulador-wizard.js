@@ -105,14 +105,12 @@
           { k: "marketing", rot: "Marketing", ajuda: "anúncios, eventos, material", icone: "vendas", min: 0, max: 40000, passo: 500, padrao: 5000 },
           { k: "operacional", rot: "Custo operacional", ajuda: "contador, atendimento, logística fixa", icone: "predio", min: 0, max: 20000, passo: 250, padrao: 2500 }
         ] },
-      { id: "investimento", titulo: "Quanto você vai investir pra começar?",
-        ajuda: "Estoque inicial, lançamento, sistema. O resultado mostra quando ele volta.",
-        opcoes: [
-          { v: 20000, rot: "Até R$ 20 mil", icone: "carteira" },
-          { v: 50000, rot: "Cerca de R$ 50 mil", icone: "carteira" },
-          { v: 100000, rot: "Cerca de R$ 100 mil", icone: "carteira" },
-          { v: 250000, rot: "R$ 250 mil ou mais", icone: "carteira" }
-        ] },
+      // SEM PERGUNTA DE INVESTIMENTO (10/12/2026). Usuario: "tira essa parada de
+      // investir no comeco. Senao ele induz esse grafico ficar negativo. Comeca
+      // zerado deixando os meses de prejuizo vermelho e qdo comeca dar lucro
+      // verde". O caixa do guiado comeca em zero; o "pior momento" do grafico ja
+      // diz quanto dinheiro a empresa precisa pra atravessar o comeco. O
+      // investimento inicial continua no simulador completo (operacao.investimento).
       // TETO DE BONUS — ultima pergunta (02/12/2026). Historico: comecou como
       // alvo em R$ (15/20/25), virou nivel do teto do Plano SVD (usuario: "pega o
       // teto do bonus que tem no plano") e depois slider em % ("vai deixando
@@ -134,7 +132,7 @@
     PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.rot; });
 
     var PADRAO = { segmento: "cosmeticos", rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
-                   generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 20000, investimento: 50000 };
+                   generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 20000, investimento: 0 };
     var Q_CUSTOS = PERGUNTAS.filter(function (q) { return q.id === "custos"; })[0];
     function custosPadrao() {
       var o = {};
@@ -187,6 +185,8 @@
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
       r.kit = Math.max(50, Math.min(2000, Math.round(+r.kit / 10) * 10 || PADRAO.kit));
+      // plano salvo antes de 10/12 traz o investimento da pergunta que saiu
+      r.investimento = 0;
       return r;
     }
 
@@ -273,7 +273,7 @@
       }
 
       op.custoFixo = r.custos;
-      op.investimento = r.investimento;
+      op.investimento = 0; // o caixa do guiado comeca do zero (10/12/2026)
 
       cfg = SIM.normalizar(cfg);
       return calibrar(cfg, r.generosidade);
@@ -285,11 +285,12 @@
     // O veredito do motor olha so a margem de cada venda: "fecha a conta" com o
     // caixa em −R$ 135 mil no mes 12 confundia (visto no prototipo, 02/12). Pro
     // leigo a pergunta e "isso se paga?": a situacao junta margem, resultado do
-    // mes (ja com custo fixo) e retorno do investimento, em ordem de gravidade.
-    function situacao(v, u, total) {
+    // mes (ja com custo fixo) e o mes em que o caixa sai do vermelho, em ordem
+    // de gravidade.
+    function situacao(v, u, saiDoVermelho) {
       if (v.nivel === "quebra") return "quebra";   // cada venda perde dinheiro
       if (u.resultado < 0) return "custo-fixo";    // a margem nao paga o custo fixo
-      if (!total.retorno) return "demora";         // da lucro, investimento volta depois
+      if (!saiDoVermelho) return "demora";         // da lucro no mes, mas o caixa segue negativo
       if (v.nivel !== "fecha") return "apertado";  // se paga com margem fina
       return "paga";
     }
@@ -299,6 +300,11 @@
       var v = SIM.veredito(res);
       var pct = function (x) { return x / fat * 100; };
       var fretOp = u.frete + u.operacao;
+      // "retorno" no guiado = mes em que o caixa sai do vermelho e nao volta mais
+      // (o caixa comeca em zero). Caixa nunca negativo: mes 1.
+      var ultimoNeg = -1;
+      res.meses.forEach(function (m, i) { if (m.caixa < 0) ultimoNeg = i; });
+      var saiDoVermelho = ultimoNeg < 0 ? 1 : ultimoNeg < res.meses.length - 1 ? ultimoNeg + 2 : null;
       return {
         cenario: cenario || "base",
         ativos: Math.round(u.ativos),
@@ -316,11 +322,12 @@
         sobraPct: v.sobra,
         payoutPct: v.payout,
         nivel: v.nivel,
-        situacao: situacao(v, u, res.total),
+        situacao: situacao(v, u, saiDoVermelho),
         resultadoMes: u.resultado,
         caixaFinal: res.total.caixaFinal,
         caixaMinimo: res.total.caixaMinimo,
-        retorno: res.total.retorno,
+        retorno: saiDoVermelho,
+        semVermelho: ultimoNeg < 0,
         equilibrio: res.total.equilibrio,
         sobraMes: u.contribuicao,
         custoFixoMes: u.custoFixo,
@@ -344,7 +351,7 @@
         out.push({ tipo: "bonus", alt: { generosidade: menos.generosidade },
           texto: "Com teto de " + String(menos.generosidade).replace(".", ",") + "% (até R$ " + Math.round(menos.generosidade) + " de cada R$ 100 na recompra), sobrariam R$ " + Math.round(s.por100.sobra) +
             " de cada R$ 100 vendidos (hoje: R$ " + Math.round(base.por100.sobra) + ")" +
-            (s.retorno && (!base.retorno || s.retorno < base.retorno) ? " e o investimento voltaria no mês " + s.retorno + "." : ".") });
+            (s.retorno && (!base.retorno || s.retorno < base.retorno) ? " e o caixa sairia do vermelho no mês " + s.retorno + "." : ".") });
       }
       if (!base.retorno) {
         var achou = null;
@@ -356,15 +363,11 @@
         });
         out.push({ tipo: "caixa", alt: achou ? { novos: achou.novos } : null,
           texto: achou
-            ? "Pro investimento voltar em 12 meses, a rede precisaria trazer umas " + achou.novos + " pessoas novas por mês (volta no mês " + achou.mes + ")."
-            : "Mesmo com 4 vezes mais gente entrando, o investimento não volta em 12 meses: o custo fixo pesa mais que a margem. Vale rever o custo mensal ou o tamanho do bônus." });
+            ? "Pro caixa sair do vermelho em 12 meses, a rede precisaria trazer umas " + achou.novos + " pessoas novas por mês (sai no mês " + achou.mes + ")."
+            : "Mesmo com 4 vezes mais gente entrando, o caixa não sai do vermelho em 12 meses: o custo fixo pesa mais que a margem. Vale rever o custo mensal ou o tamanho do bônus." });
       }
-      // so vale dizer quando o caixa desce ALEM do investimento inicial
-      if (base.caixaMinimo < -r.investimento - 1000) {
-        out.push({ tipo: "folego", alt: null,
-          texto: "Além do investimento, a empresa precisa de mais " + moeda(-base.caixaMinimo - r.investimento) +
-            " de fôlego: no pior mês o caixa chega a " + moeda(base.caixaMinimo) + "." });
-      }
+      // a dica de "folego" (caixa descendo alem do investimento) saiu em 10/12
+      // junto com o investimento: o "pior momento" do grafico ja diz isso
       return out;
     }
 
@@ -394,7 +397,8 @@
     // consegue carregar tb esse plano". O plano do guiado E as respostas, entao
     // o link leva so elas, em ordem: "1.<segmento>.<rede>.<novos>.<entrada>.
     // <minimo>.<modelo>.<teto*2>.<online>.<custos/50 por item>.<investimento/1000>
-    // .<empresa>" — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
+    // .<empresa>". O investimento saiu do guiado em 10/12/2026: a posicao fica
+    // (vai 0) pra nao mudar o formato, e o que vier nela e ignorado. — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
     // O "1" e a versao do formato: mudou a ordem, muda o numero.
     // codigo do segmento = posicao NESTA lista, que nunca muda (links ja enviados);
     // "casa" saiu da pergunta em 02/12 mas segura a posicao 4 — o completar() troca por "outro"
@@ -413,7 +417,7 @@
     // ---------------------------------------------- link legivel (IA, 02/12/2026)
     // /simulador/guiado/?empresa=..&segmento=..&rede=..&novos=..&kit=..&minimo=..
     // &modelo=simples|completo&clientes=..&ticket=..&comissao=..&custos=..
-    // &investimento=..&teto=..  (custo por item: equipe, aluguel, sistema,
+    // &teto=..  (custo por item: equipe, aluguel, sistema,
     // marketing, operacional). Opcao fora da lista vai pra mais perto; o que faltar
     // fica no padrao. Documentado em /simulador/ia/ (scripts/svd-doc-ia.js).
     var NOME_PARAM = { generosidade: "teto" };
@@ -465,7 +469,7 @@
       add("modelo", r.modelo === "svd" ? "completo" : "simples");
       add("clientes", r.clientes); add("ticket", r.ticket); add("comissao", r.comissao);
       Q_CUSTOS.itens.forEach(function (it) { add(it.k, Math.round(+itens[it.k] || 0)); });
-      add("investimento", r.investimento); add("teto", r.generosidade);
+      add("teto", r.generosidade);
       return q.join("&");
     }
 
@@ -474,7 +478,7 @@
       var partes = ["2", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
         r.clientes, Math.round(r.ticket / 10), r.comissao,
         Q_CUSTOS.itens.map(function (it) { return Math.round((+itens[it.k] || 0) / 50); }).join("-"),
-        Math.round(r.investimento / 1000), Math.round(r.generosidade * 2)];
+        0, Math.round(r.generosidade * 2)];
       var emp = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
       return partes.join(".") + (emp ? "." + encodeURIComponent(emp) : "");
     }
@@ -500,10 +504,9 @@
         };
         if (v2) {
           resp.clientes = n(7); resp.ticket = n(8) * 10; resp.comissao = n(9);
-          resp.investimento = opcao("investimento", n(11) * 1000); resp.generosidade = n(12) / 2;
+          resp.generosidade = n(12) / 2;
         } else {
           resp.generosidade = n(7) / 2; resp.online = ONL[n(8)] || "sim";
-          resp.investimento = opcao("investimento", n(10) * 1000);
         }
         var emp = a.slice(v2 ? 13 : 11).join(".");
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);

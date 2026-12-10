@@ -499,8 +499,8 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
             <h2 class="mt-4 font-[var(--font-heading)] text-[30px] font-semibold leading-tight">O seu plano de comissões fecha a conta?</h2>
             <div class="mt-2 h-1 w-[72px] rounded-full bg-white"></div>
             <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/90">
-              Responda 10 perguntas simples — o que você vende, quanto custa a entrada, quanto divide com a rede — e veja,
-              mês a mês, quanto a rede recebe, quanto sobra pra empresa e quando o investimento volta.
+              Responda 9 perguntas simples — o que você vende, quanto custa a entrada, quanto divide com a rede — e veja,
+              mês a mês, quanto a rede recebe, quanto sobra pra empresa e em que mês o caixa sai do vermelho.
             </p>
             <ul class="mt-6 grid gap-3 text-sm text-white/90 sm:grid-cols-2">
               <li class="flex items-start gap-2 rounded-2xl border border-white/20 bg-white/5 px-4 py-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Sem planilha: uma pergunta por vez</span></li>
@@ -517,7 +517,7 @@ Landing page publica reescrita em Tailwind, sem dependencias de WordPress, com f
           </div>
           <figure class="mx-auto w-full max-w-[420px]">
             <div class="overflow-hidden rounded-2xl ring-1 ring-white/15">
-              <img decoding="async" src="imagens/simulador-guiado-resultado.webp" alt="Resultado do simulador: o plano se paga, de cada R$ 100 vendidos R$ 23 voltam pra rede em bônus, e o investimento volta no mês 9" class="block h-auto w-full" width="800" height="960" loading="lazy" />
+              <img decoding="async" src="imagens/simulador-guiado-resultado.webp?v=20261210" alt="Resultado do simulador: o plano se paga, de cada R$ 100 vendidos R$ 21 voltam pra rede em bônus, e o caixa sai do vermelho no mês 8" class="block h-auto w-full" width="800" height="998" loading="lazy" />
             </div>
             <figcaption class="mt-2 text-center text-xs text-white/70">Exemplo de resultado, com uma empresa fictícia.</figcaption>
           </figure>

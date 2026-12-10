@@ -265,7 +265,7 @@
 .wz-tip[hidden] { display: none; }
 .wz-eixo { color: var(--wz-mudo); font-size: .8rem; margin: 6px 0 0; }
 .wz-eixo .pos { color: #199e70; }
-.wz-eixo .neg { color: #5b6b85; margin-left: 8px; }
+.wz-eixo .neg { color: #e66767; margin-left: 8px; }
 
 .wz-dicas ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; }
 .wz-dicas li { display: flex; gap: 12px; align-items: flex-start; }

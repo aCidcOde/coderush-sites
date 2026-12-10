@@ -615,8 +615,8 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
             <h2 class="mt-4 font-[var(--font-heading)] text-2xl font-bold sm:text-[32px]">Antes de fechar, veja se o seu plano de comissões fecha a conta</h2>
             <div class="mt-2 h-1 w-[72px] rounded-full bg-amber-300"></div>
             <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/90">
-              Responda 10 perguntas — o que você vende, quanto custa a entrada, quanto divide com a rede — e veja, mês a mês,
-              quanto a rede recebe, quanto sobra pra empresa e quando o investimento volta. O plano que você montar é o que
+              Responda 9 perguntas — o que você vende, quanto custa a entrada, quanto divide com a rede — e veja, mês a mês,
+              quanto a rede recebe, quanto sobra pra empresa e em que mês o caixa sai do vermelho. O plano que você montar é o que
               a gente coloca pra rodar no sistema.
             </p>
             <ul class="mt-6 grid gap-3 text-sm text-white/90 sm:grid-cols-2">
@@ -634,7 +634,7 @@ $seoDescription = 'Sistema de venda direta com escritório do consultor no celul
           </div>
           <figure class="mx-auto w-full max-w-[420px]">
             <div class="overflow-hidden rounded-2xl ring-1 ring-white/15">
-              <img decoding="async" src="../imagens/simulador-guiado-resultado.webp" alt="Resultado do simulador: o plano se paga, de cada R$ 100 vendidos R$ 23 voltam pra rede em bônus, e o investimento volta no mês 9" class="block h-auto w-full" width="800" height="960" loading="lazy" />
+              <img decoding="async" src="../imagens/simulador-guiado-resultado.webp?v=20261210" alt="Resultado do simulador: o plano se paga, de cada R$ 100 vendidos R$ 21 voltam pra rede em bônus, e o caixa sai do vermelho no mês 8" class="block h-auto w-full" width="800" height="998" loading="lazy" />
             </div>
             <figcaption class="mt-2 text-center text-xs text-white/70">Exemplo de resultado, com uma empresa fictícia.</figcaption>
           </figure>
