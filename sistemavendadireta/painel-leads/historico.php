@@ -22,6 +22,21 @@ return [
     [
         'data' => '2026-12-10',
         'area' => 'site',
+        'titulo' => 'Simulador só no modo guiado, com planos prontos que fecham a conta e a margem na primeira pergunta',
+        'porque' => 'Usuário: "tira o avançado por enquanto, esconde [...] galera não vai conseguir usar o avançado. Vão focar no '
+            . 'processo do simples", "qdo for abrir põe sugestões de planos que deem certo" e "o produto altera a margem de '
+            . 'lucro.. melhor pôr a margem média". As respostas padrão ainda fechavam o ano no vermelho (custo fixo de R$ 20 mil '
+            . 'pra qualquer rede).',
+        'efeito' => 'O /simulador/ manda direto pro guiado. O avançado só abre pelo "Simulador completo" no fim do resultado '
+            . '(saíram a tela de escolha, o botão do topo e o "Ajuste fino" da barra; a barra destaca "Novo plano"). A abertura '
+            . 'mostra 3 planos prontos (começando, rede pequena, rede formada), cada um conferido no cálculo: só aparece se '
+            . 'se paga no cenário provável. A 1ª pergunta virou "Qual a margem do seu produto?", com a margem média de cada '
+            . 'tipo. O custo fixo começa numa estrutura enxuta pro tamanho da rede. Na jornada do lead, o resultado do guiado '
+            . 'leva o veredito e o código do plano, e o resumo traz o link pra abrir o mesmo plano.',
+    ],
+    [
+        'data' => '2026-12-10',
+        'area' => 'site',
         'titulo' => 'Simulador guiado sem investimento inicial: o caixa começa do zero, prejuízo em vermelho e lucro em verde',
         'porque' => 'A pergunta "quanto você vai investir pra começar?" jogava o caixa negativo desde o mês 1 e deixava o '
             . 'gráfico quase todo abaixo do zero, mesmo em plano que dá lucro. Usuário: "tira essa parada de investir no '

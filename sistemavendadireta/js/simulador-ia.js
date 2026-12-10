@@ -101,15 +101,13 @@
       "",
       "Resumo do formato (modo guiado, 9 respostas):",
       SITE + "/simulador/guiado/?empresa=NOME&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=200&modelo=simples&clientes=1&ticket=180&comissao=25&custos=20000&teto=25",
-      "- segmento: cosmeticos, suplementos, moda, alimentos, digital ou outro",
+      "- segmento (define a margem do produto): digital (95%), cosmeticos (80%), suplementos (78%), outro (70%), moda (65%) ou alimentos (60%)",
       "- rede (revendedores hoje): 10, 40, 120, 300, 750 ou 1500; novos (por mês): 10, 30, 60 ou 120",
       "- kit: preço da entrada em R$ (50 a 2000); minimo: compra mínima por mês em R$ (10 a 500)",
       "- modelo: simples (indicação + gerações) ou completo (também carreira, títulos e prêmios)",
       "- clientes: clientes de cada revendedor por mês (0 a 10); ticket: quanto o cliente gasta em R$ (50 a 500); comissao: % do revendedor nessa venda (10 a 40)",
       "- custos: custo fixo da empresa por mês em R$",
-      "- teto: % máximo de cada pedido que vira bônus pra rede (5 a 50; o Plano SVD usa 25)",
-      "Pra mudar regra por regra (níveis, títulos, valor do ponto), use o modo avançado, com a lista completa na página. Exemplo:",
-      SITE + "/simulador/?modo=avancado&base=unilevel&empresa=NOME&bonus.rede.niveis=8,5,3,2,2"
+      "- teto: % máximo de cada pedido que vira bônus pra rede (5 a 50; o Plano SVD usa 25)"
     );
     return l.join("\n");
   }

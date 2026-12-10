@@ -83,7 +83,7 @@ Sistema completo de marketing multinível (MMN) e venda direta: loja virtual, es
 
 ## Para a pessoa testar
 
-- **Simulador de plano de comissões**: mostra se o plano se paga e o caixa mês a mês. Guiado (10 perguntas) ou avançado (regra por regra): <?= $site ?>/simulador/
+- **Simulador de plano de comissões**: mostra se o plano se paga e o caixa mês a mês, em 9 perguntas, com planos prontos que fecham a conta para começar: <?= $site ?>/simulador/guiado/
   Para montar um plano com a pessoa e devolver o link pronto, leia as instruções do simulador: <?= $site ?>/simulador/ia/
 - **Demonstração**: loja, escritório do consultor e painel da empresa funcionando, com dados de exemplo. Pede nome e WhatsApp e abre na hora: <?= $site ?>/demonstracao/
 - **Equipe**: WhatsApp https://wa.me/5511994566726, e-mail contato@sistemavendadireta.com.br.

@@ -9,8 +9,10 @@ imagina pra uma pessoa leiga usar... montar uma ferramenta tipo wizard, aonde
 vamos perguntando? adicionar icones... o usuario poderia adicionar varios
 planos, comparar eles".
 
-PUBLICO DESDE 02/12/2026 (tarde): o /simulador/ pergunta, logo depois do
-cadastro, se a pessoa quer o modo guiado (este, recomendado) ou o avancado
+DESDE 10/12/2026 e o UNICO modo a vista: o /simulador/ manda pra ca e o
+avancado so abre pelo "Simulador completo" no fim do resultado. Antes (02/12):
+o /simulador/ perguntava, logo depois do cadastro, se a pessoa queria o modo
+guiado (este, recomendado) ou o avancado
 (usuario: "logo quando liberar ja tem que aparecer se ele quer fazer com o
 wizard ou abrir o modo avancado"). Passa pelo mesmo cadastro (inc/zap-gate.php
 trata todo /simulador/*) e tem GA4. Segue noindex: a pagina indexavel e o
@@ -41,7 +43,6 @@ $v = static fn (string $arq): string => (string) @filemtime(__DIR__ . '/../../' 
 <body class="wz-pagina">
   <header class="wz-topo">
     <a href="../../"><img src="../../imagens/Logo-Branco-1.webp" alt="Sistema Venda Direta" width="1000" height="300" style="width:160px;height:auto" /></a>
-    <a class="wz-topo-btn" href="../?modo=avancado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Modo avançado</span></a>
   </header>
   <main id="wz" aria-live="polite">
     <noscript><p>O simulador guiado precisa de JavaScript.</p></noscript>

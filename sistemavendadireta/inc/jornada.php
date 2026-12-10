@@ -29,6 +29,8 @@ const JORNADA_MARCOS = [
     'simulador_aberto' => 'entrou no simulador',
     'simw_inicio' => 'começou o simulador guiado',
     'simw_resultado' => 'viu o resultado do simulador guiado',
+    'simw_pronto' => 'abriu um plano pronto do simulador',
+    'simw_avancado' => 'abriu o simulador completo (avançado)',
     'simulador_plano_uso' => 'montou plano no simulador avançado',
     'simulador_salvar' => 'salvou um plano',
     'simulador_carregar' => 'reabriu um plano salvo',
@@ -277,6 +279,7 @@ function jornadaResumo(array $vids, ?string $cadastroEm = null): ?array
     $tz = new DateTimeZone('America/Sao_Paulo');
     $visitas = [];
     $ultimo = null;
+    $planoGuiado = null; // ultimo plano visto no guiado (10/12/2026)
     foreach ($linhas as $r) {
         $t = (int) strtotime((string) $r['em']);
         $d = json_decode((string) $r['dados'], true) ?: [];
@@ -291,6 +294,9 @@ function jornadaResumo(array $vids, ?string $cadastroEm = null): ?array
             $visitas[$i]['seg'] += (int) ($d['seg'] ?? 0);
         } elseif (isset(JORNADA_MARCOS[$r['nome']])) {
             $visitas[$i]['eventos'][] = ['nome' => (string) $r['nome'], 't' => $t, 'd' => $d];
+            if ($r['nome'] === 'simw_resultado' && !empty($d['plano']) && preg_match('/^[0-9][0-9.\-]{10,79}$/', (string) $d['plano'])) {
+                $planoGuiado = ['t' => $t, 'resultado' => (string) ($d['resultado'] ?? ''), 'codigo' => (string) $d['plano']];
+            }
         }
         $visitas[$i]['fim'] = $t;
         $ultimo = $t;
@@ -336,6 +342,7 @@ function jornadaResumo(array $vids, ?string $cadastroEm = null): ?array
         'antes' => $antes, 'depois' => $depois, 'paginas' => $paginas, 'tempo' => $tempo,
         'marcos' => $marcos, 'marcos_antes' => $marcosAntes, 'marcos_depois' => $marcosDepois,
         'posts' => array_keys($posts), 'lista' => $visitas, 'cadastro' => $cad,
+        'plano_guiado' => $planoGuiado,
     ];
 }
 
@@ -395,6 +402,11 @@ function jornadaTexto(?array $r): string
         }
     } elseif ($r['marcos']) {
         $l[] = 'No site: ' . jornadaLista($r['marcos']) . '.';
+    }
+    if (!empty($r['plano_guiado'])) {
+        $pg = $r['plano_guiado'];
+        $l[] = 'Último plano no simulador (' . jornadaQuando($pg['t']) . ')' . ($pg['resultado'] !== '' ? ': ' . $pg['resultado'] : '')
+            . '. Abrir: https://sistemavendadireta.com.br/simulador/guiado/#c=' . $pg['codigo'];
     }
     return implode(' ', $l);
 }

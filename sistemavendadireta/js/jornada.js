@@ -106,12 +106,14 @@ Navegador automatizado (navigator.webdriver) nao grava.
   // resposta do guiado, cada aba do avancado — fica so no GA4)
   var VALE = /^(simw?_|simulador_|demo_|whatsapp_|telas_sistema$|cases_lateral$|cta_interno$|generate_lead$|ia_gate_aberto$|site_ia$)/;
   var IGNORA = /^(simw_resposta|simw_empresa|simw_versao|simw_cenario|simulador_aba|simulador_bloco|simulador_bloco_ligar|simulador_cenario|simulador_bonus|simulador_modelo|simulador_escolha_aberta|simulador_carregar_aberto|simulador_ia_aberto|simulador_acoes|simulador_cenarios_ajustar)$/;
-  var PARAMS = ["modo", "metodo", "destino", "tela", "case", "modelo", "origem", "qtd"];
+  // resultado e plano (10/12/2026): o simw_resultado leva o veredito e o codigo
+  // curto do plano (sem o nome da empresa), pro comercial abrir o mesmo plano
+  var PARAMS = ["modo", "metodo", "destino", "tela", "case", "modelo", "origem", "qtd", "resultado", "plano"];
   var vistos = {};
   function repassa(nome, p) {
     if (typeof nome !== "string" || !VALE.test(nome) || IGNORA.test(nome)) return;
     var d = {};
-    PARAMS.forEach(function (k) { if (p && p[k] != null && p[k] !== "") d[k] = String(p[k]).slice(0, 60); });
+    PARAMS.forEach(function (k) { if (p && p[k] != null && p[k] !== "") d[k] = String(p[k]).slice(0, k === "plano" ? 80 : 60); });
     var chave = nome + JSON.stringify(d), agora = Date.now();
     if (vistos[chave] && agora - vistos[chave] < 10000) return;
     vistos[chave] = agora;

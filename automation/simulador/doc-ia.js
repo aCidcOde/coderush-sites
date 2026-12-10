@@ -50,7 +50,7 @@ L(
   "",
   "1. Faça perguntas simples, uma de cada vez: o que a empresa vende, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.",
   "2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o \"teto\"), como isso se divide entre quem indicou e as gerações acima, e por quê.",
-  "3. Entregue o link pronto. Comece pelo **modo guiado** (" + W.PERGUNTAS.length + " respostas). Use o **modo avançado** só quando a pessoa quiser mexer regra por regra (níveis, títulos, valor do ponto).",
+  "3. Entregue o link pronto do **modo guiado** (" + W.PERGUNTAS.length + " respostas). É o único modo à vista no site. O **modo avançado** (regra por regra: níveis, títulos, valor do ponto) só se a pessoa pedir.",
   "4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.",
   "",
   "Regras:",
@@ -80,7 +80,7 @@ Q.forEach((q) => {
   const k = nomeParam[q.id] || q.id;
   let valores;
   if (q.id === "modelo") valores = "`simples` (" + celula(q.opcoes[0].desc) + ") ou `completo` (" + celula(q.opcoes[1].desc) + ")";
-  else if (q.opcoes && q.opcoes.length) valores = q.opcoes.map((o) => "`" + o.v + "`" + (typeof o.v === "string" ? " (" + o.rot + ")" : " = " + o.rot)).join(", ") + (typeof q.opcoes[0].v === "number" ? "; outro número vai para a opção mais perto" : "");
+  else if (q.opcoes && q.opcoes.length) valores = q.opcoes.map((o) => "`" + o.v + "`" + (typeof o.v === "string" ? " (" + (o.seg ? o.seg + ", " + o.rot.toLowerCase() : o.rot) + ")" : " = " + o.rot)).join(", ") + (typeof q.opcoes[0].v === "number" ? "; outro número vai para a opção mais perto" : "");
   else valores = q.min + " a " + q.max + (q.formato === "pct" ? " (%)" : " (R$)");
   const pad = q.id === "modelo" ? (W.PADRAO.modelo === "svd" ? "completo" : "simples") : W.PADRAO[q.id];
   L("| `" + k + "` | " + celula(q.titulo) + " | " + celula(valores) + " | " + pad + " |");

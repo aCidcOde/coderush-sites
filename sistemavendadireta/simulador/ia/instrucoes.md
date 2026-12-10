@@ -7,7 +7,7 @@
 
 1. Faça perguntas simples, uma de cada vez: o que a empresa vende, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.
 2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o "teto"), como isso se divide entre quem indicou e as gerações acima, e por quê.
-3. Entregue o link pronto. Comece pelo **modo guiado** (9 respostas). Use o **modo avançado** só quando a pessoa quiser mexer regra por regra (níveis, títulos, valor do ponto).
+3. Entregue o link pronto do **modo guiado** (9 respostas). É o único modo à vista no site. O **modo avançado** (regra por regra: níveis, títulos, valor do ponto) só se a pessoa pedir.
 4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.
 
 Regras:
@@ -23,7 +23,7 @@ Base: `https://sistemavendadireta.com.br/simulador/guiado/?` + parâmetros. O pl
 | Parâmetro | Pergunta | Valores | Padrão |
 |---|---|---|---|
 | `empresa` | Nome da empresa (vira o nome do plano) | texto | — |
-| `segmento` | O que a sua empresa vende? | `cosmeticos` (Cosméticos e perfumaria), `suplementos` (Suplementos e bem-estar), `moda` (Moda e acessórios), `alimentos` (Alimentos e bebidas), `digital` (Produtos digitais), `outro` (Outro produto) | cosmeticos |
+| `segmento` | Qual a margem do seu produto? | `digital` (Produtos digitais, margem de 95%), `cosmeticos` (Cosméticos e perfumaria, margem de 80%), `suplementos` (Suplementos e bem-estar, margem de 78%), `outro` (Outro produto, margem de 70%), `moda` (Moda e acessórios, margem de 65%), `alimentos` (Alimentos e bebidas, margem de 60%) | cosmeticos |
 | `rede` | Quantos revendedores você tem hoje? | `10` = Estou começando, `40` = Até 50, `120` = De 50 a 200, `300` = De 200 a 500, `750` = De 500 a 1.000, `1500` = Mais de 1.000; outro número vai para a opção mais perto | 40 |
 | `novos` | Quantas pessoas novas você espera trazer por mês? | `10` = Umas 10, `30` = Umas 30, `60` = Umas 60, `120` = Mais de 100; outro número vai para a opção mais perto | 30 |
 | `kit` | Quanto o revendedor paga pra entrar? | 50 a 2000 (R$) | 300 |

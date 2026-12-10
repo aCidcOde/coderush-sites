@@ -32,15 +32,20 @@
     // ------------------------------------------------------------ perguntas
     // icone = chave do desenho em simulador-wizard-tela.js
     var PERGUNTAS = [
-      { id: "segmento", titulo: "O que a sua empresa vende?",
-        ajuda: "Serve pra estimar quanto custa o produto que sai em cada venda.",
+      // MARGEM NA FRENTE (10/12/2026). Usuario: "percebi que o produto altera a
+      // margem de lucro.. melhor voce por a margem media de lucro do que o tipo do
+      // produto. Ou por isso descrito nas opcoes". O valor continua sendo o
+      // segmento (links, codigo curto e IA nao mudam); o rotulo e a margem media
+      // (100 - CMV abaixo) e o tipo de produto vira a descricao (seg).
+      { id: "segmento", titulo: "Qual a margem do seu produto?",
+        ajuda: "Margem é o que sobra do preço de venda depois de pagar o produto: com margem de 80%, o que você vende a R$ 100 custou R$ 20. Não sabe a sua? Escolha pelo tipo de produto.",
         opcoes: [
-          { v: "cosmeticos", rot: "Cosméticos e perfumaria", icone: "frasco" },
-          { v: "suplementos", rot: "Suplementos e bem-estar", icone: "folha" },
-          { v: "moda", rot: "Moda e acessórios", icone: "camiseta" },
-          { v: "alimentos", rot: "Alimentos e bebidas", icone: "xicara" },
-          { v: "digital", rot: "Produtos digitais", desc: "cursos, apps, assinaturas", icone: "digital" },
-          { v: "outro", rot: "Outro produto", icone: "caixa" }
+          { v: "digital", rot: "Margem de 95%", seg: "Produtos digitais", desc: "Produtos digitais: cursos, apps, assinaturas", icone: "digital" },
+          { v: "cosmeticos", rot: "Margem de 80%", seg: "Cosméticos e perfumaria", desc: "Cosméticos e perfumaria", icone: "frasco" },
+          { v: "suplementos", rot: "Margem de 78%", seg: "Suplementos e bem-estar", desc: "Suplementos e bem-estar", icone: "folha" },
+          { v: "outro", rot: "Margem de 70%", seg: "Outro produto", desc: "Outros produtos: casa, utilidades, eletrônicos", icone: "caixa" },
+          { v: "moda", rot: "Margem de 65%", seg: "Moda e acessórios", desc: "Moda e acessórios", icone: "camiseta" },
+          { v: "alimentos", rot: "Margem de 60%", seg: "Alimentos e bebidas", desc: "Alimentos e bebidas", icone: "xicara" }
         ] },
       { id: "rede", titulo: "Quantos revendedores você tem hoje?",
         ajuda: "Se está começando, conte só você e os primeiros parceiros.",
@@ -95,8 +100,11 @@
       // usuario, 02/12: "poe algumas opcoes pra ele preencher, tipo custo
       // operacional, aluguel, com o seletor pra ele simular os custos dele".
       // A resposta e o total (custos); os itens ficam em custosItens.
+      // 10/12/2026: os itens comecam numa estrutura enxuta pro tamanho da rede
+      // (custosSugeridos); antes era R$ 20 mil pra qualquer rede e o plano padrao
+      // fechava o ano no vermelho
       { id: "custos", tipo: "custos", titulo: "Quanto custa manter a empresa por mês?",
-        ajuda: "Ajuste cada item. O que você paga vendendo ou não — o total entra no cálculo.",
+        ajuda: "Já começa com uma estrutura enxuta pro tamanho da sua rede. Ajuste cada item: o que você paga vendendo ou não entra no cálculo.",
         icone: "predio", opcoes: [],
         itens: [
           { k: "equipe", rot: "Equipe", ajuda: "salários e pró-labore", icone: "pessoas", min: 0, max: 60000, passo: 500, padrao: 8000 },
@@ -129,7 +137,7 @@
     // digital: sem estoque nem frete; o custo e plataforma/entrega (02/12, usuario)
     var CMV = { cosmeticos: 20, suplementos: 22, moda: 35, alimentos: 40, digital: 5, outro: 30 };
     var NOME_SEGMENTO = {};
-    PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.rot; });
+    PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.seg; });
 
     var PADRAO = { segmento: "cosmeticos", rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
                    generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 20000, investimento: 0 };
@@ -142,6 +150,17 @@
     function somaCustos(itens) {
       return Q_CUSTOS.itens.reduce(function (s, it) { return s + Math.max(0, +(itens || {})[it.k] || 0); }, 0);
     }
+    // estrutura enxuta por tamanho de rede (ponto de partida, a pessoa ajusta).
+    // "sistema" fica em R$ 1.500 em todas: nao e preco do SVD e nao deve parecer
+    var CUSTOS_POR_REDE = {
+      10: { equipe: 3000, aluguel: 500, sistema: 1500, marketing: 1500, operacional: 500 },
+      40: { equipe: 5000, aluguel: 1500, sistema: 1500, marketing: 2500, operacional: 1500 },
+      120: { equipe: 6000, aluguel: 2000, sistema: 1500, marketing: 4000, operacional: 1500 },
+      300: { equipe: 10000, aluguel: 4000, sistema: 1500, marketing: 6000, operacional: 3500 },
+      750: { equipe: 25000, aluguel: 8000, sistema: 1500, marketing: 12000, operacional: 6000 },
+      1500: { equipe: 40000, aluguel: 12000, sistema: 1500, marketing: 20000, operacional: 8000 }
+    };
+    function custosSugeridos(rede) { return Object.assign({}, CUSTOS_POR_REDE[rede] || CUSTOS_POR_REDE[PADRAO.rede]); }
 
     // teto do plano de referencia (Plano SVD): o maximo que um pedido distribui
     // com toda a rede acima qualificada
@@ -185,10 +204,31 @@
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
       r.kit = Math.max(50, Math.min(2000, Math.round(+r.kit / 10) * 10 || PADRAO.kit));
+      // sem custo informado: a estrutura enxuta do tamanho da rede (10/12/2026)
+      if (!resp || ((resp.custos === undefined || resp.custos === null) && !resp.custosItens)) r.custos = somaCustos(custosSugeridos(r.rede));
       // plano salvo antes de 10/12 traz o investimento da pergunta que saiu
       r.investimento = 0;
       return r;
     }
+
+    // ------------------------------------------------------- planos prontos
+    // Usuario, 10/12/2026: "qdo for abrir poe sugestoes de planos que deem
+    // certo". Tres pontos de partida por tamanho de rede, conferidos no motor:
+    // cenario provavel "se paga" e o caixa sai do vermelho em 12 meses (a tela
+    // so mostra o que passar nessa conta, entao mudanca no motor nao vira
+    // sugestao furada). Nomes genericos: nenhum cliente aqui.
+    var SUGESTOES = [
+      { id: "comecando", nome: "Começando do zero", para: "Pra quem está lançando a marca, com poucos revendedores e estrutura enxuta.", icone: "semente",
+        resp: { segmento: "cosmeticos", rede: 10, novos: 30, kit: 300, minimo: 150, modelo: "unilevel", clientes: 2, ticket: 150, comissao: 25,
+                custosItens: CUSTOS_POR_REDE[10], generosidade: 20 } },
+      { id: "crescendo", nome: "Rede pequena crescendo", para: "Pra quem já tem de 50 a 200 revendedores e quer acelerar a entrada de gente nova.", icone: "pessoas",
+        resp: { segmento: "suplementos", rede: 120, novos: 60, kit: 300, minimo: 200, modelo: "unilevel", clientes: 2, ticket: 180, comissao: 25,
+                custosItens: CUSTOS_POR_REDE[120], generosidade: 22 } },
+      { id: "formada", nome: "Rede formada, plano completo", para: "Pra quem já tem centenas de revendedores e quer carreira, títulos e prêmios.", icone: "degraus",
+        resp: { segmento: "cosmeticos", rede: 750, novos: 120, kit: 500, minimo: 250, modelo: "svd", clientes: 2, ticket: 200, comissao: 25,
+                custosItens: CUSTOS_POR_REDE[750], generosidade: 25 } }
+    ];
+    SUGESTOES.forEach(function (s) { s.resp.custos = somaCustos(s.resp.custosItens); });
 
     // ---------------------------------------------------------- calibragem
     function payout(cfg) {
@@ -458,7 +498,7 @@
       var c = completar(resp);
       PERGUNTAS.forEach(function (q) { if (resp[q.id] === undefined) resp[q.id] = c[q.id]; });
       ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede"].forEach(function (k) { resp[k] = c[k]; });
-      if (!resp.custosItens) { resp.custosItens = itensDe(null, { custos: c.custos }); resp.custos = somaCustos(resp.custosItens); }
+      if (!resp.custosItens) { resp.custosItens = custosSugeridos(c.rede); resp.custos = somaCustos(resp.custosItens); }
       return resp;
     }
     function paraParametros(resp) {
@@ -525,7 +565,7 @@
 
     return { PERGUNTAS: PERGUNTAS, PADRAO: PADRAO, CMV: CMV, NOME_SEGMENTO: NOME_SEGMENTO, CENARIOS: CENARIOS,
              TETO_REF: TETO_REF, tetosDoTeto: tetosDoTeto, tetoRecompra: tetoRecompra,
-             custosPadrao: custosPadrao, somaCustos: somaCustos, codificar: codificar, decodificar: decodificar,
+             custosPadrao: custosPadrao, somaCustos: somaCustos, custosSugeridos: custosSugeridos, SUGESTOES: SUGESTOES, codificar: codificar, decodificar: decodificar,
              deParametros: deParametros, paraParametros: paraParametros, divisao100: divisao100,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,
              resumo: resumo, dicas: dicas, moeda: moeda, pacoteCompleto: pacoteCompleto };

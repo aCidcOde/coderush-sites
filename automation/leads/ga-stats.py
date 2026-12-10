@@ -52,7 +52,9 @@ def rows(resp):
 EV_INTERESSE = ["telas_sistema", "cases_lateral", "cta_interno", "simulador_escolha", "simw_inicio",
                 "simw_resultado", "simulador_plano_uso", "simulador_salvar", "simulador_carregar",
                 "simw_comparar", "simw_compartilhar", "simulador_link", "simulador_ia", "simw_link_ia",
-                "simulador_link_ia", "simulador_plano_pdf", "simulador_zap"]
+                "simulador_link_ia", "simulador_plano_pdf", "simulador_zap",
+                # 10/12/2026: planos prontos e o link pro simulador completo no fim do guiado
+                "simw_pronto", "simw_avancado"]
 EV_CADASTRO = ["simulador_gate_aberto", "demo_gate_aberto", "whatsapp_gate_aberto", "ia_gate_aberto"]
 EV_PASSOU = ["simulador_aberto", "demo_click", "whatsapp_click", "site_ia"]
 EV_LEAD = ["generate_lead"]

@@ -13,7 +13,7 @@
   var CHAVE = "svd-sim-planos";
   var MAX_PLANOS = 6;
   var Q = W.PERGUNTAS;
-  var CURTO = { segmento: "Produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
+  var CURTO = { segmento: "Margem do produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
     minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", clientes: "Vendas pra clientes",
     custos: "Custo fixo" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
@@ -92,6 +92,11 @@
   }
   // rotulo de uma resposta a partir do plano inteiro (vendas pra clientes junta 3 valores)
   function rotuloDe(q, resp) {
+    // margem: "80% · Cosméticos e perfumaria" (10/12/2026)
+    if (q.id === "segmento") {
+      var os = opcaoDe(q, resp.segmento);
+      return os ? os.rot.replace(/^Margem de /, "") + " · " + os.seg : "—";
+    }
     if (q.tipo === "clientes") {
       var c = W.completar(resp);
       return c.clientes === 0 ? "Sem venda pra clientes"
@@ -218,7 +223,7 @@
             chip("presente", "R$ " + Math.round(r.por100.bonus) + " pra rede") +
             chip("cofre", "R$ " + Math.round(r.por100.sobra) + " de sobra") +
             chip("calendario", r.semVermelho ? "caixa sempre positivo" : r.retorno ? "sai do vermelho no mês " + r.retorno : "no vermelho em 12 meses") +
-            (seg ? chip(seg.icone, esc(seg.rot)) : "") +
+            (seg ? chip(seg.icone, esc(seg.seg)) : "") +
           "</span>" +
         "</span>" + icone("seta") +
       "</button>" +
@@ -239,16 +244,43 @@
         '<span class="wz-selo">Simulador guiado · Plano de bônus</span>' +
         "<h1>Monte o plano de bônus da sua empresa <em>em " + Q.length + " perguntas</em></h1>" +
         '<p class="wz-lead">Sem termo técnico. No fim você vê quanto a rede pode vender, quanto ela recebe e quanto sobra pra empresa — e cria outras versões pra comparar.</p>' +
-        '<ol class="wz-como">' +
-          "<li>" + icone("lista") + "<span><strong>Responda</strong> perguntas simples sobre a sua empresa</span></li>" +
-          "<li>" + icone("vendas") + "<span><strong>Veja</strong> para onde vai cada R$ 100 vendidos</span></li>" +
-          "<li>" + icone("comparar") + "<span><strong>Compare</strong> versões do plano lado a lado</span></li>" +
-        "</ol>" +
-        '<button type="button" class="wz-btn forte grande" data-acao="comecar">' + (salvos.length ? "Montar um plano novo" : "Começar") + icone("seta") + "</button>" +
-        '<p class="wz-nota">Leva uns 2 minutos. O cálculo roda no seu navegador.</p>' +
+        prontos() +
+        '<div class="wz-zero"><p>Prefere montar do seu jeito?</p>' +
+          '<button type="button" class="wz-btn forte grande" data-acao="comecar">Responder as ' + Q.length + " perguntas" + icone("seta") + "</button>" +
+          '<p class="wz-nota">Leva uns 2 minutos. O cálculo roda no seu navegador.</p></div>' +
         (window.SIMIA ? '<div class="wz-ia-chamada">' + window.SIMIA.chamada('data-acao="ia"') + "</div>" : "") +
       "</section>" + lista
     );
+  }
+
+  // PLANOS PRONTOS (10/12/2026). Usuario: "qdo for abrir poe sugestoes de
+  // planos que deem certo". As respostas vem de SIMW.SUGESTOES; o numero de
+  // cada cartao e calculado aqui (cenario provavel) e so aparece o que se paga.
+  function prontos() {
+    var cards = W.SUGESTOES.map(function (s) {
+      var r = calc({ resp: s.resp }, "base").r;
+      if (r.situacao !== "paga" || !r.retorno) return "";
+      var c = W.completar(s.resp);
+      var quando = r.semVermelho ? "caixa positivo desde o mês 1" : "sai do vermelho no mês " + r.retorno;
+      return '<li><button type="button" class="wz-pronto" data-acao="pronto" data-id="' + s.id + '">' +
+        '<span class="wz-pronto-topo"><span class="wz-pronto-ic">' + icone(s.icone) + '</span><span class="wz-pronto-nome">' + esc(s.nome) + "</span></span>" +
+        '<span class="wz-pronto-para">' + esc(s.para) + "</span>" +
+        '<span class="wz-pronto-fatos">Rede hoje: ' + esc(c.rede === 10 ? "até 10" : rotuloResposta("rede", c.rede).toLowerCase()) + " · " +
+          esc(rotuloResposta("novos", c.novos).toLowerCase()) + " pessoas novas por mês · entrada de R$ " + inteiro(c.kit) +
+          " · bônus " + (c.modelo === "svd" ? "completo" : "simples") + ", teto de " + pctTxt(c.generosidade) + "</span>" +
+        '<span class="wz-pronto-res">' + icone("ok") + "<strong>Se paga</strong> · " + quando + "</span>" +
+        '<span class="wz-salvo-chips">' +
+          '<span class="wz-chip">' + icone("cofre") + "R$ " + Math.round(r.por100.sobra) + " de cada R$ 100 pra empresa</span>" +
+          '<span class="wz-chip">' + icone("carteira") + "caixa no mês 12: " + W.moeda(r.caixaFinal) + "</span>" +
+        "</span>" +
+        '<span class="wz-pronto-cta">Usar este plano' + icone("seta") + "</span>" +
+      "</button></li>";
+    }).join("");
+    if (!cards) return "";
+    return '<section class="wz-prontos" id="wz-prontos" aria-labelledby="wz-prontos-t">' +
+      '<h2 id="wz-prontos-t">Comece por um plano que fecha a conta</h2>' +
+      '<p class="wz-nota">Pontos de partida que se pagam no cenário provável. Escolha o mais parecido com a sua empresa e troque o que for diferente.</p>' +
+      "<ul>" + cards + "</ul></section>";
   }
 
   // ...................................................................... pergunta
@@ -361,7 +393,7 @@
 
   // custos: um controle por item, total somando na hora
   function blocoCustos(q, resp) {
-    var itens = Object.assign(W.custosPadrao(), resp.custosItens || {});
+    var itens = Object.assign(W.custosSugeridos(W.completar(resp).rede), resp.custosItens || {});
     return '<div class="wz-custos">' + q.itens.map(function (it) {
       var v = itens[it.k];
       return '<div class="wz-custo">' +
@@ -683,13 +715,17 @@
     }).join("");
 
     var cfg = c.cfg, op = cfg.operacao;
-    // ajuste fino leva o codigo curto (#w=): o avancado remonta o plano pelo SIMW
+    // simulador completo (avancado) leva o codigo curto (#w=): remonta o plano
+    // pelo SIMW. Desde 10/12/2026 so aparece no fim do resultado (usuario: "tira o
+    // avancado por enquanto, esconde... deixa uma opcao no final de acessar o
+    // completo avancado. Galera nao vai conseguir usar o avancado")
     var completoUrl = "../#w=" + W.codificar(p.resp) + "&k=" + estado.cenario;
     var zap = "https://wa.me/5511994566726?text=" + encodeURIComponent(
       "Olá! Montei um plano no simulador guiado do Sistema Venda Direta (" + p.nome + "): R$ " + bonus + " de cada R$ 100 pra rede, sobra de R$ " + sobra +
       ". Quero conversar sobre ele. " + linkCurto(p));
     var n = estado.planos.filter(completo).length;
 
+    var segRot = (W.PERGUNTAS[0].opcoes.filter(function (o) { return o.v === p.resp.segmento; })[0] || {}).seg || "produto";
     return (
       '<section class="wz-res">' + barraPlanos(false) +
         '<div class="wz-res-topo">' +
@@ -704,26 +740,29 @@
         tabelaMeses(r) +
         (dicas ? '<div class="wz-card wz-dicas"><h2>O que mudaria o resultado</h2><ul>' + dicas + "</ul></div>" : "") +
         '<div class="wz-card wz-respostas"><h2>O que você respondeu</h2><ul>' + respostas + "</ul></div>" +
+        '<div class="wz-card wz-avancado">' + icone("ajuste") + "<div><h2>Simulador completo</h2>" +
+          "<p>Pra quem já conhece plano de marketing multinível: cada bônus, nível, título e premissa, regra por regra. Abre com este plano.</p>" +
+          '<a class="wz-link" href="' + completoUrl + '" data-avancado="1">Abrir o simulador completo' + icone("seta") + "</a></div></div>" +
         // usuario, 02/12: "essas opcoes deixa fixa na base dessa tela, da destaque
         // pra ajuste fino... criar outra versao e novo plano deve ser 1 botao so...
         // conversar no zap deixa um botao flutuando"
         '<div class="wz-dock" role="region" aria-label="Ações do plano"><div class="wz-dock-in">' +
           '<div class="wz-novo">' +
-            '<button type="button" class="wz-btn" data-acao="novo-menu" aria-haspopup="true" aria-expanded="false">' + icone("mais") + '<span class="rot">Novo plano</span></button>' +
+            '<button type="button" class="wz-btn forte" data-acao="novo-menu" aria-haspopup="true" aria-expanded="false">' + icone("mais") + "<span>Novo plano</span></button>" +
             '<div class="wz-menu" role="menu" hidden>' +
-              '<button type="button" role="menuitem" data-acao="do-zero">' + icone("mais") + "<span><strong>Começar do zero</strong><small>todas as perguntas em branco</small></span></button>" +
               '<button type="button" role="menuitem" data-acao="nova-versao">' + icone("copia") + "<span><strong>Copiar este e mudar</strong><small>mesmas respostas, você troca o que quiser</small></span></button>" +
+              '<button type="button" role="menuitem" data-acao="prontos">' + icone("ok") + "<span><strong>Usar um plano pronto</strong><small>pontos de partida que fecham a conta</small></span></button>" +
+              '<button type="button" role="menuitem" data-acao="do-zero">' + icone("mais") + "<span><strong>Começar do zero</strong><small>todas as perguntas em branco</small></span></button>" +
             "</div>" +
           "</div>" +
           (n > 1 ? '<button type="button" class="wz-btn" data-acao="comparar" aria-label="Comparar os ' + n + ' planos">' + icone("comparar") + '<span class="rot">Comparar (' + n + ")</span></button>" : "") +
           '<button type="button" class="wz-btn" data-acao="compartilhar" aria-label="Compartilhar este plano">' + icone("link") + '<span class="rot">Compartilhar</span></button>' +
           (window.SIMIA ? '<button type="button" class="wz-btn" data-acao="ia" aria-label="Refinar este plano com uma IA (ChatGPT ou Claude)"><span class="sia-mini">' + window.SIMIA.logos() + '</span><span class="rot">Usar IA</span></button>' : "") +
-          '<a class="wz-btn forte destaque" href="' + completoUrl + '">' + icone("ajuste") + "Ajuste fino</a>" +
         "</div></div>" +
         '<a class="wz-zap-flutua" href="' + esc(zap) + '" target="_blank" rel="noopener" aria-label="Conversar sobre este plano no WhatsApp">' + icone("zap") + '<span class="rot">Conversar</span></a>' +
-        '<p class="wz-aviso">Projeção ilustrativa, não é promessa de renda nem de resultado. Premissas: custo do produto de ' + cfg.cmv +
-          "% do preço (" + esc(W.NOME_SEGMENTO[p.resp.segmento] || "produto") + "), impostos de " + op.impostos + "%, " +
-          op.conversao + "% dos cadastros viram compra e " + op.perdaMensal + "% da rede para por mês. Todas mudam no ajuste fino.</p>" +
+        '<p class="wz-aviso">Projeção ilustrativa, não é promessa de renda nem de resultado. Premissas: margem do produto de ' + (100 - cfg.cmv) +
+          "% (" + esc(segRot) + "), impostos de " + op.impostos + "%, " +
+          op.conversao + "% dos cadastros viram compra e " + op.perdaMensal + "% da rede para por mês. Todas mudam no simulador completo.</p>" +
       "</section>"
     );
   }
@@ -795,6 +834,22 @@
     var b = ev.target.closest("[data-acao]");
     if (!b) return;
     var acao = b.getAttribute("data-acao"), p = planoAtual();
+    if (acao === "pronto") {
+      var sug = W.SUGESTOES.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0];
+      if (!sug) return;
+      var pp = criarPlano(sug.resp, nomeUnico(sug.nome));
+      evento("simw_pronto", { origem: sug.id });
+      eventoResultado(pp, sug.id);
+      ir("resultado", { voltarPara: null });
+      aviso("Plano pronto aberto. Toque em \u201cmudar\u201d no que for diferente na sua empresa.");
+      return;
+    }
+    if (acao === "prontos") {
+      ir("inicio");
+      var lp = document.getElementById("wz-prontos");
+      if (lp) lp.scrollIntoView({ block: "start" });
+      return;
+    }
     if (acao === "comecar" || acao === "do-zero") {
       criarPlano({});
       evento("simw_inicio", { origem: acao });
@@ -844,7 +899,7 @@
       evento("simw_resposta", { pergunta: "clientes", valor: [p.resp.clientes, p.resp.ticket, p.resp.comissao].join("/") });
       avancar();
     } else if (acao === "confirmar-custos") {
-      var cx = raiz.querySelector(".wz-custos:not(.wz-clientes)"), itens = cx && cx.lerItens ? cx.lerItens() : W.custosPadrao();
+      var cx = raiz.querySelector(".wz-custos:not(.wz-clientes)"), itens = cx && cx.lerItens ? cx.lerItens() : W.custosSugeridos(W.completar(p.resp).rede);
       p.resp.custosItens = itens;
       p.resp.custos = W.somaCustos(itens);
       gravar();
@@ -907,6 +962,11 @@
     }
   });
 
+  // link do fim do resultado pro simulador completo (10/12/2026)
+  raiz.addEventListener("click", function (ev) {
+    if (ev.target.closest && ev.target.closest("[data-avancado]")) evento("simw_avancado");
+  });
+
   document.addEventListener("click", function (ev) {
     if (ev.target.closest && ev.target.closest(".wz-novo")) return;
     raiz.querySelectorAll(".wz-menu").forEach(function (m) { m.hidden = true; });
@@ -955,8 +1015,17 @@
     var p = planoAtual();
     if (estado.voltarPara === "resultado" && completo(p)) { ir("resultado"); return; }
     if (estado.passo < Q.length - 1) { ir("pergunta", { passo: estado.passo + 1 }); return; }
-    evento("simw_resultado", { modelo: String(p.resp.modelo) });
+    eventoResultado(p, "perguntas");
     ir("resultado", { voltarPara: null });
+  }
+  // 10/12/2026: o resultado leva o plano (codigo curto, sem o nome da empresa)
+  // e o veredito, pra jornada do lead mostrar QUAL plano a pessoa montou
+  function eventoResultado(p, origem) {
+    var r = calc(p, "base").r, v = VEREDITO[r.situacao] || VEREDITO.paga;
+    var sem = Object.assign({}, p.resp); delete sem.empresa;
+    evento("simw_resultado", { modelo: String(p.resp.modelo), origem: origem,
+      resultado: v.curto + (r.situacao === "paga" || r.situacao === "apertado" ? (r.semVermelho ? " · positivo desde o mês 1" : " · sai do vermelho no mês " + r.retorno) : ""),
+      plano: W.codificar(sem) });
   }
 
   function aviso(txt) {
