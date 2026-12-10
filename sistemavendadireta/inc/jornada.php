@@ -328,6 +328,11 @@ function jornadaResumo(array $vids, ?string $cadastroEm = null): ?array
         }
         foreach ($v['eventos'] as $ev) {
             $rot = JORNADA_MARCOS[$ev['nome']];
+            // qual botao de WhatsApp (10/12/2026; o js/jornada.js passou a mandar "botao")
+            $bt = (string) ($ev['d']['botao'] ?? '');
+            if ($bt !== '' && strpos($ev['nome'], 'whatsapp_') === 0) {
+                $rot .= ' (' . (['flutuante' => 'botão do canto', 'cabecalho' => 'topo da página', 'formulario' => 'formulário', 'pagina' => 'botão da página'][$bt] ?? mb_substr($bt, 0, 30)) . ')';
+            }
             $marcos[$rot] = ($marcos[$rot] ?? 0) + 1;
             if ($cad && $ev['t'] > $cad) {
                 $marcosDepois[$rot] = ($marcosDepois[$rot] ?? 0) + 1;

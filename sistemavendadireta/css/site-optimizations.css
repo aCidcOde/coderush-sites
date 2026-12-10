@@ -275,3 +275,15 @@ Ajustes de responsividade e performance para paginas publicas estaticas.
   .destaca-lg3:has(>:last-child:nth-child(3n+1))>:first-child{grid-column:1/-1}
   .destaca-lg3:has(>:last-child:nth-child(3n+2))>:first-child{grid-column:span 2}
 }
+
+/* Botao flutuante do WhatsApp (10/12/2026): so o icone, redondo, em todas as
+   telas. Usuario: "o WhatsApp ta a palavra. Coloca so um icone". */
+.svd-zap-flutua { position: fixed; right: 12px; bottom: 12px; z-index: 70; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .3), 0 10px 24px rgba(0, 0, 0, .35); transition: transform .15s ease, filter .15s ease; }
+.svd-zap-flutua svg { width: 30px; height: 30px; display: block; }
+.svd-zap-flutua:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.svd-zap-flutua:focus-visible { outline: 3px solid #fcd34d; outline-offset: 3px; }
+@media (min-width: 640px) { .svd-zap-flutua { right: 16px; bottom: 16px; } }
+
+/* Animacao que nao carrega no celular (data-lottie-mobile="false"): sem a
+   caixa vazia no lugar (usuario, 10/12/2026: "a imagem nao carregou"). */
+@media (max-width: 767px) { .lottie-sem-celular { display: none !important; } }

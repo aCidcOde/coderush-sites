@@ -22,6 +22,18 @@ return [
     [
         'data' => '2026-12-10',
         'area' => 'site',
+        'titulo' => 'Botão flutuante do WhatsApp só com o ícone e sem caixa vazia no "Por que escolher" no celular',
+        'porque' => 'Usuário, no celular: "a imagem não carregou e o WhatsApp tá a palavra. Coloca só um ícone de WhatsApp ali. '
+            . 'Não esquece de checar se tá rastreando esse clique". A animação do "Por que escolher" é desligada no celular '
+            . '(data-lottie-mobile=false) e deixava a moldura vazia.',
+        'efeito' => 'Nas 10 páginas com o botão do canto, ele virou um círculo verde com o ícone do WhatsApp (data-cta="flutuante"). '
+            . 'Conferido no navegador: o clique manda whatsapp_botao e whatsapp_gate_aberto (ou whatsapp_click e '
+            . 'svd_whatsapp_aberto, de quem já se cadastrou) com botao=flutuante. A jornada do lead passou a guardar o botão. '
+            . 'A moldura da animação some no celular (home e IA).',
+    ],
+    [
+        'data' => '2026-12-10',
+        'area' => 'site',
         'titulo' => 'Simulador: custo fixo mais enxuto (sistema R$ 500) e imposto sobre as vendas à vista',
         'porque' => 'Usuário: "deixa o custo fixo de 500, que é o preço start do sistema. Não faz sentido ter 1.500 [...] pode '
             . 'diminuir tudo ali do custo [...] a ideia é que a gente faça o cara sair do azul logo [...] 2 meses no máximo" e '
