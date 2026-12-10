@@ -22,6 +22,18 @@ return [
     [
         'data' => '2026-12-10',
         'area' => 'site',
+        'titulo' => 'Simulador: custo fixo mais enxuto (sistema R$ 500) e imposto sobre as vendas à vista',
+        'porque' => 'Usuário: "deixa o custo fixo de 500, que é o preço start do sistema. Não faz sentido ter 1.500 [...] pode '
+            . 'diminuir tudo ali do custo [...] a ideia é que a gente faça o cara sair do azul logo [...] 2 meses no máximo" e '
+            . '"ele levou em consideração o cálculo do imposto [...] mas não definiu em nenhum lugar o imposto".',
+        'efeito' => 'Custo sugerido por tamanho de rede: 10 → R$ 2.300, 40 → R$ 5.000, 120 → R$ 11.500, 300 → R$ 20.000, '
+            . '750 → R$ 38.500, 1.500 → R$ 60.500, sempre com sistema em R$ 500. Com as outras respostas no padrão (umas 30 '
+            . 'pessoas novas por mês), o caixa sai do vermelho até o mês 2 em todos os tamanhos e não volta. O imposto (12%, '
+            . 'que o motor já descontava) virou uma barra na pergunta de custos, fora do total do mês. Link curto v5.',
+    ],
+    [
+        'data' => '2026-12-10',
+        'area' => 'site',
         'titulo' => 'Simulador: bônus por nível — quantos níveis, % de cada um e o total com barra',
         'porque' => 'Usuário, sobre a pergunta do teto: "a gente tem que falar assim, quantos níveis você quer pagar? [...] Aí você '
             . 'coloca ali quanto % em cada nível [...] coloca um total embaixo [...] uma barra [...] vai diminuindo todos em '

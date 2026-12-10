@@ -244,6 +244,9 @@
 .wz-custo-topo output { font: 800 1.1rem var(--font-heading, Montserrat), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wz-custos-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(252, 211, 77, .12); border: 1.5px solid var(--wz-acento); }
 .wz-custos-total span { font-weight: 700; }
+.wz-imposto { margin-top: 6px; padding-bottom: 12px; }
+.wz-imposto .wz-sub { margin: 0; }
+.wz-imposto .wz-sub strong { color: var(--wz-texto); }
 .wz-custos-total output { font: 800 1.5rem var(--font-heading, Montserrat), sans-serif; color: var(--wz-acento); font-variant-numeric: tabular-nums; }
 
 

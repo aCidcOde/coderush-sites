@@ -107,16 +107,23 @@
       // 10/12/2026: os itens comecam numa estrutura enxuta pro tamanho da rede
       // (custosSugeridos); antes era R$ 20 mil pra qualquer rede e o plano padrao
       // fechava o ano no vermelho
+      // 10/12/2026 (noite): custos ainda mais enxutos e sistema em R$ 500.
+      // Usuario: "deixa o custo fixo de 500 [...] que e o preco start do sistema
+      // [...] pode diminuir tudo ali do custo, se ele quiser ele aumenta. A ideia
+      // e que a gente faca o cara sair do azul logo [...] 2 meses no maximo".
+      // E o imposto sobre as vendas, que o motor ja descontava (12%) sem a
+      // pessoa ver: "pode ser uma da barra junto la dos custos fixos".
       { id: "custos", tipo: "custos", titulo: "Quanto custa manter a empresa por mês?",
         ajuda: "Já começa com uma estrutura enxuta pro tamanho da sua rede. Ajuste cada item: o que você paga vendendo ou não entra no cálculo.",
         icone: "predio", opcoes: [],
         itens: [
-          { k: "equipe", rot: "Equipe", ajuda: "salários e pró-labore", icone: "pessoas", min: 0, max: 60000, passo: 500, padrao: 8000 },
-          { k: "aluguel", rot: "Aluguel e estrutura", ajuda: "escritório, galpão, contas", icone: "casa", min: 0, max: 20000, passo: 250, padrao: 3000 },
-          { k: "sistema", rot: "Sistema e tecnologia", ajuda: "plataforma, loja, ferramentas", icone: "digital", min: 0, max: 10000, passo: 100, padrao: 1500 },
-          { k: "marketing", rot: "Marketing", ajuda: "anúncios, eventos, material", icone: "vendas", min: 0, max: 40000, passo: 500, padrao: 5000 },
-          { k: "operacional", rot: "Custo operacional", ajuda: "contador, atendimento, logística fixa", icone: "predio", min: 0, max: 20000, passo: 250, padrao: 2500 }
-        ] },
+          { k: "equipe", rot: "Equipe", ajuda: "salários e pró-labore", icone: "pessoas", min: 0, max: 60000, passo: 250, padrao: 2500 },
+          { k: "aluguel", rot: "Aluguel e estrutura", ajuda: "escritório, galpão, contas", icone: "casa", min: 0, max: 20000, passo: 250, padrao: 500 },
+          { k: "sistema", rot: "Sistema e tecnologia", ajuda: "plataforma, loja, ferramentas", icone: "digital", min: 0, max: 10000, passo: 100, padrao: 500 },
+          { k: "marketing", rot: "Marketing", ajuda: "anúncios, eventos, material", icone: "vendas", min: 0, max: 40000, passo: 250, padrao: 1000 },
+          { k: "operacional", rot: "Custo operacional", ajuda: "contador, atendimento, logística fixa", icone: "predio", min: 0, max: 20000, passo: 250, padrao: 500 }
+        ],
+        imposto: { k: "imposto", rot: "Imposto sobre as vendas", ajuda: "% do que a empresa vende que vai pra impostos. Confirme com o seu contador.", icone: "predio", min: 0, max: 30, passo: 0.5, padrao: 12 } },
       // SEM PERGUNTA DE INVESTIMENTO (10/12/2026). Usuario: "tira essa parada de
       // investir no comeco. Senao ele induz esse grafico ficar negativo. Comeca
       // zerado deixando os meses de prejuizo vermelho e qdo comeca dar lucro
@@ -150,7 +157,7 @@
     function margemDoSegmento(seg) { return 100 - (CMV[seg] || CMV.outro); }
 
     var PADRAO = { segmento: "cosmeticos", margem: 80, rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
-                   generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 20000, investimento: 0 };
+                   generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 5000, investimento: 0, imposto: 12 };
     var Q_CUSTOS = PERGUNTAS.filter(function (q) { return q.id === "custos"; })[0];
     function custosPadrao() {
       var o = {};
@@ -161,14 +168,17 @@
       return Q_CUSTOS.itens.reduce(function (s, it) { return s + Math.max(0, +(itens || {})[it.k] || 0); }, 0);
     }
     // estrutura enxuta por tamanho de rede (ponto de partida, a pessoa ajusta).
-    // "sistema" fica em R$ 1.500 em todas: nao e preco do SVD e nao deve parecer
+    // Conta: com as outras respostas no padrao (umas 30 pessoas novas por mes),
+    // o caixa sai do vermelho ate o mes 2 e o custo fica abaixo do lucro do mes
+    // 12 (nao volta pro vermelho). "sistema" em R$ 500 em todas: o preco de
+    // entrada do sistema (usuario, 10/12/2026); a pessoa sobe se quiser.
     var CUSTOS_POR_REDE = {
-      10: { equipe: 3000, aluguel: 500, sistema: 1500, marketing: 1500, operacional: 500 },
-      40: { equipe: 5000, aluguel: 1500, sistema: 1500, marketing: 2500, operacional: 1500 },
-      120: { equipe: 6000, aluguel: 2000, sistema: 1500, marketing: 4000, operacional: 1500 },
-      300: { equipe: 10000, aluguel: 4000, sistema: 1500, marketing: 6000, operacional: 3500 },
-      750: { equipe: 25000, aluguel: 8000, sistema: 1500, marketing: 12000, operacional: 6000 },
-      1500: { equipe: 40000, aluguel: 12000, sistema: 1500, marketing: 20000, operacional: 8000 }
+      10: { equipe: 1000, aluguel: 0, sistema: 500, marketing: 500, operacional: 300 },
+      40: { equipe: 2500, aluguel: 500, sistema: 500, marketing: 1000, operacional: 500 },
+      120: { equipe: 5000, aluguel: 1500, sistema: 500, marketing: 3000, operacional: 1500 },
+      300: { equipe: 9000, aluguel: 3000, sistema: 500, marketing: 5000, operacional: 2500 },
+      750: { equipe: 18000, aluguel: 5000, sistema: 500, marketing: 10000, operacional: 5000 },
+      1500: { equipe: 30000, aluguel: 8000, sistema: 500, marketing: 15000, operacional: 7000 }
     };
     function custosSugeridos(rede) { return Object.assign({}, CUSTOS_POR_REDE[rede] || CUSTOS_POR_REDE[PADRAO.rede]); }
 
@@ -256,6 +266,8 @@
       if (!isFinite(r.clientes)) r.clientes = PADRAO.clientes;
       r.ticket = Math.max(50, Math.min(500, Math.round(+r.ticket / 10) * 10 || PADRAO.ticket));
       r.comissao = Math.max(10, Math.min(40, Math.round(+r.comissao) || PADRAO.comissao));
+      var im = +r.imposto;
+      r.imposto = isFinite(im) ? Math.max(0, Math.min(30, Math.round(im * 2) / 2)) : PADRAO.imposto;
       // rede fora das opcoes (o 500 do antigo "De 200 a 1.000") vai pra mais perto
       var redes = PERGUNTAS[1].opcoes.map(function (o) { return o.v; }), rd = +r.rede;
       if (redes.indexOf(rd) < 0) r.rede = isFinite(rd) && rd > 0 ? redes.reduce(function (a, b) { return Math.abs(b - rd) < Math.abs(a - rd) ? b : a; }) : PADRAO.rede;
@@ -385,6 +397,7 @@
       }
 
       op.custoFixo = r.custos;
+      op.impostos = r.imposto;
       op.investimento = 0; // o caixa do guiado comeca do zero (10/12/2026)
 
       cfg = SIM.normalizar(cfg);
@@ -648,6 +661,7 @@
     // v4 (10/12/2026): teto em decimos (*10, a divisao soma com 0,1) e mais um
     // campo com a divisao por nivel antes da empresa: "<niveis*10 com ->_
     // <carreira*10>_<lideres*10>", ou "n" (sem divisao: tabelas do modelo).
+    // v5 (10/12/2026, noite): igual ao v4 com o imposto (*2) antes da empresa.
     var MOD = ["unilevel", "svd"], ONL = ["sim", "nao"];
     function codDivisao(d) {
       if (!d) return "n";
@@ -714,6 +728,8 @@
       // divisao por nivel (10/12/2026): niveis=10-5-3 (% de cada nivel, decimal
       // com ponto), carreira= e lideres= opcionais. Com niveis e sem teto, o
       // total e a soma
+      var impBruto = get("imposto");
+      if (impBruto != null && impBruto !== "" && isFinite(parseFloat(String(impBruto).replace(",", ".")))) { resp.imposto = parseFloat(String(impBruto).replace(",", ".")); achou = true; }
       var nivBruto = get("niveis");
       if (nivBruto) {
         var nv = String(nivBruto).split(/[-;,|\s_]+/).map(parseFloat).filter(function (x) { return isFinite(x) && x >= 0; });
@@ -727,7 +743,7 @@
       // o que faltou fica no padrao: o plano abre completo, direto no resultado
       var c = completar(resp);
       PERGUNTAS.forEach(function (q) { if (resp[q.id] === undefined) resp[q.id] = c[q.id]; });
-      ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede", "margem", "segmento"].forEach(function (k) { resp[k] = c[k]; });
+      ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede", "margem", "segmento", "imposto"].forEach(function (k) { resp[k] = c[k]; });
       if (c.divisao) resp.divisao = c.divisao; else delete resp.divisao;
       if (!resp.custosItens) { resp.custosItens = custosSugeridos(c.rede); resp.custos = somaCustos(resp.custosItens); }
       return resp;
@@ -740,6 +756,7 @@
       add("modelo", r.modelo === "svd" ? "completo" : "simples");
       add("clientes", r.clientes); add("ticket", r.ticket); add("comissao", r.comissao);
       Q_CUSTOS.itens.forEach(function (it) { add(it.k, Math.round(+itens[it.k] || 0)); });
+      add("imposto", r.imposto);
       add("teto", r.generosidade);
       if (r.divisao) {
         add("niveis", r.divisao.niveis.join("-")); add("carreira", r.divisao.carreira);
@@ -750,18 +767,18 @@
 
     function codificar(resp) {
       var r = completar(resp), itens = itensDe(resp, r);
-      var partes = ["4", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
+      var partes = ["5", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
         r.clientes, Math.round(r.ticket / 10), r.comissao,
         Q_CUSTOS.itens.map(function (it) { return Math.round((+itens[it.k] || 0) / 50); }).join("-"),
-        r.margem, Math.round(r.generosidade * 10), codDivisao(r.divisao)];
+        r.margem, Math.round(r.generosidade * 10), codDivisao(r.divisao), Math.round(r.imposto * 2)];
       var emp = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
       return partes.join(".") + (emp ? "." + encodeURIComponent(emp) : "");
     }
     function decodificar(txt) {
       try {
         var a = String(txt || "").split(".");
-        var v4 = a[0] === "4", v3 = a[0] === "3" || v4, v2 = a[0] === "2" || v3;
-        if (!(v4 && a.length >= 14) && !(!v4 && v2 && a.length >= 13) && !(a[0] === "1" && a.length >= 11)) return null;
+        var v5 = a[0] === "5", v4 = a[0] === "4" || v5, v3 = a[0] === "3" || v4, v2 = a[0] === "2" || v3;
+        if (!(v5 && a.length >= 15) && !(a[0] === "4" && a.length >= 14) && !(!v4 && v2 && a.length >= 13) && !(a[0] === "1" && a.length >= 11)) return null;
         var n = function (i) { var v = Number(a[i]); return isFinite(v) ? v : NaN; };
         var opcao = function (id, v) {
           var q = PERGUNTAS.filter(function (x) { return x.id === id; })[0];
@@ -782,14 +799,15 @@
           resp.generosidade = n(12) / (v4 ? 10 : 2);
           if (v3 && isFinite(n(11))) resp.margem = n(11);
           if (v4) { var dv = lerCodDivisao(a[13]); if (dv) resp.divisao = dv; }
+          if (v5 && isFinite(n(14))) resp.imposto = n(14) / 2;
         } else {
           resp.generosidade = n(7) / 2; resp.online = ONL[n(8)] || "sim";
         }
-        var emp = a.slice(v4 ? 14 : v2 ? 13 : 11).join(".");
+        var emp = a.slice(v5 ? 15 : v4 ? 14 : v2 ? 13 : 11).join(".");
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
         var c = completar(resp);
         resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit; resp.rede = c.rede;
-        resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao; resp.margem = c.margem;
+        resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao; resp.margem = c.margem; resp.imposto = c.imposto;
         if (c.divisao) resp.divisao = c.divisao; else delete resp.divisao;
         delete resp.online;
         return resp;

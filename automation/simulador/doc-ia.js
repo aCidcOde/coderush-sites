@@ -81,8 +81,9 @@ Q.forEach((q) => {
     return;
   }
   if (q.tipo === "custos") {
-    L("| `custos` | " + celula(q.titulo) + " — total em R$ por mês (ou por item, abaixo) | número | " + W.PADRAO.custos + " |");
+    L("| `custos` | " + celula(q.titulo) + " — total em R$ por mês (ou por item, abaixo) | número | estrutura enxuta do tamanho da rede (rede 40: " + W.PADRAO.custos + ") |");
     q.itens.forEach((it) => L("| `" + it.k + "` | " + celula(it.rot) + " (" + celula(it.ajuda) + "), R$ por mês | " + it.min + " a " + it.max + " | " + it.padrao + " |"));
+    L("| `imposto` | " + celula(q.imposto.rot) + ": % de cada venda que vai para impostos (não entra no custo do mês) | " + q.imposto.min + " a " + q.imposto.max + " (%) | " + q.imposto.padrao + " |");
     return;
   }
   const k = nomeParam[q.id] || q.id;

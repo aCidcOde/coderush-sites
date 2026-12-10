@@ -69,7 +69,8 @@
     estrela: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
     lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
-    menos: '<path d="M5 12h14"/>'
+    menos: '<path d="M5 12h14"/>',
+    recibo: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="m9.5 14.5 5-5"/><circle cx="9.7" cy="9.7" r=".9"/><circle cx="14.3" cy="14.3" r=".9"/>'
   };
   function icone(k, cls) {
     return '<svg class="wz-ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.caixa) + "</svg>";
@@ -97,6 +98,10 @@
       if (resp[q.id] === undefined) return "—";
       var cd = W.completar(resp), nn = (cd.divisao || W.formatoDoModelo(cd.modelo)).niveis.length;
       return pctTxt(cd.generosidade) + " de cada pedido · " + nn + (nn === 1 ? " nível" : " níveis");
+    }
+    if (q.tipo === "custos" && resp[q.id] !== undefined) {
+      var cc = W.completar(resp);
+      return "R$ " + inteiro(cc.custos) + " por mês · imposto de " + pctTxt(cc.imposto);
     }
     if (q.tipo === "clientes") {
       var c = W.completar(resp);
@@ -418,6 +423,17 @@
       "</div>";
     }).join("") +
       '<div class="wz-custos-total"><span>Total por mês</span><output id="wz-custos-total">R$ ' + inteiro(W.somaCustos(itens)) + "</output></div>" +
+      blocoImposto(q.imposto, W.completar(resp).imposto) +
+    "</div>";
+  }
+  // imposto sobre as vendas (10/12/2026): o motor ja descontava 12% sem a
+  // pessoa ver. Fica junto dos custos, fora do total do mes (e % de cada venda)
+  function blocoImposto(it, v) {
+    return '<div class="wz-custo wz-imposto">' +
+      '<div class="wz-custo-topo">' + icone("recibo") + '<label for="wz-c-imposto"><strong>' + esc(it.rot) + "</strong><span>" + esc(it.ajuda) + "</span></label>" +
+        '<output id="wz-c-imposto-v">' + pctTxt(v) + "</output></div>" +
+      '<input id="wz-c-imposto" class="wz-range" type="range" data-imposto="1" min="' + it.min + '" max="' + it.max + '" step="' + it.passo + '" value="' + v + '" />' +
+      '<p class="wz-sub" id="wz-imposto-nota"></p>' +
     "</div>";
   }
   // vendas pra clientes: 3 controles e o efeito no mes 12, ao vivo
@@ -484,11 +500,20 @@
         r.style.setProperty("--wz-pct", ((v - +r.min) / (+r.max - +r.min) * 100) + "%");
       });
       document.getElementById("wz-custos-total").textContent = "R$ " + inteiro(W.somaCustos(itens));
+      var ri = document.getElementById("wz-c-imposto");
+      if (ri) {
+        var vi = +ri.value;
+        document.getElementById("wz-c-imposto-v").textContent = pctTxt(vi);
+        ri.setAttribute("aria-valuetext", pctTxt(vi) + " das vendas");
+        ri.style.setProperty("--wz-pct", ((vi - +ri.min) / (+ri.max - +ri.min) * 100) + "%");
+        document.getElementById("wz-imposto-nota").innerHTML = "De cada <strong>R$ 100</strong> vendidos, <strong>R$ " + rs2(vi) + "</strong> vão pra impostos. Sai de cada venda, por isso não soma no total do mês.";
+      }
       return itens;
     }
     caixa.addEventListener("input", pinta);
     pinta();
     caixa.lerItens = pinta;
+    caixa.lerImposto = function () { var ri = document.getElementById("wz-c-imposto"); return ri ? +ri.value : undefined; };
   }
 
   // ------------------------------------------------------ divisao por nivel
@@ -990,6 +1015,7 @@
         linha("Compra mínima", "carrinho", function () { return null; }, function (r, p) { return esc(rotuloResposta("minimo", p.resp.minimo)); }) +
         linha("Vendas pra clientes", "pessoas", function () { return null; }, function (r, p) { return esc(rotuloDe(Q.filter(function (x) { return x.id === "clientes"; })[0], p.resp)); }) +
         linha("Custo fixo por mês", "predio", function () { return null; }, function (r, p) { return esc(rotuloResposta("custos", W.completar(p.resp).custos)); }) +
+        linha("Imposto sobre as vendas", "recibo", function () { return null; }, function (r, p) { return pctTxt(W.completar(p.resp).imposto); }) +
         linha("Bônus por pedido", "balanca", function () { return null; }, function (r, p) { return esc(rotuloDe(Q.filter(function (x) { return x.id === "generosidade"; })[0], p.resp)); }) +
         linha("Volta pra rede (de cada R$ 100)", "presente", function () { return null; }, function (r) { return "R$ " + Math.round(r.por100.bonus); }) +
         linha("Sobra pra empresa (de cada R$ 100)", "cofre", function (r) { return Math.round(r.por100.sobra); }, function (r) { return (r.por100.sobra < 0 ? "−" : "") + "R$ " + Math.abs(Math.round(r.por100.sobra)); }, "maior") +
@@ -1130,6 +1156,8 @@
       var cx = raiz.querySelector(".wz-custos:not(.wz-clientes)"), itens = cx && cx.lerItens ? cx.lerItens() : W.custosSugeridos(W.completar(p.resp).rede);
       p.resp.custosItens = itens;
       p.resp.custos = W.somaCustos(itens);
+      var imp = cx && cx.lerImposto ? cx.lerImposto() : undefined;
+      if (imp !== undefined) p.resp.imposto = imp;
       gravar();
       evento("simw_resposta", { pergunta: "custos", valor: String(p.resp.custos) });
       avancar();

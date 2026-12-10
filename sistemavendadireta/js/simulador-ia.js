@@ -106,7 +106,7 @@
       "- kit: preço da entrada em R$ (50 a 2000); minimo: compra mínima por mês em R$ (10 a 500)",
       "- modelo: simples (indicação + gerações) ou completo (também carreira, títulos e prêmios)",
       "- clientes: clientes de cada revendedor por mês (0 a 10); ticket: quanto o cliente gasta em R$ (50 a 500); comissao: % do revendedor nessa venda (10 a 40)",
-      "- custos: custo fixo da empresa por mês em R$",
+      "- custos: custo fixo da empresa por mês em R$; imposto: % de imposto sobre as vendas (0 a 30; padrão 12)",
       "- niveis: % de cada pedido que vai pra cada nível, do 1º (quem indicou) pra cima, separados por hífen (até 10 níveis; decimal com ponto, ex.: 4.5); carreira: % máximo pra quem tem título; lideres (só no completo): % pra liderança e prêmios",
       "- teto (opcional): total de cada pedido que vira bônus (1 a 50; o Plano SVD usa 25). Sem teto, o total é a soma dos níveis; com teto, os níveis sobem ou descem juntos até ele"
     );

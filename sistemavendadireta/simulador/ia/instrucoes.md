@@ -33,12 +33,13 @@ Base: `https://sistemavendadireta.com.br/simulador/guiado/?` + parâmetros. O pl
 | `clientes` | Clientes por revendedor | 0 a 10 | 1 |
 | `ticket` | Quanto cada cliente gasta | 50 a 500 | 180 |
 | `comissao` | Quanto o revendedor ganha na venda | 10 a 40 | 25 |
-| `custos` | Quanto custa manter a empresa por mês? — total em R$ por mês (ou por item, abaixo) | número | 20000 |
-| `equipe` | Equipe (salários e pró-labore), R$ por mês | 0 a 60000 | 8000 |
-| `aluguel` | Aluguel e estrutura (escritório, galpão, contas), R$ por mês | 0 a 20000 | 3000 |
-| `sistema` | Sistema e tecnologia (plataforma, loja, ferramentas), R$ por mês | 0 a 10000 | 1500 |
-| `marketing` | Marketing (anúncios, eventos, material), R$ por mês | 0 a 40000 | 5000 |
-| `operacional` | Custo operacional (contador, atendimento, logística fixa), R$ por mês | 0 a 20000 | 2500 |
+| `custos` | Quanto custa manter a empresa por mês? — total em R$ por mês (ou por item, abaixo) | número | estrutura enxuta do tamanho da rede (rede 40: 5000) |
+| `equipe` | Equipe (salários e pró-labore), R$ por mês | 0 a 60000 | 2500 |
+| `aluguel` | Aluguel e estrutura (escritório, galpão, contas), R$ por mês | 0 a 20000 | 500 |
+| `sistema` | Sistema e tecnologia (plataforma, loja, ferramentas), R$ por mês | 0 a 10000 | 500 |
+| `marketing` | Marketing (anúncios, eventos, material), R$ por mês | 0 a 40000 | 1000 |
+| `operacional` | Custo operacional (contador, atendimento, logística fixa), R$ por mês | 0 a 20000 | 500 |
+| `imposto` | Imposto sobre as vendas: % de cada venda que vai para impostos (não entra no custo do mês) | 0 a 30 (%) | 12 |
 | `niveis` | Como você divide cada pedido com a rede? — % de cada pedido para cada nível, do 1º (quem indicou) para cima, separados por hífen | até 10 níveis, cada um de 0.5 a 30 (decimal com ponto) | divisão do modelo |
 | `carreira` | Carreira: % máximo de cada pedido para quem tem título (0 desliga) | 0 a 30 | na proporção do modelo |
 | `lideres` | Só no modelo completo: % para liderança e fundo de conquistas | 0 a 30 | na proporção do modelo |
@@ -46,7 +47,7 @@ Base: `https://sistemavendadireta.com.br/simulador/guiado/?` + parâmetros. O pl
 
 Exemplo:
 
-`https://sistemavendadireta.com.br/simulador/guiado/?empresa=Bela%20Cosm%C3%A9ticos&margem=78&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=150&modelo=simples&clientes=3&ticket=200&comissao=25&teto=22&niveis=8-5-3-2&carreira=4&custos=18000`
+`https://sistemavendadireta.com.br/simulador/guiado/?empresa=Bela%20Cosm%C3%A9ticos&margem=78&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=150&modelo=simples&clientes=3&ticket=200&comissao=25&imposto=12&teto=22&niveis=8-5-3-2&carreira=4&custos=18000`
 
 No exemplo, cada pedido paga 8% a quem indicou, 5% ao 2º nível, 3% ao 3º, 2% ao 4º e até 4% de carreira: 22% no total (o teto). Sem `niveis`, o simulador usa a divisão do modelo; no simples, com teto de 25%, um pedido de R$ 100 paga: quem indicou R$ 5,50, 2º nível R$ 4,00, 3º nível R$ 3,50, 4º nível R$ 3,00, 5º nível R$ 2,00, 6º nível R$ 1,50 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.
 
