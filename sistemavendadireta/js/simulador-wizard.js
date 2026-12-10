@@ -32,20 +32,23 @@
     // ------------------------------------------------------------ perguntas
     // icone = chave do desenho em simulador-wizard-tela.js
     var PERGUNTAS = [
-      // MARGEM NA FRENTE (10/12/2026). Usuario: "percebi que o produto altera a
-      // margem de lucro.. melhor voce por a margem media de lucro do que o tipo do
-      // produto. Ou por isso descrito nas opcoes". O valor continua sendo o
-      // segmento (links, codigo curto e IA nao mudam); o rotulo e a margem media
-      // (100 - CMV abaixo) e o tipo de produto vira a descricao (seg).
-      { id: "segmento", titulo: "Qual a margem do seu produto?",
-        ajuda: "Margem é o que sobra do preço de venda depois de pagar o produto: com margem de 80%, o que você vende a R$ 100 custou R$ 20. Não sabe a sua? Escolha pelo tipo de produto.",
-        opcoes: [
-          { v: "digital", rot: "Margem de 95%", seg: "Produtos digitais", desc: "Produtos digitais: cursos, apps, assinaturas", icone: "digital" },
-          { v: "cosmeticos", rot: "Margem de 80%", seg: "Cosméticos e perfumaria", desc: "Cosméticos e perfumaria", icone: "frasco" },
-          { v: "suplementos", rot: "Margem de 78%", seg: "Suplementos e bem-estar", desc: "Suplementos e bem-estar", icone: "folha" },
-          { v: "outro", rot: "Margem de 70%", seg: "Outro produto", desc: "Outros produtos: casa, utilidades, eletrônicos", icone: "caixa" },
-          { v: "moda", rot: "Margem de 65%", seg: "Moda e acessórios", desc: "Moda e acessórios", icone: "camiseta" },
-          { v: "alimentos", rot: "Margem de 60%", seg: "Alimentos e bebidas", desc: "Alimentos e bebidas", icone: "xicara" }
+      // MARGEM (10/12/2026). Usuario: "percebi que o produto altera a margem de
+      // lucro.. melhor voce por a margem media de lucro do que o tipo do produto".
+      // 1a versao: opcoes por tipo de produto com a margem no rotulo; no mesmo
+      // dia virou seletor ("margem poe um seletor. Melhor"). A resposta e a
+      // margem em % (custo do produto = 100 - margem); os tipos de produto viram
+      // atalhos com a margem media (refs) e ficam no plano como "segmento" (so o
+      // digital muda outra conta: sem frete).
+      { id: "margem", tipo: "faixa", formato: "margem", titulo: "Qual a margem do seu produto?",
+        ajuda: "Margem é o que sobra do preço de venda depois de pagar o produto: com margem de 80%, o que você vende a R$ 100 custou R$ 20. Arraste até a sua.",
+        min: 20, max: 95, passo: 1, icone: "caixa", opcoes: [],
+        refs: [
+          { seg: "digital", rot: "Digital", v: 95 },
+          { seg: "cosmeticos", rot: "Cosméticos", v: 80 },
+          { seg: "suplementos", rot: "Suplementos", v: 78 },
+          { seg: "outro", rot: "Outros", v: 70 },
+          { seg: "moda", rot: "Moda", v: 65 },
+          { seg: "alimentos", rot: "Alimentos", v: 60 }
         ] },
       { id: "rede", titulo: "Quantos revendedores você tem hoje?",
         ajuda: "Se está começando, conte só você e os primeiros parceiros.",
@@ -136,10 +139,12 @@
     // custo do produto, % do preco ao consumidor — ponto de partida por segmento
     // digital: sem estoque nem frete; o custo e plataforma/entrega (02/12, usuario)
     var CMV = { cosmeticos: 20, suplementos: 22, moda: 35, alimentos: 40, digital: 5, outro: 30 };
-    var NOME_SEGMENTO = {};
-    PERGUNTAS[0].opcoes.forEach(function (o) { NOME_SEGMENTO[o.v] = o.seg; });
+    var NOME_SEGMENTO = { cosmeticos: "Cosméticos e perfumaria", suplementos: "Suplementos e bem-estar", moda: "Moda e acessórios",
+                          alimentos: "Alimentos e bebidas", digital: "Produtos digitais", outro: "Outro produto" };
+    // margem media do tipo de produto (plano antigo e link sem "margem")
+    function margemDoSegmento(seg) { return 100 - (CMV[seg] || CMV.outro); }
 
-    var PADRAO = { segmento: "cosmeticos", rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
+    var PADRAO = { segmento: "cosmeticos", margem: 80, rede: 40, novos: 30, kit: 300, minimo: 200, modelo: "unilevel",
                    generosidade: 20, clientes: 1, ticket: 180, comissao: 25, custos: 20000, investimento: 0 };
     var Q_CUSTOS = PERGUNTAS.filter(function (q) { return q.id === "custos"; })[0];
     function custosPadrao() {
@@ -200,6 +205,9 @@
       if (redes.indexOf(rd) < 0) r.rede = isFinite(rd) && rd > 0 ? redes.reduce(function (a, b) { return Math.abs(b - rd) < Math.abs(a - rd) ? b : a; }) : PADRAO.rede;
       // "Casa e utilidades" saiu da lista (02/12, usuario: "apenas 6 opcoes")
       if (r.segmento === "casa" || !CMV.hasOwnProperty(r.segmento)) r.segmento = "outro";
+      // margem (10/12/2026): sem ela, a media do tipo de produto
+      var mg = resp && resp.margem !== undefined && resp.margem !== null ? +resp.margem : margemDoSegmento(r.segmento);
+      r.margem = Math.max(20, Math.min(95, Math.round(isFinite(mg) ? mg : PADRAO.margem)));
       // binario e "me sugira" sairam da pergunta (02/12): plano salvo assim vira o simples
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
@@ -219,13 +227,13 @@
     // sugestao furada). Nomes genericos: nenhum cliente aqui.
     var SUGESTOES = [
       { id: "comecando", nome: "Começando do zero", para: "Pra quem está lançando a marca, com poucos revendedores e estrutura enxuta.", icone: "semente",
-        resp: { segmento: "cosmeticos", rede: 10, novos: 30, kit: 300, minimo: 150, modelo: "unilevel", clientes: 2, ticket: 150, comissao: 25,
+        resp: { segmento: "cosmeticos", margem: 80, rede: 10, novos: 30, kit: 300, minimo: 150, modelo: "unilevel", clientes: 2, ticket: 150, comissao: 25,
                 custosItens: CUSTOS_POR_REDE[10], generosidade: 20 } },
       { id: "crescendo", nome: "Rede pequena crescendo", para: "Pra quem já tem de 50 a 200 revendedores e quer acelerar a entrada de gente nova.", icone: "pessoas",
-        resp: { segmento: "suplementos", rede: 120, novos: 60, kit: 300, minimo: 200, modelo: "unilevel", clientes: 2, ticket: 180, comissao: 25,
+        resp: { segmento: "suplementos", margem: 78, rede: 120, novos: 60, kit: 300, minimo: 200, modelo: "unilevel", clientes: 2, ticket: 180, comissao: 25,
                 custosItens: CUSTOS_POR_REDE[120], generosidade: 22 } },
       { id: "formada", nome: "Rede formada, plano completo", para: "Pra quem já tem centenas de revendedores e quer carreira, títulos e prêmios.", icone: "degraus",
-        resp: { segmento: "cosmeticos", rede: 750, novos: 120, kit: 500, minimo: 250, modelo: "svd", clientes: 2, ticket: 200, comissao: 25,
+        resp: { segmento: "cosmeticos", margem: 80, rede: 750, novos: 120, kit: 500, minimo: 250, modelo: "svd", clientes: 2, ticket: 200, comissao: 25,
                 custosItens: CUSTOS_POR_REDE[750], generosidade: 25 } }
     ];
     SUGESTOES.forEach(function (s) { s.resp.custos = somaCustos(s.resp.custosItens); });
@@ -277,7 +285,7 @@
       var empresa = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
       if (empresa) cfg.empresa = empresa;
       cfg.nomePlano = empresa ? "Plano " + empresa : "Meu plano";
-      cfg.cmv = CMV[r.segmento] || 30;
+      cfg.cmv = 100 - r.margem;
       if (r.segmento === "digital") { op.freteValor = 0; op.freteParcela = 0; }
 
       // kit unico; renovacao anual com kit do mesmo tamanho
@@ -411,6 +419,101 @@
       return out;
     }
 
+    // ------------------------------------------- caminhos pro lucro (10/12/2026)
+    // Usuario: "qdo der prejuizo vamos dar insights de mudancas no plano. Qdo ele
+    // clicar ja cria o novo e leva ele pra la.. pra ele ir melhorando ate chegar
+    // no plano que de lucro". Cada alavanca anda em passos ate o plano dar lucro
+    // (se paga ou margem apertada: lucro no mes 12 e caixa fora do vermelho); a
+    // menor mudanca de cada uma vira um caminho. Nenhuma sozinha resolve: junta
+    // as que mais ajudam, uma por vez, ate dar lucro. Tudo pelo motor.
+    function daLucro(r) { return r.situacao === "paga" || r.situacao === "apertado"; }
+    function caminhos(resp) {
+      var r0 = completar(resp), base = resumo(montarPlano(resp));
+      if (daLucro(base)) return { lucro: true, lista: [] };
+      var itens0 = itensDe(resp, r0);
+      function custosVezes(f) {
+        var o = {};
+        // "sistema" nao entra no corte: nao sugerir pagar menos pelo sistema
+        Q_CUSTOS.itens.forEach(function (it) { o[it.k] = it.k === "sistema" ? +itens0[it.k] || 0 : Math.max(it.min, Math.round((+itens0[it.k] || 0) * f / 50) * 50); });
+        return { custosItens: o, custos: somaCustos(o) };
+      }
+      function passos(de, ate, passo) { var l = []; for (var v = de + passo; passo > 0 ? v <= ate + 1e-9 : v >= ate - 1e-9; v += passo) l.push(Math.round(v * 100) / 100); return l; }
+      var novosOps = PERGUNTAS.filter(function (q) { return q.id === "novos"; })[0].opcoes.map(function (o) { return o.v; });
+      // [tipo, nome curto, candidatos (alt) em ordem crescente de mudanca, tamanho relativo, texto]
+      var ALAV = [
+        { tipo: "custos", curto: "custo menor", cands: [0.9, 0.8, 0.7, 0.6].map(function (f) { var a = custosVezes(f); a._t = 1 - f; return a; }),
+          texto: function (a) { return "Cortar o custo fixo de " + moeda(r0.custos) + " pra " + moeda(a.custos) + " por mês"; } },
+        { tipo: "teto", curto: "bônus menor", cands: passos(r0.generosidade, Math.max(10, r0.generosidade - 20), -1).map(function (v) { return { generosidade: v, _t: (r0.generosidade - v) / r0.generosidade }; }),
+          texto: function (a) { return "Dividir menos com a rede: teto de " + pct(r0.generosidade) + " pra " + pct(a.generosidade) + " de cada pedido"; } },
+        { tipo: "kit", curto: "entrada maior", cands: passos(r0.kit, Math.min(2000, r0.kit * 2), 50).map(function (v) { return { kit: v, _t: (v - r0.kit) / r0.kit }; }),
+          texto: function (a) { return "Subir a entrada (kit ou pedido mínimo) de R$ " + inteiroBR(r0.kit) + " pra R$ " + inteiroBR(a.kit); } },
+        { tipo: "minimo", curto: "compra mínima maior", cands: passos(r0.minimo, Math.min(500, r0.minimo * 2), 10).map(function (v) { return { minimo: v, _t: (v - r0.minimo) / r0.minimo }; }),
+          texto: function (a) { return "Subir a compra mínima por mês de R$ " + inteiroBR(r0.minimo) + " pra R$ " + inteiroBR(a.minimo); } },
+        { tipo: "margem", curto: "margem maior", cands: passos(r0.margem, Math.min(95, r0.margem + 10), 1).map(function (v) { return { margem: v, _t: (v - r0.margem) / (100 - r0.margem) }; }), // tamanho = quanto o custo do produto cai
+          texto: function (a) { return "Melhorar a margem do produto de " + r0.margem + "% pra " + a.margem + "% (preço um pouco maior ou produto mais barato)"; } },
+        { tipo: "clientes", curto: "mais vendas pra clientes", cands: passos(r0.clientes, Math.min(10, r0.clientes + 3), 1).map(function (v) { return { clientes: v, _t: (v - r0.clientes) / Math.max(1, r0.clientes) }; }),
+          texto: function (a) { return "Cada revendedor vender pra " + a.clientes + (a.clientes === 1 ? " cliente" : " clientes") + " por mês (hoje " + r0.clientes + ")"; } },
+        { tipo: "novos", curto: "mais gente entrando", cands: novosOps.filter(function (v) { return v > r0.novos; }).map(function (v) { return { novos: v, _t: (v - r0.novos) / r0.novos }; }),
+          texto: function (a) { return "Trazer " + (a.novos >= 120 ? "mais de 100" : "umas " + a.novos) + " pessoas novas por mês (hoje " + (r0.novos >= 120 ? "mais de 100" : "umas " + r0.novos) + ")"; } }
+      ];
+      function aplica(alt, sobre) {
+        var a = Object.assign({}, sobre || resp);
+        Object.keys(alt).forEach(function (k) { if (k.charAt(0) !== "_") a[k] = alt[k]; });
+        return a;
+      }
+      function limpo(alt) { var o = {}; Object.keys(alt).forEach(function (k) { if (k.charAt(0) !== "_") o[k] = alt[k]; }); return o; }
+      var resolve = [], ajuda = [];
+      ALAV.forEach(function (L) {
+        // a menor mudanca que da lucro com folga (sai do vermelho ate o mes 11);
+        // sem folga, a menor que da lucro
+        var melhor = null, justo = null;
+        for (var i = 0; i < L.cands.length; i++) {
+          var rr = resumo(montarPlano(aplica(L.cands[i])));
+          if (daLucro(rr)) {
+            var item = { tipo: L.tipo, curto: L.curto, texto: L.texto(L.cands[i]), alt: limpo(L.cands[i]), tam: L.cands[i]._t, r: rr, justo: !(rr.semVermelho || rr.retorno <= 11) };
+            if (rr.semVermelho || rr.retorno <= 11) { resolve.push(item); return; }
+            if (!justo) justo = item;
+          }
+          if (!melhor || rr.caixaFinal > melhor.r.caixaFinal) melhor = { tipo: L.tipo, curto: L.curto, alt: L.cands[i], r: rr, L: L };
+        }
+        if (justo) { resolve.push(justo); return; }
+        if (melhor) ajuda.push(melhor);
+      });
+      // primeiro o que da lucro com folga; dentro disso, a menor mudanca
+      resolve.sort(function (a, b) { return (a.justo ? 1 : 0) - (b.justo ? 1 : 0) || a.tam - b.tam; });
+      var lista = resolve.slice(0, 3).map(function (c) { return { tipo: c.tipo, curto: c.curto, texto: c.texto, alt: c.alt, r: c.r, resolve: true }; });
+      if (lista.length < 2) {
+        // juntar: a cada rodada aplica a alavanca que mais melhora o caixa do mes 12
+        var atual = Object.assign({}, resp), usadas = [], textos = [], rr2 = null;
+        for (var rodada = 0; rodada < 4; rodada++) {
+          var r0b = completar(atual), melhorJ = null;
+          ALAV.forEach(function (L) {
+            if (usadas.indexOf(L.tipo) >= 0) return;
+            var c = L.cands[L.cands.length - 1];
+            if (!c) return;
+            var t = resumo(montarPlano(aplica(c, atual)));
+            if (!melhorJ || t.caixaFinal > melhorJ.r.caixaFinal) melhorJ = { L: L, c: c, r: t };
+          });
+          if (!melhorJ) break;
+          atual = aplica(melhorJ.c, atual); usadas.push(melhorJ.L.tipo); textos.push(melhorJ.L.texto(melhorJ.c)); rr2 = melhorJ.r;
+          if (daLucro(rr2)) break;
+        }
+        if (rr2 && daLucro(rr2)) {
+          var altJ = {};
+          Object.keys(atual).forEach(function (k) { if (JSON.stringify(atual[k]) !== JSON.stringify(resp[k])) altJ[k] = atual[k]; });
+          lista.push({ tipo: "juntar", curto: "várias mudanças", texto: textos.join("; ") , alt: altJ, r: rr2, resolve: true, varias: textos });
+        } else {
+          ajuda.sort(function (a, b) { return b.r.caixaFinal - a.r.caixaFinal; });
+          ajuda.slice(0, 3 - lista.length).forEach(function (m) {
+            lista.push({ tipo: m.tipo, curto: m.curto, texto: m.L.texto(m.alt), alt: limpo(m.alt), r: m.r, resolve: false });
+          });
+        }
+      }
+      return { lucro: false, base: base, lista: lista };
+    }
+    function pct(v) { return String(Math.round(v * 2) / 2).replace(".", ",") + "%"; }
+    function inteiroBR(v) { return Math.round(v).toLocaleString("pt-BR"); }
+
     function moeda(v) {
       var a = Math.abs(v), s;
       if (a >= 1e6) s = "R$ " + (a / 1e6).toFixed(1).replace(".", ",") + " mi";
@@ -437,8 +540,7 @@
     // consegue carregar tb esse plano". O plano do guiado E as respostas, entao
     // o link leva so elas, em ordem: "1.<segmento>.<rede>.<novos>.<entrada>.
     // <minimo>.<modelo>.<teto*2>.<online>.<custos/50 por item>.<investimento/1000>
-    // .<empresa>". O investimento saiu do guiado em 10/12/2026: a posicao fica
-    // (vai 0) pra nao mudar o formato, e o que vier nela e ignorado. — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
+    // .<empresa>" — uns 60 caracteres contra ~1.500 do #p= com a config inteira.
     // O "1" e a versao do formato: mudou a ordem, muda o numero.
     // codigo do segmento = posicao NESTA lista, que nunca muda (links ja enviados);
     // "casa" saiu da pergunta em 02/12 mas segura a posicao 4 — o completar() troca por "outro"
@@ -446,16 +548,21 @@
     // v2 (02/12/2026, noite): "2.<seg>.<rede>.<novos>.<entrada>.<minimo>.<modelo>
     // .<clientes>.<ticket/10>.<comissao>.<custos>.<investimento/1000>.<teto*2>
     // .<empresa>". O "1" (com o sim/nao da internet) continua abrindo.
+    // v3 (10/12/2026): igual ao v2, mas a posicao do investimento (que saiu do
+    // guiado) leva a MARGEM em %. No v2 essa posicao e ignorada e a margem vem do
+    // tipo de produto.
     var MOD = ["unilevel", "svd"], ONL = ["sim", "nao"];
     function itensDe(resp, r) {
       if (resp && resp.custosItens) return Object.assign(custosPadrao(), resp.custosItens);
+      // sem custo nenhum: a estrutura enxuta do tamanho da rede (10/12/2026)
+      if (!resp || resp.custos === undefined || resp.custos === null) return custosSugeridos(r.rede);
       // plano antigo so com o total: reparte na proporcao do padrao
       var pad = custosPadrao(), k = r.custos / (somaCustos(pad) || 1), o = {};
       Object.keys(pad).forEach(function (c) { o[c] = Math.round(pad[c] * k / 50) * 50; });
       return o;
     }
     // ---------------------------------------------- link legivel (IA, 02/12/2026)
-    // /simulador/guiado/?empresa=..&segmento=..&rede=..&novos=..&kit=..&minimo=..
+    // /simulador/guiado/?empresa=..&margem=..&segmento=..&rede=..&novos=..&kit=..&minimo=..
     // &modelo=simples|completo&clientes=..&ticket=..&comissao=..&custos=..
     // &teto=..  (custo por item: equipe, aluguel, sistema,
     // marketing, operacional). Opcao fora da lista vai pra mais perto; o que faltar
@@ -466,6 +573,12 @@
     function maisPerto(lista, v) { return lista.reduce(function (a, b) { return Math.abs(b - v) < Math.abs(a - v) ? b : a; }); }
     function deParametros(get) {
       var resp = {}, achou = false;
+      // tipo de produto (desde 10/12 so um atalho da margem; vale pro frete do digital)
+      var segBruto = get("segmento");
+      if (segBruto) {
+        var sx = semAcento(segBruto); achou = true;
+        resp.segmento = CMV.hasOwnProperty(sx) ? sx : /cosm|beleza|perfum/.test(sx) ? "cosmeticos" : /suple|saude|bem-estar|nutri/.test(sx) ? "suplementos" : /moda|roupa|acess/.test(sx) ? "moda" : /alime|bebid|comid/.test(sx) ? "alimentos" : /digit|curso|app|assina|servic/.test(sx) ? "digital" : "outro";
+      }
       PERGUNTAS.forEach(function (q) {
         var bruto = get(NOME_PARAM[q.id] || q.id);
         if (bruto == null && q.id === "generosidade") bruto = get("generosidade");
@@ -478,13 +591,12 @@
           Q_CUSTOS.itens.forEach(function (it) { var v = parseFloat(get(it.k)); if (isFinite(v)) { itens[it.k] = Math.max(it.min, Math.min(it.max, v)); temItem = true; } });
           var total = parseFloat(bruto);
           if (temItem) { resp.custosItens = Object.assign(custosPadrao(), itens); achou = true; }
-          else if (isFinite(total) && total >= 0) { resp.custosItens = itensDe(null, { custos: total }); achou = true; }
+          else if (isFinite(total) && total >= 0) { resp.custosItens = itensDe({ custos: total }, { custos: total }); achou = true; }
           if (resp.custosItens) resp.custos = somaCustos(resp.custosItens);
           return;
         }
         if (bruto == null || bruto === "") return;
         achou = true;
-        if (q.id === "segmento") { var s = semAcento(bruto); resp.segmento = CMV.hasOwnProperty(s) ? s : /cosm|beleza|perfum/.test(s) ? "cosmeticos" : /suple|saude|bem-estar|nutri/.test(s) ? "suplementos" : /moda|roupa|acess/.test(s) ? "moda" : /alime|bebid|comid/.test(s) ? "alimentos" : /digit|curso|app|assina|servic/.test(s) ? "digital" : "outro"; return; }
         if (q.id === "modelo") { resp.modelo = MODELO_NOME[semAcento(bruto)] || PADRAO.modelo; return; }
         var v = parseFloat(String(bruto).replace(",", "."));
         if (!isFinite(v)) { achou = achou; return; }
@@ -497,7 +609,7 @@
       // o que faltou fica no padrao: o plano abre completo, direto no resultado
       var c = completar(resp);
       PERGUNTAS.forEach(function (q) { if (resp[q.id] === undefined) resp[q.id] = c[q.id]; });
-      ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede"].forEach(function (k) { resp[k] = c[k]; });
+      ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede", "margem", "segmento"].forEach(function (k) { resp[k] = c[k]; });
       if (!resp.custosItens) { resp.custosItens = custosSugeridos(c.rede); resp.custos = somaCustos(resp.custosItens); }
       return resp;
     }
@@ -505,7 +617,7 @@
       var r = completar(resp), itens = itensDe(resp, r), q = [];
       function add(k, v) { q.push(k + "=" + encodeURIComponent(v)); }
       if (resp && resp.empresa) add("empresa", resp.empresa);
-      add("segmento", r.segmento); add("rede", r.rede); add("novos", r.novos); add("kit", r.kit); add("minimo", r.minimo);
+      add("margem", r.margem); add("segmento", r.segmento); add("rede", r.rede); add("novos", r.novos); add("kit", r.kit); add("minimo", r.minimo);
       add("modelo", r.modelo === "svd" ? "completo" : "simples");
       add("clientes", r.clientes); add("ticket", r.ticket); add("comissao", r.comissao);
       Q_CUSTOS.itens.forEach(function (it) { add(it.k, Math.round(+itens[it.k] || 0)); });
@@ -515,17 +627,17 @@
 
     function codificar(resp) {
       var r = completar(resp), itens = itensDe(resp, r);
-      var partes = ["2", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
+      var partes = ["3", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
         r.clientes, Math.round(r.ticket / 10), r.comissao,
         Q_CUSTOS.itens.map(function (it) { return Math.round((+itens[it.k] || 0) / 50); }).join("-"),
-        0, Math.round(r.generosidade * 2)];
+        r.margem, Math.round(r.generosidade * 2)];
       var emp = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
       return partes.join(".") + (emp ? "." + encodeURIComponent(emp) : "");
     }
     function decodificar(txt) {
       try {
         var a = String(txt || "").split(".");
-        var v2 = a[0] === "2";
+        var v3 = a[0] === "3", v2 = a[0] === "2" || v3;
         if (!(v2 && a.length >= 13) && !(a[0] === "1" && a.length >= 11)) return null;
         var n = function (i) { var v = Number(a[i]); return isFinite(v) ? v : NaN; };
         var opcao = function (id, v) {
@@ -545,6 +657,7 @@
         if (v2) {
           resp.clientes = n(7); resp.ticket = n(8) * 10; resp.comissao = n(9);
           resp.generosidade = n(12) / 2;
+          if (v3 && isFinite(n(11))) resp.margem = n(11);
         } else {
           resp.generosidade = n(7) / 2; resp.online = ONL[n(8)] || "sim";
         }
@@ -552,7 +665,7 @@
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
         var c = completar(resp);
         resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit; resp.rede = c.rede;
-        resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao;
+        resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao; resp.margem = c.margem;
         delete resp.online;
         return resp;
       } catch (e) { return null; }
@@ -568,7 +681,7 @@
              custosPadrao: custosPadrao, somaCustos: somaCustos, custosSugeridos: custosSugeridos, SUGESTOES: SUGESTOES, codificar: codificar, decodificar: decodificar,
              deParametros: deParametros, paraParametros: paraParametros, divisao100: divisao100,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,
-             resumo: resumo, dicas: dicas, moeda: moeda, pacoteCompleto: pacoteCompleto };
+             resumo: resumo, dicas: dicas, moeda: moeda, caminhos: caminhos, daLucro: daLucro, pacoteCompleto: pacoteCompleto };
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports = fabrica;

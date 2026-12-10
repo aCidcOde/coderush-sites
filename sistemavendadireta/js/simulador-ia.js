@@ -90,7 +90,7 @@
       "Leia essa página antes de começar. Se não conseguir abrir, use o resumo do formato no fim desta mensagem.",
       "",
       "Como eu quero que você me ajude:",
-      "1. Faça perguntas simples, uma de cada vez, sobre o meu negócio: o que eu vendo, o preço do kit de entrada, a compra mínima por mês, quantos revendedores tenho hoje, quantos espero trazer por mês e o custo fixo.",
+      "1. Faça perguntas simples, uma de cada vez, sobre o meu negócio: o que eu vendo e a margem do produto, o preço do kit de entrada, a compra mínima por mês, quantos revendedores tenho hoje, quantos espero trazer por mês e o custo fixo.",
       "2. Proponha um plano e explique em linguagem simples quanto de cada pedido vai pra rede, e por quê.",
       "3. No fim, me dê o link pronto do simulador com o plano montado, pra eu abrir e ver o resultado (se o plano se paga e o caixa mês a mês). Se eu pedir mudança, me dê um link novo.",
       "É uma projeção: não prometa renda nem resultado."
@@ -100,8 +100,8 @@
     l.push(
       "",
       "Resumo do formato (modo guiado, 9 respostas):",
-      SITE + "/simulador/guiado/?empresa=NOME&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=200&modelo=simples&clientes=1&ticket=180&comissao=25&custos=20000&teto=25",
-      "- segmento (define a margem do produto): digital (95%), cosmeticos (80%), suplementos (78%), outro (70%), moda (65%) ou alimentos (60%)",
+      SITE + "/simulador/guiado/?empresa=NOME&margem=80&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=200&modelo=simples&clientes=1&ticket=180&comissao=25&custos=20000&teto=25",
+      "- margem: % que sobra do preço depois de pagar o produto (20 a 95; média: digital 95, cosméticos 80, suplementos 78, outros 70, moda 65, alimentos 60); segmento (opcional): cosmeticos, suplementos, moda, alimentos, digital ou outro",
       "- rede (revendedores hoje): 10, 40, 120, 300, 750 ou 1500; novos (por mês): 10, 30, 60 ou 120",
       "- kit: preço da entrada em R$ (50 a 2000); minimo: compra mínima por mês em R$ (10 a 500)",
       "- modelo: simples (indicação + gerações) ou completo (também carreira, títulos e prêmios)",

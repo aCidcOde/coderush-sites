@@ -83,6 +83,27 @@
 .wz-pronto-cta .wz-ic { width: 18px; height: 18px; }
 .wz-zero { margin-top: 28px; }
 .wz-zero > p:first-child { margin: 0 0 10px; color: var(--wz-texto-2); font-weight: 600; }
+/* margem: atalhos por tipo de produto (10/12/2026) */
+.wz-refs { margin-top: 18px; }
+.wz-refs p { margin: 0 0 8px; color: var(--wz-texto-2); font-size: .88rem; }
+.wz-refs-l { display: flex; flex-wrap: wrap; gap: 8px; }
+.wz-ref { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--wz-linha); background: var(--wz-card); color: var(--wz-texto); font: 500 .88rem var(--font-body, Roboto), sans-serif; cursor: pointer; }
+.wz-ref strong { color: var(--wz-acento); }
+.wz-ref:hover, .wz-ref.sel { border-color: var(--wz-acento); background: rgba(252, 211, 77, .14); }
+/* caminhos pro lucro (10/12/2026): no topo do resultado quando da prejuizo */
+.wz-caminhos { border-color: rgba(252, 211, 77, .45); background: rgba(252, 211, 77, .07); margin-top: 18px; }
+.wz-caminhos h2 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+.wz-caminhos h2 .wz-ic { width: 22px; height: 22px; color: var(--wz-acento); }
+.wz-caminhos .wz-sub { margin-top: 6px; }
+.wz-caminhos ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+@media (min-width: 980px) { .wz-caminhos ul { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.wz-caminhos li { display: flex; flex-direction: column; gap: 8px; background: var(--wz-card); border: 1px solid var(--wz-linha); border-radius: 16px; padding: 14px; }
+.wz-cam-o { margin: 0; font-weight: 700; line-height: 1.4; }
+.wz-cam-e { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: .88rem; color: var(--wz-texto-2); line-height: 1.45; }
+.wz-cam-e .wz-ic { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 1px; }
+.wz-caminhos li.ok .wz-cam-e .wz-ic, .wz-caminhos li.ok .wz-cam-e strong { color: var(--wz-ok); }
+.wz-caminhos li.parcial .wz-cam-e .wz-ic { color: var(--wz-alerta); }
+.wz-caminhos li .wz-btn { align-self: flex-start; margin-top: auto; }
 /* simulador completo: so no fim do resultado */
 .wz-avancado { display: flex; gap: 14px; align-items: flex-start; background: transparent; border-style: dashed; }
 .wz-avancado > .wz-ic { width: 26px; height: 26px; color: var(--wz-mudo); flex: 0 0 auto; margin-top: 2px; }

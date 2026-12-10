@@ -13,7 +13,7 @@
   var CHAVE = "svd-sim-planos";
   var MAX_PLANOS = 6;
   var Q = W.PERGUNTAS;
-  var CURTO = { segmento: "Margem do produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
+  var CURTO = { margem: "Margem do produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
     minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", clientes: "Vendas pra clientes",
     custos: "Custo fixo" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
@@ -81,8 +81,8 @@
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function pctTxt(v) { return (Math.round(v * 2) / 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
   // sufixo de cada formato de faixa
-  var SUFIXO = { pct: " de cada pedido", reais: " na entrada", "reais-mes": " por mês" };
-  function fmtValor(q, v) { return q.formato === "pct" ? pctTxt(v) : "R$ " + inteiro(v); }
+  var SUFIXO = { pct: " de cada pedido", margem: " de margem", reais: " na entrada", "reais-mes": " por mês" };
+  function fmtValor(q, v) { return q.formato === "pct" || q.formato === "margem" ? pctTxt(v) : "R$ " + inteiro(v); }
   function fmtFaixa(q, v) { return fmtValor(q, v) + (SUFIXO[q.formato] || SUFIXO["reais-mes"]); }
   function opcaoDe(q, v) {
     if (q.tipo === "faixa") return v === undefined ? null : { v: v, rot: fmtFaixa(q, v), icone: q.icone };
@@ -92,11 +92,6 @@
   }
   // rotulo de uma resposta a partir do plano inteiro (vendas pra clientes junta 3 valores)
   function rotuloDe(q, resp) {
-    // margem: "80% · Cosméticos e perfumaria" (10/12/2026)
-    if (q.id === "segmento") {
-      var os = opcaoDe(q, resp.segmento);
-      return os ? os.rot.replace(/^Margem de /, "") + " · " + os.seg : "—";
-    }
     if (q.tipo === "clientes") {
       var c = W.completar(resp);
       return c.clientes === 0 ? "Sem venda pra clientes"
@@ -106,7 +101,7 @@
     return o ? o.rot : "—";
   }
   function rotuloResposta(id, v) {
-    if (id === "generosidade" || id === "modelo" || id === "minimo" || id === "custos" || id === "kit") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
+    if (id === "generosidade" || id === "modelo" || id === "minimo" || id === "custos" || id === "kit" || id === "margem") { var c = {}; c[id] = v; v = W.completar(c)[id]; }
     var q = Q.filter(function (x) { return x.id === id; })[0], o = q && opcaoDe(q, v);
     return o ? o.rot : "—";
   }
@@ -120,6 +115,8 @@
         estado.planos.forEach(function (p) {
           if (p.resp && p.resp.generosidade !== undefined) p.resp.generosidade = W.completar(p.resp).generosidade;
           if (p.resp && p.resp.segmento !== undefined) p.resp.segmento = W.completar(p.resp).segmento;
+          // margem virou pergunta em 10/12/2026: plano antigo usa a media do tipo de produto
+          if (p.resp && p.resp.segmento !== undefined && p.resp.margem === undefined) p.resp.margem = W.completar(p.resp).margem;
           if (p.resp && p.resp.rede !== undefined) p.resp.rede = W.completar(p.resp).rede;
         });
         estado.atual = s.atual;
@@ -149,6 +146,12 @@
   }
   function completo(p) { return Q.every(function (q) { return p.resp[q.id] !== undefined; }); }
 
+  var cacheCam = {};
+  function caminhosDe(p) {
+    var k = W.codificar(Object.assign({}, p.resp, { empresa: "" }));
+    if (!cacheCam[k]) cacheCam[k] = W.caminhos(p.resp);
+    return cacheCam[k];
+  }
   var cache = {};
   function calc(p, cenario) {
     var k = JSON.stringify(W.completar(p.resp)) + "|" + (p.resp.empresa || "") + "|" + cenario;
@@ -205,7 +208,7 @@
   // cartao de um plano salvo: situacao (icone e cor), previa dos R$ 100 e numeros
   function cartaoPlano(p) {
     var r = calc(p, "base").r, ver = VEREDITO[r.situacao] || VEREDITO.paga;
-    var seg = W.PERGUNTAS[0].opcoes.filter(function (o) { return o.v === p.resp.segmento; })[0];
+    var mg = W.completar(p.resp).margem;
     var barra = FATIAS.map(function (f) {
       var v = Math.max(0, r.por100[f.k]);
       return v > 0 ? '<i style="flex:' + v.toFixed(2) + " 1 0;background:" + f.cor + '"></i>' : "";
@@ -223,7 +226,7 @@
             chip("presente", "R$ " + Math.round(r.por100.bonus) + " pra rede") +
             chip("cofre", "R$ " + Math.round(r.por100.sobra) + " de sobra") +
             chip("calendario", r.semVermelho ? "caixa sempre positivo" : r.retorno ? "sai do vermelho no mês " + r.retorno : "no vermelho em 12 meses") +
-            (seg ? chip(seg.icone, esc(seg.seg)) : "") +
+            chip("caixa", mg + "% de margem") +
           "</span>" +
         "</span>" + icone("seta") +
       "</button>" +
@@ -265,7 +268,7 @@
       return '<li><button type="button" class="wz-pronto" data-acao="pronto" data-id="' + s.id + '">' +
         '<span class="wz-pronto-topo"><span class="wz-pronto-ic">' + icone(s.icone) + '</span><span class="wz-pronto-nome">' + esc(s.nome) + "</span></span>" +
         '<span class="wz-pronto-para">' + esc(s.para) + "</span>" +
-        '<span class="wz-pronto-fatos">Rede hoje: ' + esc(c.rede === 10 ? "até 10" : rotuloResposta("rede", c.rede).toLowerCase()) + " · " +
+        '<span class="wz-pronto-fatos">Margem de ' + c.margem + "% · rede hoje: " + esc(c.rede === 10 ? "até 10" : rotuloResposta("rede", c.rede).toLowerCase()) + " · " +
           esc(rotuloResposta("novos", c.novos).toLowerCase()) + " pessoas novas por mês · entrada de R$ " + inteiro(c.kit) +
           " · bônus " + (c.modelo === "svd" ? "completo" : "simples") + ", teto de " + pctTxt(c.generosidade) + "</span>" +
         '<span class="wz-pronto-res">' + icone("ok") + "<strong>Se paga</strong> · " + quando + "</span>" +
@@ -279,7 +282,7 @@
     if (!cards) return "";
     return '<section class="wz-prontos" id="wz-prontos" aria-labelledby="wz-prontos-t">' +
       '<h2 id="wz-prontos-t">Comece por um plano que fecha a conta</h2>' +
-      '<p class="wz-nota">Pontos de partida que se pagam no cenário provável. Escolha o mais parecido com a sua empresa e troque o que for diferente.</p>' +
+      '<p class="wz-nota">Pontos de partida que dão lucro. Escolha o mais parecido com a sua empresa e troque o que for diferente.</p>' +
       "<ul>" + cards + "</ul></section>";
   }
 
@@ -326,6 +329,9 @@
       '<div class="wz-faixa-trilho"><input id="wz-range" class="wz-range" type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.passo + '" value="' + val + '" aria-labelledby="wz-q-t" />' + marca + "</div>" +
       '<div class="wz-faixa-lim"><span>' + fmtValor(q, q.min) + "</span><span>" + fmtValor(q, q.max) + "</span></div>" +
       '<div class="wz-faixa-nota" id="wz-faixa-nota" aria-live="polite"></div>' +
+      (q.refs ? '<div class="wz-refs"><p>Não sabe a sua? Use a média do seu tipo de produto:</p><div class="wz-refs-l">' + q.refs.map(function (x) {
+        return '<button type="button" class="wz-ref" data-acao="ref" data-v="' + x.v + '" data-seg="' + x.seg + '">' + esc(x.rot) + " <strong>" + x.v + "%</strong></button>";
+      }).join("") + "</div></div>" : "") +
     "</div>";
   }
   // verde no teto baixo, ambar perto do Plano SVD (25%), vermelho acima de 40%
@@ -342,6 +348,9 @@
   }
   var previa = { raf: 0 };
   function notaFaixa(q, v) {
+    if (q.formato === "margem") {
+      return "<p>Um produto vendido a <strong>R$ 100</strong> custou <strong>R$ " + inteiro(100 - v) + "</strong> pra você. Bônus, impostos e frete o simulador desconta depois.</p>";
+    }
     if (q.formato === "reais") {
       var novos = planoAtual().resp.novos || W.PADRAO.novos;
       return "<p>Pago uma vez, quando a pessoa entra. Com umas <strong>" + novos + " pessoas novas por mês</strong>, são cerca de <strong>R$ " +
@@ -549,12 +558,9 @@
   }
   function linkCurto(p) { return location.origin + "/simulador/guiado/#c=" + W.codificar(p.resp); }
 
-  function segmentoCenario() {
-    return '<div class="wz-seg" role="group" aria-label="Cenário de crescimento">' +
-      Object.keys(W.CENARIOS).map(function (c) {
-        return '<button type="button" data-acao="cenario" data-c="' + c + '" aria-pressed="' + (estado.cenario === c) + '">' + W.CENARIOS[c] + "</button>";
-      }).join("") + "</div>";
-  }
+  // CENARIOS SAIRAM (10/12/2026). Usuario: "cauteloso, provavel e otimista tb
+  // remove isso. So deixa o plano que ele configurou". Tudo no cenario base.
+
 
   function barra100(r) {
     var vals = FATIAS.map(function (f) { return Math.max(0, r.por100[f.k]); });
@@ -572,8 +578,7 @@
     }).join("");
     var lucro12 = r.sobraMes - r.custoFixoMes - r.aquisicaoMes;
     return '<div class="wz-card wz-viz"><h2>Para onde vão R$ 100 vendidos</h2>' +
-      '<p class="wz-sub">Pense em cada R$ 100 que entram com as vendas do mês 12 (cenário ' + W.CENARIOS[estado.cenario].toLowerCase() +
-      "). A barra mostra pra onde vai cada pedaço; o <strong>verde</strong> é o que fica com a empresa.</p>" +
+      '<p class="wz-sub">Pense em cada R$ 100 que entram com as vendas do mês 12. A barra mostra pra onde vai cada pedaço; o <strong>verde</strong> é o que fica com a empresa.</p>' +
       '<div class="wz-barra100" role="img" aria-label="' + esc(FATIAS.map(function (f) { return f.rot + " R$ " + Math.round(r.por100[f.k]); }).join(", ")) + '">' + segs + "</div>" +
       (falta ? '<p class="wz-falta">' + icone("alerta") + "Faltam R$ " + Math.round(falta) + " em cada R$ 100: bônus e custos passam do que entra.</p>" : "") +
       '<ul class="wz-legenda">' + legenda + "</ul>" +
@@ -699,9 +704,22 @@
       return '<div class="wz-kpi">' + icone(k.ic) + '<span class="rot">' + k.rot + '</span><span class="val">' + esc(k.val) + '</span><span class="sub">' + esc(k.sub) + "</span></div>";
     }).join("");
 
-    var dicas = W.dicas(p.resp).map(function (d, i) {
+    // plano no prejuizo: caminhos pro lucro no topo; plano que ja da lucro: as
+    // dicas de sempre, la embaixo. Os dois botoes criam a versao e abrem ela.
+    var cam = caminhosDe(p);
+    var caminhos = cam.lucro ? "" : cam.lista.map(function (x, i) {
+      var quando = x.r.semVermelho ? "caixa positivo desde o mês 1" : x.r.retorno ? "sai do vermelho no mês " + x.r.retorno : "caixa no mês 12: " + W.moeda(x.r.caixaFinal);
+      return '<li class="' + (x.resolve ? "ok" : "parcial") + '">' +
+        '<p class="wz-cam-o">' + (x.varias ? "Juntando: " + esc(x.varias.join("; ")) : esc(x.texto)) + "</p>" +
+        '<p class="wz-cam-e">' + icone(x.resolve ? "ok" : "alerta") + (x.resolve
+          ? "<span><strong>Dá lucro:</strong> " + quando + ", caixa no mês 12 de " + W.moeda(x.r.caixaFinal) + ".</span>"
+          : "<span>Melhora, mas sozinho não basta: o caixa do mês 12 vai de " + W.moeda(r.caixaFinal) + " pra " + W.moeda(x.r.caixaFinal) + ".</span>") + "</p>" +
+        '<button type="button" class="wz-btn ' + (x.resolve ? "forte" : "") + '" data-acao="caminho" data-i="' + i + '">Criar essa versão' + icone("seta") + "</button>" +
+      "</li>";
+    }).join("");
+    var dicas = !cam.lucro ? "" : W.dicas(p.resp).map(function (d, i) {
       return '<li>' + icone("lampada") + '<div><p>' + esc(d.texto) + "</p>" +
-        (d.alt ? '<button type="button" class="wz-link" data-acao="variar" data-i="' + i + '">' + icone("comparar") + "Criar uma versão assim e comparar</button>" : "") +
+        (d.alt ? '<button type="button" class="wz-link" data-acao="variar" data-i="' + i + '">' + icone("seta") + "Criar essa versão</button>" : "") +
         "</div></li>";
     }).join("");
 
@@ -725,16 +743,17 @@
       ". Quero conversar sobre ele. " + linkCurto(p));
     var n = estado.planos.filter(completo).length;
 
-    var segRot = (W.PERGUNTAS[0].opcoes.filter(function (o) { return o.v === p.resp.segmento; })[0] || {}).seg || "produto";
     return (
       '<section class="wz-res">' + barraPlanos(false) +
         '<div class="wz-res-topo">' +
           '<label class="wz-nome"><span class="sr-only">Nome do plano</span>' + icone("lapis") +
             '<input type="text" maxlength="40" size="' + tamanhoNome(p.nome) + '" value="' + esc(p.nome) + '" data-campo="nome" /></label>' +
-          segmentoCenario() +
         "</div>" +
         '<h1 class="wz-veredito cor-' + ver.cor + '">' + icone(ver.ic) + "<span>" + ver.t + "</span></h1>" +
         '<p class="wz-frase">' + frase + " " + retorno + "</p>" +
+        (caminhos ? '<div class="wz-card wz-caminhos"><h2>' + icone("lampada") + "Como chegar no lucro</h2>" +
+          '<p class="wz-sub">Mudanças calculadas no seu plano. Toque em uma: a versão nova abre na hora e esta fica salva em Meus planos.</p>' +
+          "<ul>" + caminhos + "</ul></div>" : "") +
         '<div class="wz-kpis">' + kpis + "</div>" +
         '<div class="wz-res-grade">' + barra100(r) + graficoCaixa() + "</div>" +
         tabelaMeses(r) +
@@ -761,7 +780,7 @@
         "</div></div>" +
         '<a class="wz-zap-flutua" href="' + esc(zap) + '" target="_blank" rel="noopener" aria-label="Conversar sobre este plano no WhatsApp">' + icone("zap") + '<span class="rot">Conversar</span></a>' +
         '<p class="wz-aviso">Projeção ilustrativa, não é promessa de renda nem de resultado. Premissas: margem do produto de ' + (100 - cfg.cmv) +
-          "% (" + esc(segRot) + "), impostos de " + op.impostos + "%, " +
+          "%, impostos de " + op.impostos + "%, " +
           op.conversao + "% dos cadastros viram compra e " + op.perdaMensal + "% da rede para por mês. Todas mudam no simulador completo.</p>" +
       "</section>"
     );
@@ -824,7 +843,7 @@
         '<div class="wz-prog"><button type="button" class="wz-link" data-acao="voltar-res">' + icone("volta") + "Voltar</button></div>" + barraPlanos(true) +
         "<h1>Comparar planos</h1>" +
         '<p class="wz-lead">Mesmas perguntas, respostas diferentes. A estrela marca o melhor de cada linha.</p>' +
-        '<div class="wz-comp-topo">' + segmentoCenario() + "</div>" + corpo +
+        corpo +
       "</section>"
     );
   }
@@ -834,6 +853,24 @@
     var b = ev.target.closest("[data-acao]");
     if (!b) return;
     var acao = b.getAttribute("data-acao"), p = planoAtual();
+    if (acao === "ref") {
+      var rgr = document.getElementById("wz-range");
+      if (rgr) { rgr.value = b.getAttribute("data-v"); rgr.dispatchEvent(new Event("input", { bubbles: true })); }
+      estado.refSeg = b.getAttribute("data-seg");
+      raiz.querySelectorAll(".wz-ref").forEach(function (x) { x.classList.toggle("sel", x === b); });
+      return;
+    }
+    if (acao === "caminho") {
+      var cm = caminhosDe(p).lista[+b.getAttribute("data-i")];
+      if (!cm) return;
+      var nb = p.nome.split(" · ")[0];
+      var np = criarPlano(Object.assign({}, p.resp, cm.alt), nomeUnico(nb + " · " + cm.curto));
+      evento("simw_versao", { de: "caminho-" + cm.tipo });
+      eventoResultado(np, "caminho-" + cm.tipo);
+      ir("resultado", { atual: np.id, voltarPara: null });
+      aviso("Nova versão criada: " + cm.curto + ". A anterior fica em Meus planos.");
+      return;
+    }
     if (acao === "pronto") {
       var sug = W.SUGESTOES.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0];
       if (!sug) return;
@@ -872,7 +909,15 @@
       ir("pergunta", { passo: +b.getAttribute("data-i"), voltarPara: acao === "mudar" ? "resultado" : estado.voltarPara });
     } else if (acao === "confirmar-faixa") {
       var qf = Q[estado.passo], rg = document.getElementById("wz-range");
-      p.resp[qf.id] = +rg.value; gravar();
+      p.resp[qf.id] = +rg.value;
+      if (qf.id === "margem") {
+        // o tipo de produto so muda o frete (digital); arrastou pra outra margem: "outro"
+        var ref = qf.refs.filter(function (x) { return x.seg === estado.refSeg; })[0];
+        if (ref && ref.v === +rg.value) p.resp.segmento = ref.seg;
+        else if (!p.resp.segmento || p.resp.segmento === "digital") p.resp.segmento = "outro";
+        estado.refSeg = null;
+      }
+      gravar();
       evento("simw_resposta", { pergunta: qf.id, valor: String(rg.value) });
       avancar();
     } else if (acao === "novo-menu") {
@@ -911,16 +956,12 @@
       window.SIMIA.abrir({ modo: "guiado",
         link: comPlano ? location.origin + "/simulador/guiado/?" + W.paraParametros(pia.resp) : "",
         resumo: ria ? "de cada R$ 100 vendidos, R$ " + Math.round(ria.por100.bonus) + " vão pra rede e sobram R$ " + Math.round(ria.por100.sobra) +
-          " pra empresa; " + (ria.semVermelho ? "o caixa fica positivo desde o mês 1" : ria.retorno ? "o caixa sai do vermelho no mês " + ria.retorno : "o caixa não sai do vermelho em 12 meses") + " (cenário " + estado.cenario + ")." : "" });
+          " pra empresa; " + (ria.semVermelho ? "o caixa fica positivo desde o mês 1" : ria.retorno ? "o caixa sai do vermelho no mês " + ria.retorno : "o caixa não sai do vermelho em 12 meses") + "." : "" });
     } else if (acao === "nome" || acao === "mudar-nome") {
       ir("nome", acao === "mudar-nome" ? { voltarPara: "resultado" } : null);
       focarEmpresa();
     } else if (acao === "ver-resultado") {
       ir("resultado");
-    } else if (acao === "cenario") {
-      estado.cenario = b.getAttribute("data-c");
-      evento("simw_cenario", { cenario: estado.cenario });
-      var y = window.scrollY; render(); window.scrollTo(0, y);
     } else if (acao === "nova-versao") {
       var copia = criarPlano(p.resp, nomeUnico(p.nome + " (versão)"));
       evento("simw_versao", { de: "copia" });
@@ -932,10 +973,11 @@
       var d = W.dicas(p.resp)[+b.getAttribute("data-i")];
       if (d && d.alt) {
         var resp = Object.assign({}, p.resp, d.alt);
-        var nome = p.nome + (d.tipo === "bonus" ? " · bônus menor" : d.tipo === "caixa" ? " · mais gente" : " · versão");
-        criarPlano(resp, nome);
+        var nome = nomeUnico(p.nome.split(" · ")[0] + (d.tipo === "bonus" ? " · bônus menor" : d.tipo === "caixa" ? " · mais gente" : " · versão"));
+        var nv = criarPlano(resp, nome);
         evento("simw_versao", { de: "dica-" + d.tipo });
-        ir("comparar");
+        ir("resultado", { atual: nv.id, voltarPara: null });
+        aviso("Nova versão criada. A anterior fica em Meus planos.");
       }
     } else if (acao === "comparar") {
       evento("simw_comparar", { planos: estado.planos.filter(completo).length });

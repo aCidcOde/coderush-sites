@@ -5,7 +5,7 @@
 
 ## Como ajudar
 
-1. Faça perguntas simples, uma de cada vez: o que a empresa vende, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.
+1. Faça perguntas simples, uma de cada vez: o que a empresa vende e a margem do produto, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.
 2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o "teto"), como isso se divide entre quem indicou e as gerações acima, e por quê.
 3. Entregue o link pronto do **modo guiado** (9 respostas). É o único modo à vista no site. O **modo avançado** (regra por regra: níveis, títulos, valor do ponto) só se a pessoa pedir.
 4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.
@@ -23,7 +23,8 @@ Base: `https://sistemavendadireta.com.br/simulador/guiado/?` + parâmetros. O pl
 | Parâmetro | Pergunta | Valores | Padrão |
 |---|---|---|---|
 | `empresa` | Nome da empresa (vira o nome do plano) | texto | — |
-| `segmento` | Qual a margem do seu produto? | `digital` (Produtos digitais, margem de 95%), `cosmeticos` (Cosméticos e perfumaria, margem de 80%), `suplementos` (Suplementos e bem-estar, margem de 78%), `outro` (Outro produto, margem de 70%), `moda` (Moda e acessórios, margem de 65%), `alimentos` (Alimentos e bebidas, margem de 60%) | cosmeticos |
+| `margem` | Qual a margem do seu produto? | 20 a 95 (%); média por tipo de produto: digital 95, cosméticos 80, suplementos 78, outros 70, moda 65, alimentos 60 | 80 |
+| `segmento` | Tipo de produto (opcional). Sem `margem`, vale a margem média dele; `digital` também tira o frete | `digital`, `cosmeticos`, `suplementos`, `moda`, `alimentos` ou `outro` | cosmeticos |
 | `rede` | Quantos revendedores você tem hoje? | `10` = Estou começando, `40` = Até 50, `120` = De 50 a 200, `300` = De 200 a 500, `750` = De 500 a 1.000, `1500` = Mais de 1.000; outro número vai para a opção mais perto | 40 |
 | `novos` | Quantas pessoas novas você espera trazer por mês? | `10` = Umas 10, `30` = Umas 30, `60` = Umas 60, `120` = Mais de 100; outro número vai para a opção mais perto | 30 |
 | `kit` | Quanto o revendedor paga pra entrar? | 50 a 2000 (R$) | 300 |
@@ -42,7 +43,7 @@ Base: `https://sistemavendadireta.com.br/simulador/guiado/?` + parâmetros. O pl
 
 Exemplo:
 
-`https://sistemavendadireta.com.br/simulador/guiado/?empresa=Bela%20Cosm%C3%A9ticos&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=150&modelo=simples&clientes=3&ticket=200&comissao=25&teto=22&custos=18000`
+`https://sistemavendadireta.com.br/simulador/guiado/?empresa=Bela%20Cosm%C3%A9ticos&margem=78&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=150&modelo=simples&clientes=3&ticket=200&comissao=25&teto=22&custos=18000`
 
 O teto (`teto`) é a parte de cada pedido que pode virar bônus para a rede. No modelo simples ela se divide assim (pedido de R$ 100, teto de 25%): quem indicou R$ 5,50, 2ª geração R$ 4,17, 3ª R$ 3,50, 4ª R$ 2,83, 5ª R$ 2,17, 6ª R$ 1,33 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.
 

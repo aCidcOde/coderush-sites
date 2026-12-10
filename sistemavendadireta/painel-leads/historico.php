@@ -22,6 +22,20 @@ return [
     [
         'data' => '2026-12-10',
         'area' => 'site',
+        'titulo' => 'Simulador: sem cenários, "Como chegar no lucro" quando dá prejuízo e margem com seletor',
+        'porque' => 'Usuário: "cauteloso, provável e otimista tb remove isso. Só deixa o plano que ele configurou. Qdo der '
+            . 'prejuízo vamos dar insights de mudanças no plano. Qdo ele clicar já cria o novo e leva ele pra lá [...] a ideia '
+            . 'é que ele veja lucros e só fiz cálculo que deu preju" e "margem põe um seletor".',
+        'efeito' => 'O resultado e a comparação mostram só o plano configurado (sem a troca de cenário). Plano no prejuízo '
+            . 'ganha, logo abaixo do veredito, o quadro "Como chegar no lucro": até 3 mudanças calculadas no próprio plano '
+            . '(custo fixo, teto de bônus, entrada, compra mínima, margem, vendas pra clientes, gente nova), a menor de cada '
+            . 'uma que dá lucro; sem nenhuma sozinha, junta várias. "Criar essa versão" cria o plano novo e abre o resultado '
+            . 'dele (o anterior fica em Meus planos). A margem virou seletor de 20% a 95%, com atalhos da média por tipo de '
+            . 'produto; planos e links antigos usam a média do tipo que tinham.',
+    ],
+    [
+        'data' => '2026-12-10',
+        'area' => 'site',
         'titulo' => 'Simulador só no modo guiado, com planos prontos que fecham a conta e a margem na primeira pergunta',
         'porque' => 'Usuário: "tira o avançado por enquanto, esconde [...] galera não vai conseguir usar o avançado. Vão focar no '
             . 'processo do simples", "qdo for abrir põe sugestões de planos que deem certo" e "o produto altera a margem de '

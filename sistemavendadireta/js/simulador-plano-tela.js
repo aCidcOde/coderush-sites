@@ -213,14 +213,17 @@
   function planosGuiados() {
     var s = lerJson(CHAVE_GUIADO), W = window.SIMW;
     if (!s || !Array.isArray(s.planos) || !W) return [];
-    return s.planos.filter(function (p) { return p && p.resp && W.PERGUNTAS.every(function (q) { return p.resp[q.id] !== undefined; }); });
+    return s.planos.filter(function (p) {
+      // margem virou pergunta do guiado em 10/12/2026: plano antigo usa a media do tipo de produto
+      if (p && p.resp && p.resp.margem === undefined && p.resp.segmento !== undefined) p.resp.margem = W.completar(p.resp).margem;
+      return p && p.resp && W.PERGUNTAS.every(function (q) { return p.resp[q.id] !== undefined; });
+    });
   }
   function salvos() { var s = lerJson(CHAVE_SALVOS); return s && Array.isArray(s.planos) ? s.planos.filter(function (x) { return x && x.id && x.pacote; }) : []; }
   function gravarSalvos(l) { try { localStorage.setItem(CHAVE_SALVOS, JSON.stringify({ planos: l.slice(0, MAX_SALVOS) })); return true; } catch (e) { return false; } }
   function resumoGuiado(p) {
     var W = window.SIMW, r = W.completar(p.resp);
-    var seg = W.PERGUNTAS[0].opcoes.filter(function (o) { return o.v === r.segmento; })[0];
-    return [seg ? seg.rot : "", r.modelo === "svd" ? "bônus completo" : "bônus simples", "teto de " + fDec.format(r.generosidade) + "%"].filter(Boolean).join(" · ");
+    return [r.margem + "% de margem", r.modelo === "svd" ? "bônus completo" : "bônus simples", "teto de " + fDec.format(r.generosidade) + "%"].filter(Boolean).join(" · ");
   }
   function quando(iso) {
     try { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }

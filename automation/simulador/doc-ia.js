@@ -48,7 +48,7 @@ L(
   "",
   "## Como ajudar",
   "",
-  "1. Faça perguntas simples, uma de cada vez: o que a empresa vende, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.",
+  "1. Faça perguntas simples, uma de cada vez: o que a empresa vende e a margem do produto, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.",
   "2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o \"teto\"), como isso se divide entre quem indicou e as gerações acima, e por quê.",
   "3. Entregue o link pronto do **modo guiado** (" + W.PERGUNTAS.length + " respostas). É o único modo à vista no site. O **modo avançado** (regra por regra: níveis, títulos, valor do ponto) só se a pessoa pedir.",
   "4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.",
@@ -81,11 +81,14 @@ Q.forEach((q) => {
   let valores;
   if (q.id === "modelo") valores = "`simples` (" + celula(q.opcoes[0].desc) + ") ou `completo` (" + celula(q.opcoes[1].desc) + ")";
   else if (q.opcoes && q.opcoes.length) valores = q.opcoes.map((o) => "`" + o.v + "`" + (typeof o.v === "string" ? " (" + (o.seg ? o.seg + ", " + o.rot.toLowerCase() : o.rot) + ")" : " = " + o.rot)).join(", ") + (typeof q.opcoes[0].v === "number" ? "; outro número vai para a opção mais perto" : "");
-  else valores = q.min + " a " + q.max + (q.formato === "pct" ? " (%)" : " (R$)");
+  else valores = q.min + " a " + q.max + (q.formato === "pct" || q.formato === "margem" ? " (%)" : " (R$)") +
+    (q.refs ? "; média por tipo de produto: " + q.refs.map((x) => x.rot.toLowerCase() + " " + x.v).join(", ") : "");
   const pad = q.id === "modelo" ? (W.PADRAO.modelo === "svd" ? "completo" : "simples") : W.PADRAO[q.id];
   L("| `" + k + "` | " + celula(q.titulo) + " | " + celula(valores) + " | " + pad + " |");
+  // tipo de produto: opcional desde 10/12/2026 (a margem e a pergunta)
+  if (q.id === "margem") L("| `segmento` | Tipo de produto (opcional). Sem `margem`, vale a margem média dele; `digital` também tira o frete | `digital`, `cosmeticos`, `suplementos`, `moda`, `alimentos` ou `outro` | cosmeticos |");
 });
-const ex1 = W.deParametros((k) => ({ empresa: "Bela Cosméticos", segmento: "cosmeticos", rede: "40", novos: "30", kit: "300", minimo: "150", modelo: "simples", clientes: "3", ticket: "200", comissao: "25", custos: "18000", teto: "22" }[k]));
+const ex1 = W.deParametros((k) => ({ empresa: "Bela Cosméticos", margem: "78", segmento: "cosmeticos", rede: "40", novos: "30", kit: "300", minimo: "150", modelo: "simples", clientes: "3", ticket: "200", comissao: "25", custos: "18000", teto: "22" }[k]));
 L("", "Exemplo:", "", "`" + SITE + "/simulador/guiado/?" + W.paraParametros(ex1).replace(/&(equipe|aluguel|sistema|marketing|operacional)=[^&]*/g, "") + "&custos=18000`", "");
 L("O teto (`teto`) é a parte de cada pedido que pode virar bônus para a rede. No modelo simples ela se divide assim (pedido de R$ 100, teto de 25%): quem indicou R$ 5,50, 2ª geração R$ 4,17, 3ª R$ 3,50, 4ª R$ 2,83, 5ª R$ 2,17, 6ª R$ 1,33 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.", "");
 
