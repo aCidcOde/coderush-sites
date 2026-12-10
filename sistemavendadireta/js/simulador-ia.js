@@ -100,14 +100,15 @@
     l.push(
       "",
       "Resumo do formato (modo guiado, 9 respostas):",
-      SITE + "/simulador/guiado/?empresa=NOME&margem=80&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=200&modelo=simples&clientes=1&ticket=180&comissao=25&custos=20000&teto=25",
+      SITE + "/simulador/guiado/?empresa=NOME&margem=80&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=200&modelo=simples&clientes=1&ticket=180&comissao=25&custos=20000&niveis=8-5-3&carreira=4",
       "- margem: % que sobra do preço depois de pagar o produto (20 a 95; média: digital 95, cosméticos 80, suplementos 78, outros 70, moda 65, alimentos 60); segmento (opcional): cosmeticos, suplementos, moda, alimentos, digital ou outro",
       "- rede (revendedores hoje): 10, 40, 120, 300, 750 ou 1500; novos (por mês): 10, 30, 60 ou 120",
       "- kit: preço da entrada em R$ (50 a 2000); minimo: compra mínima por mês em R$ (10 a 500)",
       "- modelo: simples (indicação + gerações) ou completo (também carreira, títulos e prêmios)",
       "- clientes: clientes de cada revendedor por mês (0 a 10); ticket: quanto o cliente gasta em R$ (50 a 500); comissao: % do revendedor nessa venda (10 a 40)",
       "- custos: custo fixo da empresa por mês em R$",
-      "- teto: % máximo de cada pedido que vira bônus pra rede (5 a 50; o Plano SVD usa 25)"
+      "- niveis: % de cada pedido que vai pra cada nível, do 1º (quem indicou) pra cima, separados por hífen (até 10 níveis; decimal com ponto, ex.: 4.5); carreira: % máximo pra quem tem título; lideres (só no completo): % pra liderança e prêmios",
+      "- teto (opcional): total de cada pedido que vira bônus (1 a 50; o Plano SVD usa 25). Sem teto, o total é a soma dos níveis; com teto, os níveis sobem ou descem juntos até ele"
     );
     return l.join("\n");
   }

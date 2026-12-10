@@ -16,9 +16,10 @@
  * sao PONTO DE PARTIDA de simulacao, mostrados no resultado como premissas que
  * a pessoa troca — nao sao dado de mercado.
  *
- * O "quanto devolver pra rede" nao e uma tabela de niveis: e um alvo de % do
- * faturamento. calibrar() escala as tabelas de bonus ate o mes 12 do cenario
- * base bater o alvo. E a unica pergunta de bonus que um leigo sabe responder.
+ * O "quanto devolver pra rede" e o teto de cada pedido (generosidade). Desde
+ * 10/12/2026 a pessoa tambem diz quantos niveis paga e o % de cada um
+ * (resp.divisao, aplicarDivisao); sem isso, calibrar() escala as tabelas do
+ * modelo ate o teto.
  *
  * Funcao pura, testavel no node: require("./simulador-wizard.js")(SIM).
  */
@@ -130,10 +131,14 @@
       // (usuario: "nao entendi esse passo"): com todas as respostas dadas, a tela
       // mostra ao vivo o pedido de R$ 100 dividido por geracao e o resultado
       // completo do plano (quanto a rede recebe, quanto sobra, quando volta).
-      { id: "generosidade", tipo: "faixa", formato: "pct",
-        titulo: "Quanto de cada pedido você divide com a rede?",
-        ajuda: "É o máximo que um pedido distribui entre quem indicou e as gerações acima dele. Na prática a rede recebe menos: só ganha quem comprou no mês.",
-        min: 5, max: 50, passo: 0.5, icone: "balanca", marca: { v: 25, rot: "Plano SVD" }, opcoes: [] }
+      // DIVISAO POR NIVEL (10/12/2026). Usuario: "quantos niveis voce quer
+      // pagar? ... coloca quanto % em cada nivel ... um total embaixo ... uma
+      // barra ... vai diminuindo todos em proporcao". Mesma resposta de antes
+      // (generosidade = o total, em % do pedido) mais a divisao (resp.divisao).
+      { id: "generosidade", tipo: "divisao", formato: "pct",
+        titulo: "Como você divide cada pedido com a rede?",
+        ajuda: "Escolha quantos níveis ganham bônus e quanto vai pra cada um. Embaixo aparece o total: a barra sobe ou desce todos os níveis juntos, na mesma proporção.",
+        min: 1, max: 50, passo: 0.5, icone: "balanca", marca: { v: 25, rot: "Plano SVD" }, opcoes: [] }
     ];
 
     // custo do produto, % do preco ao consumidor — ponto de partida por segmento
@@ -184,6 +189,57 @@
                liderancaDigital: TETO_REF.liderancaDigital * k };
     }
 
+    // ------------------------------------------------- divisao por nivel
+    // resp.divisao = { niveis: [% do pedido por nivel, 1o = quem indicou],
+    // carreira: % (maior taxa de titulo), lideres: % (lideranca + conquistas,
+    // so no completo) }. Tudo em % do valor do pedido de recompra.
+    var MAX_NIVEIS = 10;
+    function r10(v, passo) { return Math.round(Math.round(v / passo) * passo * 100) / 100; }
+    function soma(l) { return l.reduce(function (s, x) { return s + (+x || 0); }, 0); }
+    // R$ de bonus por R$ 1 de pedido pra cada ponto da tabela (PB%)
+    function fatorPedido(cfg) { return cfg.economia.valorPB / cfg.economia.reaisPorPB * cfg.pbBonifSobreQual.recompra / 100; }
+    function somaDiv(d, modelo) { return soma(d.niveis) + (+d.carreira || 0) + (modelo === "svd" ? +d.lideres || 0 : 0); }
+    var FORMATO = {};
+    // a divisao do proprio modelo (unilevel 6 niveis + carreira; completo 10
+    // niveis + carreira + lideres), em % do pedido
+    function formatoDoModelo(modelo) {
+      if (FORMATO[modelo]) return FORMATO[modelo];
+      var cfg = SIM.aplicarModelo(SIM.planoPadrao(), modelo), B = cfg.bonus, k = fatorPedido(cfg);
+      return (FORMATO[modelo] = {
+        niveis: B.rede.niveis.map(function (x) { return x * k; }),
+        carreira: B.carreira.ligado ? Math.max.apply(null, cfg.titulos.map(function (t) { return +t.taxa || 0; }).concat([0])) * k : 0,
+        lideres: modelo === "svd" ? (soma(B.lideranca.geracoes) + (+B.conquistas.fundo || 0)) * k : 0
+      });
+    }
+    // escala a divisao pra somar `total`, arredonda em `passo` e acerta a sobra
+    // do arredondamento no maior pedaco (a soma bate com o total mostrado)
+    function escalaDiv(d, total, modelo, passo) {
+      var s = somaDiv(d, modelo), f = s > 0 ? total / s : 0;
+      var o = { niveis: d.niveis.map(function (x) { return r10(x * f, passo); }), carreira: r10((+d.carreira || 0) * f, passo),
+                lideres: modelo === "svd" ? r10((+d.lideres || 0) * f, passo) : 0 };
+      var dif = r10(total - somaDiv(o, modelo), passo);
+      if (dif) {
+        var maior = { v: -1 };
+        o.niveis.forEach(function (x, i) { if (x > maior.v) maior = { v: x, i: i }; });
+        if (o.carreira > maior.v) maior = { v: o.carreira, k: "carreira" };
+        if (modelo === "svd" && o.lideres > maior.v) maior = { v: o.lideres, k: "lideres" };
+        if (maior.k) o[maior.k] = Math.max(0, r10(o[maior.k] + dif, passo));
+        else if (maior.i !== undefined) o.niveis[maior.i] = Math.max(0, r10(o.niveis[maior.i] + dif, passo));
+      }
+      return o;
+    }
+    function divisaoPadrao(modelo, total) { return escalaDiv(formatoDoModelo(modelo), total, modelo, 0.5); }
+    // le a divisao salva/do link. Faltou carreira ou lideres (link de IA so com
+    // niveis, ou o plano passou pro completo depois): entra na proporcao do modelo
+    function lerDivisao(d, modelo) {
+      if (!d || !Array.isArray(d.niveis) || !d.niveis.length) return null;
+      var lim = function (v) { v = +v; return isFinite(v) ? Math.max(0, Math.min(30, r10(v, 0.1))) : 0; };
+      var o = { niveis: d.niveis.slice(0, MAX_NIVEIS).map(lim) }, fm = formatoDoModelo(modelo), sn = soma(fm.niveis) || 1, base = soma(o.niveis);
+      o.carreira = d.carreira === undefined || d.carreira === null || d.carreira === "" ? r10(base * fm.carreira / sn, 0.1) : lim(d.carreira);
+      o.lideres = d.lideres === undefined || d.lideres === null || d.lideres === "" ? (modelo === "svd" ? r10(base * fm.lideres / sn, 0.1) : 0) : lim(d.lideres);
+      return somaDiv(o, modelo) > 0 ? o : null;
+    }
+
     function completar(resp) {
       var r = {};
       Object.keys(PADRAO).forEach(function (k) { r[k] = resp && resp[k] !== undefined && resp[k] !== null ? resp[k] : PADRAO[k]; });
@@ -212,6 +268,14 @@
       if (r.modelo === "binario" || r.modelo === "sugerir") r.modelo = "unilevel";
       r.minimo = Math.max(10, Math.min(500, Math.round(+r.minimo / 10) * 10 || PADRAO.minimo));
       r.kit = Math.max(50, Math.min(2000, Math.round(+r.kit / 10) * 10 || PADRAO.kit));
+      // divisao por nivel (10/12/2026): o total (generosidade) escala a divisao.
+      // Sem divisao, o total vai pras tabelas do modelo (calibrar), como antes.
+      var div = lerDivisao(resp && resp.divisao, r.modelo);
+      if (div) {
+        var gd = resp.generosidade !== undefined && resp.generosidade !== null && isFinite(+resp.generosidade) ? +resp.generosidade : somaDiv(div, r.modelo);
+        r.generosidade = Math.max(1, Math.min(50, Math.round(gd * 10) / 10));
+        r.divisao = escalaDiv(div, r.generosidade, r.modelo, 0.1);
+      }
       // sem custo informado: a estrutura enxuta do tamanho da rede (10/12/2026)
       if (!resp || ((resp.custos === undefined || resp.custos === null) && !resp.custosItens)) r.custos = somaCustos(custosSugeridos(r.rede));
       // plano salvo antes de 10/12 traz o investimento da pergunta que saiu
@@ -324,7 +388,37 @@
       op.investimento = 0; // o caixa do guiado comeca do zero (10/12/2026)
 
       cfg = SIM.normalizar(cfg);
-      return calibrar(cfg, r.generosidade);
+      return r.divisao ? aplicarDivisao(cfg, r) : calibrar(cfg, r.generosidade);
+    }
+
+    // A divisao da pessoa vai direto pras tabelas: niveis = unilevel da
+    // recompra, carreira = maior taxa dos titulos (os outros na mesma
+    // proporcao), lideres = lideranca + fundo de conquistas. A entrada (bonus de
+    // inicio) e a lideranca digital seguem o total, como no calibrar.
+    function aplicarDivisao(base, r) {
+      var d = r.divisao, cfg = clone(base), B = cfg.bonus, k = fatorPedido(cfg), alvo = tetosDoTeto(r.generosidade);
+      B.rede.niveis = d.niveis.map(function (x) { return x / k; });
+      B.rede.ligado = d.niveis.some(function (x) { return x > 0; });
+      var maxT = Math.max.apply(null, cfg.titulos.map(function (t) { return +t.taxa || 0; }).concat([0]));
+      if (d.carreira > 0 && maxT > 0) {
+        var fc = d.carreira / k / maxT;
+        cfg.titulos = cfg.titulos.map(function (t) { var n = clone(t); n.taxa = (+t.taxa || 0) * fc; return n; });
+        B.carreira.ligado = true;
+      } else B.carreira.ligado = false;
+      if (r.modelo === "svd") {
+        var lid = soma(B.lideranca.geracoes) + (+B.conquistas.fundo || 0);
+        if (d.lideres > 0 && lid > 0) {
+          var fl = d.lideres / k / lid;
+          B.lideranca.geracoes = B.lideranca.geracoes.map(function (x) { return x * fl; });
+          B.conquistas.fundo = (+B.conquistas.fundo || 0) * fl;
+        } else { B.lideranca.ligado = false; B.conquistas.ligado = false; }
+      }
+      if (B.inicio.ligado) {
+        var ini = fatiaInicio(cfg), resto = SIM.tetoPorPedido(cfg, "adesao").pct - ini, quer = alvo.adesao - resto;
+        if (ini > 0 && quer > 0) B.inicio.niveis = B.inicio.niveis.map(function (x) { return Math.max(0, arred(x * quer / ini, 0.5)); });
+      }
+      if (B.liderancaDigital.ligado) B.liderancaDigital.taxa = arred(alvo.liderancaDigital, 0.5);
+      return cfg;
     }
 
     // ------------------------------------------------------------- leitura
@@ -394,10 +488,10 @@
     function dicas(resp) {
       var r = completar(resp), base = resumo(montarPlano(r)), out = [];
       if (r.generosidade > 15) {
-        var menos = completar(Object.assign({}, r, { generosidade: Math.max(5, r.generosidade - 5) }));
+        var menos = completar(Object.assign({}, r, { generosidade: Math.max(5, Math.round((r.generosidade - 5) * 2) / 2) }));
         var s = resumo(montarPlano(menos));
         out.push({ tipo: "bonus", alt: { generosidade: menos.generosidade },
-          texto: "Com teto de " + String(menos.generosidade).replace(".", ",") + "% (até R$ " + Math.round(menos.generosidade) + " de cada R$ 100 na recompra), sobrariam R$ " + Math.round(s.por100.sobra) +
+          texto: "Dividindo " + pct(menos.generosidade) + " de cada pedido em vez de " + pct(r.generosidade) + (r.divisao ? " (todos os níveis na mesma proporção)" : "") + ", sobrariam R$ " + Math.round(s.por100.sobra) +
             " de cada R$ 100 vendidos (hoje: R$ " + Math.round(base.por100.sobra) + ")" +
             (s.retorno && (!base.retorno || s.retorno < base.retorno) ? " e o caixa sairia do vermelho no mês " + s.retorno + "." : ".") });
       }
@@ -444,7 +538,7 @@
         { tipo: "custos", curto: "custo menor", cands: [0.9, 0.8, 0.7, 0.6].map(function (f) { var a = custosVezes(f); a._t = 1 - f; return a; }),
           texto: function (a) { return "Cortar o custo fixo de " + moeda(r0.custos) + " pra " + moeda(a.custos) + " por mês"; } },
         { tipo: "teto", curto: "bônus menor", cands: passos(r0.generosidade, Math.max(10, r0.generosidade - 20), -1).map(function (v) { return { generosidade: v, _t: (r0.generosidade - v) / r0.generosidade }; }),
-          texto: function (a) { return "Dividir menos com a rede: teto de " + pct(r0.generosidade) + " pra " + pct(a.generosidade) + " de cada pedido"; } },
+          texto: function (a) { return "Dividir menos com a rede: de " + pct(r0.generosidade) + " pra " + pct(a.generosidade) + " de cada pedido" + (r0.divisao ? ", baixando todos os níveis na mesma proporção" : ""); } },
         { tipo: "kit", curto: "entrada maior", cands: passos(r0.kit, Math.min(2000, r0.kit * 2), 50).map(function (v) { return { kit: v, _t: (v - r0.kit) / r0.kit }; }),
           texto: function (a) { return "Subir a entrada (kit ou pedido mínimo) de R$ " + inteiroBR(r0.kit) + " pra R$ " + inteiroBR(a.kit); } },
         { tipo: "minimo", curto: "compra mínima maior", cands: passos(r0.minimo, Math.min(500, r0.minimo * 2), 10).map(function (v) { return { minimo: v, _t: (v - r0.minimo) / r0.minimo }; }),
@@ -511,7 +605,7 @@
       }
       return { lucro: false, base: base, lista: lista };
     }
-    function pct(v) { return String(Math.round(v * 2) / 2).replace(".", ",") + "%"; }
+    function pct(v) { return String(Math.round(v * 10) / 10).replace(".", ",") + "%"; }
     function inteiroBR(v) { return Math.round(v).toLocaleString("pt-BR"); }
 
     function moeda(v) {
@@ -551,7 +645,19 @@
     // v3 (10/12/2026): igual ao v2, mas a posicao do investimento (que saiu do
     // guiado) leva a MARGEM em %. No v2 essa posicao e ignorada e a margem vem do
     // tipo de produto.
+    // v4 (10/12/2026): teto em decimos (*10, a divisao soma com 0,1) e mais um
+    // campo com a divisao por nivel antes da empresa: "<niveis*10 com ->_
+    // <carreira*10>_<lideres*10>", ou "n" (sem divisao: tabelas do modelo).
     var MOD = ["unilevel", "svd"], ONL = ["sim", "nao"];
+    function codDivisao(d) {
+      if (!d) return "n";
+      return d.niveis.map(function (x) { return Math.round(x * 10); }).join("-") + "_" + Math.round(d.carreira * 10) + "_" + Math.round((d.lideres || 0) * 10);
+    }
+    function lerCodDivisao(t) {
+      var m = /^([0-9]{1,3}(?:-[0-9]{1,3}){0,14})_([0-9]{1,3})_([0-9]{1,3})$/.exec(String(t || ""));
+      if (!m) return null;
+      return { niveis: m[1].split("-").map(function (x) { return +x / 10; }), carreira: +m[2] / 10, lideres: +m[3] / 10 };
+    }
     function itensDe(resp, r) {
       if (resp && resp.custosItens) return Object.assign(custosPadrao(), resp.custosItens);
       // sem custo nenhum: a estrutura enxuta do tamanho da rede (10/12/2026)
@@ -605,11 +711,24 @@
       });
       var emp = get("empresa");
       if (emp) { resp.empresa = String(emp).replace(/\s+/g, " ").trim().slice(0, 60); achou = true; }
+      // divisao por nivel (10/12/2026): niveis=10-5-3 (% de cada nivel, decimal
+      // com ponto), carreira= e lideres= opcionais. Com niveis e sem teto, o
+      // total e a soma
+      var nivBruto = get("niveis");
+      if (nivBruto) {
+        var nv = String(nivBruto).split(/[-;,|\s_]+/).map(parseFloat).filter(function (x) { return isFinite(x) && x >= 0; });
+        if (nv.length) {
+          var num = function (k) { var x = parseFloat(String(get(k) == null ? "" : get(k)).replace(",", ".")); return isFinite(x) ? x : undefined; };
+          resp.divisao = { niveis: nv, carreira: num("carreira"), lideres: num("lideres") };
+          achou = true;
+        }
+      }
       if (!achou) return null;
       // o que faltou fica no padrao: o plano abre completo, direto no resultado
       var c = completar(resp);
       PERGUNTAS.forEach(function (q) { if (resp[q.id] === undefined) resp[q.id] = c[q.id]; });
       ["clientes", "ticket", "comissao", "minimo", "kit", "generosidade", "rede", "margem", "segmento"].forEach(function (k) { resp[k] = c[k]; });
+      if (c.divisao) resp.divisao = c.divisao; else delete resp.divisao;
       if (!resp.custosItens) { resp.custosItens = custosSugeridos(c.rede); resp.custos = somaCustos(resp.custosItens); }
       return resp;
     }
@@ -622,23 +741,27 @@
       add("clientes", r.clientes); add("ticket", r.ticket); add("comissao", r.comissao);
       Q_CUSTOS.itens.forEach(function (it) { add(it.k, Math.round(+itens[it.k] || 0)); });
       add("teto", r.generosidade);
+      if (r.divisao) {
+        add("niveis", r.divisao.niveis.join("-")); add("carreira", r.divisao.carreira);
+        if (r.modelo === "svd") add("lideres", r.divisao.lideres);
+      }
       return q.join("&");
     }
 
     function codificar(resp) {
       var r = completar(resp), itens = itensDe(resp, r);
-      var partes = ["3", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
+      var partes = ["4", Math.max(0, SEG.indexOf(r.segmento)), r.rede, r.novos, r.kit, r.minimo, Math.max(0, MOD.indexOf(r.modelo)),
         r.clientes, Math.round(r.ticket / 10), r.comissao,
         Q_CUSTOS.itens.map(function (it) { return Math.round((+itens[it.k] || 0) / 50); }).join("-"),
-        r.margem, Math.round(r.generosidade * 2)];
+        r.margem, Math.round(r.generosidade * 10), codDivisao(r.divisao)];
       var emp = resp && typeof resp.empresa === "string" ? resp.empresa.trim().slice(0, 60) : "";
       return partes.join(".") + (emp ? "." + encodeURIComponent(emp) : "");
     }
     function decodificar(txt) {
       try {
         var a = String(txt || "").split(".");
-        var v3 = a[0] === "3", v2 = a[0] === "2" || v3;
-        if (!(v2 && a.length >= 13) && !(a[0] === "1" && a.length >= 11)) return null;
+        var v4 = a[0] === "4", v3 = a[0] === "3" || v4, v2 = a[0] === "2" || v3;
+        if (!(v4 && a.length >= 14) && !(!v4 && v2 && a.length >= 13) && !(a[0] === "1" && a.length >= 11)) return null;
         var n = function (i) { var v = Number(a[i]); return isFinite(v) ? v : NaN; };
         var opcao = function (id, v) {
           var q = PERGUNTAS.filter(function (x) { return x.id === id; })[0];
@@ -656,16 +779,18 @@
         };
         if (v2) {
           resp.clientes = n(7); resp.ticket = n(8) * 10; resp.comissao = n(9);
-          resp.generosidade = n(12) / 2;
+          resp.generosidade = n(12) / (v4 ? 10 : 2);
           if (v3 && isFinite(n(11))) resp.margem = n(11);
+          if (v4) { var dv = lerCodDivisao(a[13]); if (dv) resp.divisao = dv; }
         } else {
           resp.generosidade = n(7) / 2; resp.online = ONL[n(8)] || "sim";
         }
-        var emp = a.slice(v2 ? 13 : 11).join(".");
+        var emp = a.slice(v4 ? 14 : v2 ? 13 : 11).join(".");
         if (emp) resp.empresa = decodeURIComponent(emp).replace(/\s+/g, " ").trim().slice(0, 60);
         var c = completar(resp);
         resp.minimo = c.minimo; resp.generosidade = c.generosidade; resp.kit = c.kit; resp.rede = c.rede;
         resp.clientes = c.clientes; resp.ticket = c.ticket; resp.comissao = c.comissao; resp.margem = c.margem;
+        if (c.divisao) resp.divisao = c.divisao; else delete resp.divisao;
         delete resp.online;
         return resp;
       } catch (e) { return null; }
@@ -678,6 +803,7 @@
 
     return { PERGUNTAS: PERGUNTAS, PADRAO: PADRAO, CMV: CMV, NOME_SEGMENTO: NOME_SEGMENTO, CENARIOS: CENARIOS,
              TETO_REF: TETO_REF, tetosDoTeto: tetosDoTeto, tetoRecompra: tetoRecompra,
+             MAX_NIVEIS: MAX_NIVEIS, divisaoPadrao: divisaoPadrao, somaDiv: somaDiv, formatoDoModelo: formatoDoModelo, escalaDiv: escalaDiv,
              custosPadrao: custosPadrao, somaCustos: somaCustos, custosSugeridos: custosSugeridos, SUGESTOES: SUGESTOES, codificar: codificar, decodificar: decodificar,
              deParametros: deParametros, paraParametros: paraParametros, divisao100: divisao100,
              completar: completar, montarPlano: montarPlano, calibrar: calibrar, payout: payout,

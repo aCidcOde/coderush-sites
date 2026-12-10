@@ -223,7 +223,7 @@
   function gravarSalvos(l) { try { localStorage.setItem(CHAVE_SALVOS, JSON.stringify({ planos: l.slice(0, MAX_SALVOS) })); return true; } catch (e) { return false; } }
   function resumoGuiado(p) {
     var W = window.SIMW, r = W.completar(p.resp);
-    return [r.margem + "% de margem", r.modelo === "svd" ? "bônus completo" : "bônus simples", "teto de " + fDec.format(r.generosidade) + "%"].filter(Boolean).join(" · ");
+    return [r.margem + "% de margem", r.modelo === "svd" ? "bônus completo" : "bônus simples", "bônus de até " + fDec.format(r.generosidade) + "% de cada pedido" + (r.divisao ? " em " + r.divisao.niveis.length + (r.divisao.niveis.length === 1 ? " nível" : " níveis") : "")].filter(Boolean).join(" · ");
   }
   function quando(iso) {
     try { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }

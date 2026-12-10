@@ -113,7 +113,7 @@ Navegador automatizado (navigator.webdriver) nao grava.
   function repassa(nome, p) {
     if (typeof nome !== "string" || !VALE.test(nome) || IGNORA.test(nome)) return;
     var d = {};
-    PARAMS.forEach(function (k) { if (p && p[k] != null && p[k] !== "") d[k] = String(p[k]).slice(0, k === "plano" ? 80 : 60); });
+    PARAMS.forEach(function (k) { if (p && p[k] != null && p[k] !== "") d[k] = String(p[k]).slice(0, k === "plano" ? 120 : 60); });
     var chave = nome + JSON.stringify(d), agora = Date.now();
     if (vistos[chave] && agora - vistos[chave] < 10000) return;
     vistos[chave] = agora;

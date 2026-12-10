@@ -22,6 +22,18 @@ return [
     [
         'data' => '2026-12-10',
         'area' => 'site',
+        'titulo' => 'Simulador: bônus por nível — quantos níveis, % de cada um e o total com barra',
+        'porque' => 'Usuário, sobre a pergunta do teto: "a gente tem que falar assim, quantos níveis você quer pagar? [...] Aí você '
+            . 'coloca ali quanto % em cada nível [...] coloca um total embaixo [...] uma barra [...] vai diminuindo todos em '
+            . 'proporção". A pergunta só pedia um % total e o simulador dividia sozinho.',
+        'efeito' => 'A última pergunta virou "Como você divide cada pedido com a rede?": escolhe de 1 a 10 níveis, põe o % de '
+            . 'cada nível (mais carreira e, no completo, prêmios de líderes) e vê o total; a barra do total sobe ou desce '
+            . 'todos juntos, na mesma proporção. Vai direto pras tabelas do motor. Planos, links e prontos sem divisão seguem '
+            . 'com a divisão do modelo (mesmo resultado de antes). Link curto v4 e link da IA com niveis=8-5-3&carreira=4.',
+    ],
+    [
+        'data' => '2026-12-10',
+        'area' => 'site',
         'titulo' => 'Simulador: sem cenários, "Como chegar no lucro" quando dá prejuízo e margem com seletor',
         'porque' => 'Usuário: "cauteloso, provável e otimista tb remove isso. Só deixa o plano que ele configurou. Qdo der '
             . 'prejuízo vamos dar insights de mudanças no plano. Qdo ele clicar já cria o novo e leva ele pra lá [...] a ideia '

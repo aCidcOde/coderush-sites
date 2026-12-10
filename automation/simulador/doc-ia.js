@@ -49,13 +49,13 @@ L(
   "## Como ajudar",
   "",
   "1. Faça perguntas simples, uma de cada vez: o que a empresa vende e a margem do produto, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.",
-  "2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o \"teto\"), como isso se divide entre quem indicou e as gerações acima, e por quê.",
+  "2. Proponha um plano e explique em linguagem simples: quantos níveis ganham bônus, quanto de cada pedido vai para cada nível (de quem indicou para cima) e para a carreira, o total que isso soma (o \"teto\") e por quê.",
   "3. Entregue o link pronto do **modo guiado** (" + W.PERGUNTAS.length + " respostas). É o único modo à vista no site. O **modo avançado** (regra por regra: níveis, títulos, valor do ponto) só se a pessoa pedir.",
   "4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.",
   "",
   "Regras:",
   "- É uma projeção ilustrativa. Não prometa renda nem resultado a ninguém.",
-  "- Use só os parâmetros desta página. Número com ponto decimal (1.5), lista separada por vírgula (8,5,3), ligar/desligar com sim/nao.",
+  "- Use só os parâmetros desta página. Número com ponto decimal (1.5), níveis do modo guiado separados por hífen (8-5-3), lista do modo avançado por vírgula (8,5,3), ligar/desligar com sim/nao.",
   "- Referência: o Plano SVD (plano principal do sistema) distribui no máximo 25% de cada recompra e 36,7% do kit de entrada. Tetos muito acima disso costumam não fechar a conta.",
   "- O link abre o simulador depois de um cadastro rápido (nome e WhatsApp). Avise a pessoa.",
   ""
@@ -70,6 +70,14 @@ L("| `empresa` | Nome da empresa (vira o nome do plano) | texto | — |");
 Q.forEach((q) => {
   if (q.tipo === "clientes") {
     q.itens.forEach((it) => L("| `" + it.k + "` | " + celula(it.rot) + " | " + it.min + " a " + it.max + " | " + it.padrao + " |"));
+    return;
+  }
+  if (q.tipo === "divisao") {
+    // divisao por nivel (10/12/2026): niveis + carreira (+ lideres) e o total
+    L("| `niveis` | " + celula(q.titulo) + " — % de cada pedido para cada nível, do 1º (quem indicou) para cima, separados por hífen | até " + W.MAX_NIVEIS + " níveis, cada um de 0.5 a 30 (decimal com ponto) | divisão do modelo |");
+    L("| `carreira` | Carreira: % máximo de cada pedido para quem tem título (0 desliga) | 0 a 30 | na proporção do modelo |");
+    L("| `lideres` | Só no modelo completo: % para liderança e fundo de conquistas | 0 a 30 | na proporção do modelo |");
+    L("| `teto` | Total de cada pedido que vira bônus. Sem `niveis`, é dividido como no modelo; com `niveis`, os níveis sobem ou descem juntos até ele | " + q.min + " a " + q.max + " (%) | soma dos níveis (sem eles, " + W.PADRAO.generosidade + ") |");
     return;
   }
   if (q.tipo === "custos") {
@@ -88,9 +96,11 @@ Q.forEach((q) => {
   // tipo de produto: opcional desde 10/12/2026 (a margem e a pergunta)
   if (q.id === "margem") L("| `segmento` | Tipo de produto (opcional). Sem `margem`, vale a margem média dele; `digital` também tira o frete | `digital`, `cosmeticos`, `suplementos`, `moda`, `alimentos` ou `outro` | cosmeticos |");
 });
-const ex1 = W.deParametros((k) => ({ empresa: "Bela Cosméticos", margem: "78", segmento: "cosmeticos", rede: "40", novos: "30", kit: "300", minimo: "150", modelo: "simples", clientes: "3", ticket: "200", comissao: "25", custos: "18000", teto: "22" }[k]));
+const ex1 = W.deParametros((k) => ({ empresa: "Bela Cosméticos", margem: "78", segmento: "cosmeticos", rede: "40", novos: "30", kit: "300", minimo: "150", modelo: "simples", clientes: "3", ticket: "200", comissao: "25", custos: "18000", niveis: "8-5-3-2", carreira: "4" }[k]));
 L("", "Exemplo:", "", "`" + SITE + "/simulador/guiado/?" + W.paraParametros(ex1).replace(/&(equipe|aluguel|sistema|marketing|operacional)=[^&]*/g, "") + "&custos=18000`", "");
-L("O teto (`teto`) é a parte de cada pedido que pode virar bônus para a rede. No modelo simples ela se divide assim (pedido de R$ 100, teto de 25%): quem indicou R$ 5,50, 2ª geração R$ 4,17, 3ª R$ 3,50, 4ª R$ 2,83, 5ª R$ 2,17, 6ª R$ 1,33 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.", "");
+const dv = W.divisaoPadrao("unilevel", 25), brl = (v) => "R$ " + v.toFixed(2).replace(".", ",");
+L("No exemplo, cada pedido paga 8% a quem indicou, 5% ao 2º nível, 3% ao 3º, 2% ao 4º e até 4% de carreira: 22% no total (o teto). Sem `niveis`, o simulador usa a divisão do modelo; no simples, com teto de 25%, um pedido de R$ 100 paga: " +
+  dv.niveis.map((x, i) => (i === 0 ? "quem indicou " : (i + 1) + "º nível ") + brl(x)).join(", ") + " e carreira até " + brl(dv.carreira) + ". A comissão da venda para clientes (`comissao`) é separada do teto.", "");
 
 // ------------------------------------------------------------------ avancado
 L(

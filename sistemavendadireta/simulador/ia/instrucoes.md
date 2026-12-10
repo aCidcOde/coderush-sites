@@ -6,13 +6,13 @@
 ## Como ajudar
 
 1. Faça perguntas simples, uma de cada vez: o que a empresa vende e a margem do produto, preço do kit (ou pedido mínimo) de entrada, compra mínima por mês, quantos revendedores tem hoje, quantos espera trazer por mês, se os revendedores vendem para clientes finais e o custo fixo da empresa.
-2. Proponha um plano e explique em linguagem simples: quanto de cada pedido vai para a rede (o "teto"), como isso se divide entre quem indicou e as gerações acima, e por quê.
+2. Proponha um plano e explique em linguagem simples: quantos níveis ganham bônus, quanto de cada pedido vai para cada nível (de quem indicou para cima) e para a carreira, o total que isso soma (o "teto") e por quê.
 3. Entregue o link pronto do **modo guiado** (9 respostas). É o único modo à vista no site. O **modo avançado** (regra por regra: níveis, títulos, valor do ponto) só se a pessoa pedir.
 4. Se a pessoa já tem um plano, ela pode te mandar o link dele: os parâmetros são os mesmos desta página. Parta dele e devolva um link novo a cada mudança.
 
 Regras:
 - É uma projeção ilustrativa. Não prometa renda nem resultado a ninguém.
-- Use só os parâmetros desta página. Número com ponto decimal (1.5), lista separada por vírgula (8,5,3), ligar/desligar com sim/nao.
+- Use só os parâmetros desta página. Número com ponto decimal (1.5), níveis do modo guiado separados por hífen (8-5-3), lista do modo avançado por vírgula (8,5,3), ligar/desligar com sim/nao.
 - Referência: o Plano SVD (plano principal do sistema) distribui no máximo 25% de cada recompra e 36,7% do kit de entrada. Tetos muito acima disso costumam não fechar a conta.
 - O link abre o simulador depois de um cadastro rápido (nome e WhatsApp). Avise a pessoa.
 
@@ -39,13 +39,16 @@ Base: `https://sistemavendadireta.com.br/simulador/guiado/?` + parâmetros. O pl
 | `sistema` | Sistema e tecnologia (plataforma, loja, ferramentas), R$ por mês | 0 a 10000 | 1500 |
 | `marketing` | Marketing (anúncios, eventos, material), R$ por mês | 0 a 40000 | 5000 |
 | `operacional` | Custo operacional (contador, atendimento, logística fixa), R$ por mês | 0 a 20000 | 2500 |
-| `teto` | Quanto de cada pedido você divide com a rede? | 5 a 50 (%) | 20 |
+| `niveis` | Como você divide cada pedido com a rede? — % de cada pedido para cada nível, do 1º (quem indicou) para cima, separados por hífen | até 10 níveis, cada um de 0.5 a 30 (decimal com ponto) | divisão do modelo |
+| `carreira` | Carreira: % máximo de cada pedido para quem tem título (0 desliga) | 0 a 30 | na proporção do modelo |
+| `lideres` | Só no modelo completo: % para liderança e fundo de conquistas | 0 a 30 | na proporção do modelo |
+| `teto` | Total de cada pedido que vira bônus. Sem `niveis`, é dividido como no modelo; com `niveis`, os níveis sobem ou descem juntos até ele | 1 a 50 (%) | soma dos níveis (sem eles, 20) |
 
 Exemplo:
 
-`https://sistemavendadireta.com.br/simulador/guiado/?empresa=Bela%20Cosm%C3%A9ticos&margem=78&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=150&modelo=simples&clientes=3&ticket=200&comissao=25&teto=22&custos=18000`
+`https://sistemavendadireta.com.br/simulador/guiado/?empresa=Bela%20Cosm%C3%A9ticos&margem=78&segmento=cosmeticos&rede=40&novos=30&kit=300&minimo=150&modelo=simples&clientes=3&ticket=200&comissao=25&teto=22&niveis=8-5-3-2&carreira=4&custos=18000`
 
-O teto (`teto`) é a parte de cada pedido que pode virar bônus para a rede. No modelo simples ela se divide assim (pedido de R$ 100, teto de 25%): quem indicou R$ 5,50, 2ª geração R$ 4,17, 3ª R$ 3,50, 4ª R$ 2,83, 5ª R$ 2,17, 6ª R$ 1,33 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.
+No exemplo, cada pedido paga 8% a quem indicou, 5% ao 2º nível, 3% ao 3º, 2% ao 4º e até 4% de carreira: 22% no total (o teto). Sem `niveis`, o simulador usa a divisão do modelo; no simples, com teto de 25%, um pedido de R$ 100 paga: quem indicou R$ 5,50, 2º nível R$ 4,00, 3º nível R$ 3,50, 4º nível R$ 3,00, 5º nível R$ 2,00, 6º nível R$ 1,50 e carreira até R$ 5,50. A comissão da venda para clientes (`comissao`) é separada do teto.
 
 ## Modo avançado (regra por regra)
 

@@ -14,7 +14,7 @@
   var MAX_PLANOS = 6;
   var Q = W.PERGUNTAS;
   var CURTO = { margem: "Margem do produto", rede: "Rede hoje", novos: "Novos por mês", kit: "Entrada",
-    minimo: "Compra mínima", modelo: "Bônus", generosidade: "Teto de bônus", clientes: "Vendas pra clientes",
+    minimo: "Compra mínima", modelo: "Bônus", generosidade: "Bônus por pedido", clientes: "Vendas pra clientes",
     custos: "Custo fixo" };
   var estado = { planos: [], atual: null, tela: "inicio", passo: 0, cenario: "base", voltarPara: null };
 
@@ -68,7 +68,8 @@
     lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     estrela: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
     lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
-    mais: '<path d="M12 5v14M5 12h14"/>'
+    mais: '<path d="M12 5v14M5 12h14"/>',
+    menos: '<path d="M5 12h14"/>'
   };
   function icone(k, cls) {
     return '<svg class="wz-ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.caixa) + "</svg>";
@@ -79,19 +80,24 @@
   function inteiro(v) { return Math.round(v).toLocaleString("pt-BR"); }
   function evento(nome, p) { if (typeof window.gtag === "function") window.gtag("event", nome, p || {}); }
   function b64enc(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-  function pctTxt(v) { return (Math.round(v * 2) / 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
+  function pctTxt(v) { return (Math.round(v * 10) / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
   // sufixo de cada formato de faixa
   var SUFIXO = { pct: " de cada pedido", margem: " de margem", reais: " na entrada", "reais-mes": " por mês" };
   function fmtValor(q, v) { return q.formato === "pct" || q.formato === "margem" ? pctTxt(v) : "R$ " + inteiro(v); }
   function fmtFaixa(q, v) { return fmtValor(q, v) + (SUFIXO[q.formato] || SUFIXO["reais-mes"]); }
   function opcaoDe(q, v) {
-    if (q.tipo === "faixa") return v === undefined ? null : { v: v, rot: fmtFaixa(q, v), icone: q.icone };
+    if (q.tipo === "faixa" || q.tipo === "divisao") return v === undefined ? null : { v: v, rot: fmtFaixa(q, v), icone: q.icone };
     if (q.tipo === "custos") return v === undefined ? null : { v: v, rot: "R$ " + inteiro(v) + " por mês", icone: q.icone };
     if (q.tipo === "clientes") return v === undefined ? null : { v: v, rot: "", icone: q.icone };
     return q.opcoes.filter(function (o) { return o.v === v; })[0] || null;
   }
   // rotulo de uma resposta a partir do plano inteiro (vendas pra clientes junta 3 valores)
   function rotuloDe(q, resp) {
+    if (q.tipo === "divisao") {
+      if (resp[q.id] === undefined) return "—";
+      var cd = W.completar(resp), nn = (cd.divisao || W.formatoDoModelo(cd.modelo)).niveis.length;
+      return pctTxt(cd.generosidade) + " de cada pedido · " + nn + (nn === 1 ? " nível" : " níveis");
+    }
     if (q.tipo === "clientes") {
       var c = W.completar(resp);
       return c.clientes === 0 ? "Sem venda pra clientes"
@@ -201,7 +207,7 @@
       : telaInicio();
     raiz.innerHTML = '<div class="wz-tela">' + html + "</div>";
     if (estado.tela === "resultado") ligarGraficoCaixa();
-    if (estado.tela === "pergunta") { ligarFaixa(); ligarCustos(); ligarClientes(); }
+    if (estado.tela === "pergunta") { ligarFaixa(); ligarCustos(); ligarClientes(); ligarDivisao(); }
   }
 
   // ......................................................................... inicio
@@ -270,7 +276,7 @@
         '<span class="wz-pronto-para">' + esc(s.para) + "</span>" +
         '<span class="wz-pronto-fatos">Margem de ' + c.margem + "% · rede hoje: " + esc(c.rede === 10 ? "até 10" : rotuloResposta("rede", c.rede).toLowerCase()) + " · " +
           esc(rotuloResposta("novos", c.novos).toLowerCase()) + " pessoas novas por mês · entrada de R$ " + inteiro(c.kit) +
-          " · bônus " + (c.modelo === "svd" ? "completo" : "simples") + ", teto de " + pctTxt(c.generosidade) + "</span>" +
+          " · bônus " + (c.modelo === "svd" ? "completo" : "simples") + ", até " + pctTxt(c.generosidade) + " de cada pedido</span>" +
         '<span class="wz-pronto-res">' + icone("ok") + "<strong>Se paga</strong> · " + quando + "</span>" +
         '<span class="wz-salvo-chips">' +
           '<span class="wz-chip">' + icone("cofre") + "R$ " + Math.round(r.por100.sobra) + " de cada R$ 100 pra empresa</span>" +
@@ -485,6 +491,159 @@
     caixa.lerItens = pinta;
   }
 
+  // ------------------------------------------------------ divisao por nivel
+  // Usuario, 10/12/2026: "quantos niveis voce quer pagar? Ai o cara vai falar
+  // 3 niveis. Ai voce coloca ali quanto % em cada nivel ... coloca um total
+  // embaixo ... uma barra ... vai diminuindo todos em proporcao". estado.div
+  // guarda a divisao enquanto a pessoa mexe; o Continuar grava resp.divisao e o
+  // total em resp.generosidade (o resto do simulador le o total).
+  function numBR(v) { return (Math.round(v * 10) / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 }); }
+  function rs2(v) { return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function modeloDiv() { return estado.div.svd ? "svd" : "unilevel"; }
+  function somaDivTela() { return Math.round(W.somaDiv(estado.div, modeloDiv()) * 10) / 10; }
+  function valorDiv(k) { var d = estado.div; return k.charAt(0) === "n" ? d.niveis[+k.slice(1)] : d[k]; }
+  function poeDiv(k, v) { var d = estado.div; if (k.charAt(0) === "n") d.niveis[+k.slice(1)] = v; else d[k] = v; }
+  function minDiv(k) { return k.charAt(0) === "n" ? 0.5 : 0; }
+  // limite de cada pedaco (30%) e do total (o maximo da barra)
+  function limitaDiv(k, v) {
+    var q = Q.filter(function (x) { return x.id === "generosidade"; })[0];
+    var livre = q.max - (somaDivTela() - valorDiv(k));
+    return Math.round(Math.max(minDiv(k), Math.min(30, livre, v)) * 10) / 10;
+  }
+  function linhasDiv() {
+    var d = estado.div;
+    function linha(k, rot, sub, v) {
+      return '<li class="wz-div-l"><label class="wz-div-rot" for="wz-dv-' + k + '"><strong>' + rot + "</strong>" + (sub ? "<span>" + sub + "</span>" : "") + "</label>" +
+        '<span class="wz-step">' +
+          '<button type="button" class="wz-step-b" data-acao="div-passo" data-k="' + k + '" data-d="-1" aria-label="Diminuir ' + rot + '">' + icone("menos") + "</button>" +
+          '<span class="wz-step-v"><input id="wz-dv-' + k + '" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off" value="' + numBR(v) + '" /><i aria-hidden="true">%</i></span>' +
+          '<button type="button" class="wz-step-b" data-acao="div-passo" data-k="' + k + '" data-d="1" aria-label="Aumentar ' + rot + '">' + icone("mais") + "</button>" +
+        "</span></li>";
+    }
+    return d.niveis.map(function (v, i) { return linha("n" + i, (i + 1) + "º nível", i === 0 ? "quem indicou" : "", v); }).join("") +
+      '<li class="wz-div-sep">Além dos níveis</li>' +
+      linha("carreira", "Carreira (títulos)", "o máximo, pra quem tem título", d.carreira) +
+      (d.svd ? linha("lideres", "Prêmios de líderes", "liderança e fundo de conquistas", d.lideres) : "");
+  }
+  function blocoDivisao(q, resp) {
+    var c = W.completar(resp), svd = c.modelo === "svd";
+    var d = c.divisao || W.divisaoPadrao(c.modelo, c.generosidade), n = d.niveis.length;
+    estado.div = { niveis: d.niveis.slice(), carreira: d.carreira, lideres: svd ? d.lideres : 0, svd: svd, guardados: [], snap: null };
+    var marca = '<span class="wz-faixa-marca" style="left:' + ((q.marca.v - q.min) / (q.max - q.min) * 100) + '%">' + esc(q.marca.rot) + "</span>";
+    var nums = [];
+    for (var k = 1; k <= W.MAX_NIVEIS; k++) nums.push(k);
+    return '<div class="wz-div">' +
+      '<div class="wz-div-bloco"><h2 class="wz-div-t" id="wz-div-t1"><span class="wz-div-num" aria-hidden="true">1</span>Quantos níveis você quer pagar?</h2>' +
+        '<div class="wz-div-n" role="radiogroup" aria-labelledby="wz-div-t1">' + nums.map(function (k) {
+          return '<button type="button" role="radio" class="wz-div-nb' + (k === n ? " sel" : "") + '" aria-checked="' + (k === n) + '" data-acao="div-n" data-n="' + k + '">' + k + "</button>";
+        }).join("") + "</div></div>" +
+      '<div class="wz-div-bloco"><h2 class="wz-div-t"><span class="wz-div-num" aria-hidden="true">2</span>Quanto vai pra cada nível?</h2>' +
+        '<p class="wz-sub">Em % do valor de cada pedido que o revendedor faz.</p>' +
+        '<ul class="wz-div-linhas" id="wz-div-linhas">' + linhasDiv() + "</ul></div>" +
+      '<div class="wz-div-bloco wz-div-total"><h2 class="wz-div-t"><span class="wz-div-num" aria-hidden="true">3</span>Total</h2>' +
+        '<p class="wz-div-tot">Você está dividindo <output id="wz-div-tot"></output> de cada pedido</p>' +
+        '<p class="wz-sub" id="wz-div-rs"></p>' +
+        '<div class="wz-faixa-trilho"><input id="wz-div-range" class="wz-range" type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.passo + '" aria-label="Total dividido com a rede, em % de cada pedido" />' + marca + "</div>" +
+        '<div class="wz-faixa-lim"><span>' + q.min + "%</span><span>" + q.max + "%</span></div>" +
+        '<p class="wz-sub">Quer dividir menos ou mais? Puxe a barra: todos os níveis mudam juntos, na mesma proporção.</p>' +
+        '<p class="wz-zona" id="wz-div-zona"></p>' +
+      "</div>" +
+      '<div class="wz-faixa-nota" id="wz-div-nota" aria-live="polite"></div>' +
+    "</div>";
+  }
+  function notaDivisao(tot) {
+    var p = planoAtual(), d = estado.div;
+    var resp = Object.assign({}, p.resp, { generosidade: tot, divisao: { niveis: d.niveis.slice(), carreira: d.carreira, lideres: d.lideres } });
+    var cfg = W.montarPlano(resp), r = W.resumo(cfg, "base"), kit = W.completar(resp).kit, ad = SIM.tetoPorPedido(cfg, "adesao").pct;
+    var sobraMes = r.resultadoMes >= 0
+      ? "sobram <strong>~" + W.moeda(r.resultadoMes) + " por mês</strong> pra empresa, já pagando o custo fixo"
+      : "faltam <strong>~" + W.moeda(-r.resultadoMes) + " por mês</strong> pra pagar o custo fixo";
+    return "<p>Na entrada (kit ou pedido de R$ " + inteiro(kit) + "), quem indicou e a rede acima recebem até <strong>R$ " + rs2(kit * ad / 100) +
+        "</strong>. Só ganha quem comprou no mês, então na prática a rede recebe menos que o total.</p>" +
+      '<p class="wz-previa">No mês 12, com o seu plano: a rede recebe <strong>~' + W.moeda(r.bonusRede) + " por mês</strong> em bônus" +
+        (r.comissaoClientes > 0 ? " (fora " + W.moeda(r.comissaoClientes) + " de comissão nas vendas pros clientes)" : "") + ", " + sobraMes +
+        " e o caixa " + (r.semVermelho ? "<strong>fica positivo desde o mês 1</strong>" : r.retorno ? "<strong>sai do vermelho no mês " + r.retorno + "</strong>" : "<strong>não sai do vermelho em 12 meses</strong>") + ".</p>";
+  }
+  var previaDiv = { raf: 0 };
+  // atualiza total, barra, zona e botoes; `menos` = campo que a pessoa esta digitando (nao reescreve)
+  function pintaDiv(menos) {
+    var d = estado.div, rg = document.getElementById("wz-div-range");
+    if (!d || !rg) return;
+    var tot = somaDivTela(), cor = corTeto(tot);
+    var out = document.getElementById("wz-div-tot");
+    out.textContent = numBR(tot) + "%"; out.style.color = cor;
+    if (!d.snap) rg.value = tot;
+    var vb = Math.min(+rg.max, Math.max(+rg.min, d.snap ? +rg.value : tot));
+    rg.style.setProperty("--wz-pct", ((vb - +rg.min) / (+rg.max - +rg.min) * 100) + "%");
+    rg.style.setProperty("--wz-cor", cor);
+    rg.setAttribute("aria-valuetext", numBR(tot) + "% de cada pedido");
+    var z = document.getElementById("wz-div-zona");
+    z.style.color = cor; z.innerHTML = icone(tot > 27 ? "alerta" : "balanca") + zonaTeto(tot);
+    var mi = W.completar(planoAtual().resp).minimo;
+    document.getElementById("wz-div-rs").innerHTML = "Num pedido de <strong>R$ " + inteiro(mi) + "</strong> (a compra mínima do mês), até <strong>R$ " + rs2(mi * tot / 100) + "</strong> viram bônus.";
+    raiz.querySelectorAll(".wz-div-l input[data-k]").forEach(function (e) {
+      if (e !== menos) e.value = numBR(valorDiv(e.getAttribute("data-k")));
+    });
+    var q = Q.filter(function (x) { return x.id === "generosidade"; })[0];
+    raiz.querySelectorAll(".wz-step-b").forEach(function (b) {
+      var k = b.getAttribute("data-k"), v = valorDiv(k);
+      b.setAttribute("aria-disabled", String(+b.getAttribute("data-d") < 0 ? v <= minDiv(k) : tot >= q.max || v >= 30));
+    });
+    cancelAnimationFrame(previaDiv.raf);
+    previaDiv.raf = requestAnimationFrame(function () {
+      var nota = document.getElementById("wz-div-nota");
+      if (nota && estado.div) nota.innerHTML = notaDivisao(somaDivTela());
+    });
+  }
+  function ligarDivisao() {
+    var caixa = raiz.querySelector(".wz-div"), rg = document.getElementById("wz-div-range");
+    if (!caixa || !rg) return;
+    // barra do total: escala a divisao de quando comecou a puxar (sem acumular arredondamento)
+    rg.addEventListener("input", function () {
+      var d = estado.div;
+      if (!d.snap) d.snap = { niveis: d.niveis.slice(), carreira: d.carreira, lideres: d.lideres };
+      var e = W.escalaDiv(d.snap, +rg.value, modeloDiv(), 0.1);
+      d.niveis = e.niveis; d.carreira = e.carreira; if (d.svd) d.lideres = e.lideres;
+      pintaDiv();
+    });
+    rg.addEventListener("change", function () { estado.div.snap = null; pintaDiv(); });
+    // digitar o % de um nivel
+    caixa.addEventListener("input", function (ev) {
+      var e = ev.target;
+      if (!e.matches || !e.matches("input[data-k]")) return;
+      var v = parseFloat(String(e.value).replace(",", "."));
+      if (!isFinite(v)) return;
+      var k = e.getAttribute("data-k");
+      poeDiv(k, limitaDiv(k, v));
+      estado.div.snap = null;
+      pintaDiv(e);
+    });
+    caixa.addEventListener("change", function (ev) {
+      if (ev.target.matches && ev.target.matches("input[data-k]")) pintaDiv();
+    });
+    pintaDiv();
+  }
+  function mudaNiveis(n) {
+    var d = estado.div, q = Q.filter(function (x) { return x.id === "generosidade"; })[0];
+    // tirou niveis e voltou: os valores de antes voltam
+    while (d.niveis.length > n) d.guardados[d.niveis.length - 1] = d.niveis.pop();
+    while (d.niveis.length < n) {
+      var i = d.niveis.length, ult = d.niveis[i - 1] || 1;
+      d.niveis.push(d.guardados[i] !== undefined ? d.guardados[i] : Math.max(0.5, Math.min(1, ult)));
+    }
+    if (W.somaDiv(d, modeloDiv()) > q.max) {
+      var e = W.escalaDiv(d, q.max, modeloDiv(), 0.1);
+      d.niveis = e.niveis; d.carreira = e.carreira; if (d.svd) d.lideres = e.lideres;
+    }
+    d.snap = null;
+    document.getElementById("wz-div-linhas").innerHTML = linhasDiv();
+    raiz.querySelectorAll(".wz-div-nb").forEach(function (b) {
+      var sel = +b.getAttribute("data-n") === n;
+      b.classList.toggle("sel", sel); b.setAttribute("aria-checked", String(sel));
+    });
+    pintaDiv();
+  }
+
   function telaPergunta() {
     var p = planoAtual(), i = estado.passo, q = Q[i], v = p.resp[q.id];
     var pct = Math.round(i / Q.length * 100);
@@ -518,10 +677,11 @@
           (q.tipo === "faixa" ? blocoFaixa(q, v)
             : q.tipo === "custos" ? blocoCustos(q, p.resp)
             : q.tipo === "clientes" ? blocoClientes(q, p.resp)
+            : q.tipo === "divisao" ? blocoDivisao(q, p.resp)
             : '<div class="wz-opcoes' + (q.opcoes.length > 4 ? " muitas" : "") + '" role="radiogroup" aria-labelledby="wz-q-t">' + opcoes + "</div>") +
           // faixa e custos confirmam o valor do controle; opcao segue com a resposta
           // marcada (escolher ja avanca sozinho — o Continuar serve pra quem voltou)
-          navPasso("voltar", q.tipo === "faixa" ? "confirmar-faixa" : q.tipo === "custos" ? "confirmar-custos" : q.tipo === "clientes" ? "confirmar-clientes" : "proxima",
+          navPasso("voltar", q.tipo === "faixa" ? "confirmar-faixa" : q.tipo === "custos" ? "confirmar-custos" : q.tipo === "clientes" ? "confirmar-clientes" : q.tipo === "divisao" ? "confirmar-divisao" : "proxima",
             q.tipo ? true : v !== undefined) +
         "</section>" + lado +
       "</div>"
@@ -555,6 +715,11 @@
       '<button type="button" class="wz-link" data-acao="inicio">' + icone("lista") + "Meus planos" + (n ? " (" + n + ")" : "") + "</button>" +
       (comNovo ? '<button type="button" class="wz-btn forte" data-acao="do-zero">' + icone("mais") + "Novo plano</button>" : "") +
     "</div>";
+  }
+  // mudou so o total (caminho "bonus menor", dica): a divisao salva acompanha
+  function comDivisao(resp) {
+    if (resp.divisao) { var c = W.completar(resp); if (c.divisao) resp.divisao = c.divisao; }
+    return resp;
   }
   function linkCurto(p) { return location.origin + "/simulador/guiado/#c=" + W.codificar(p.resp); }
 
@@ -825,7 +990,7 @@
         linha("Compra mínima", "carrinho", function () { return null; }, function (r, p) { return esc(rotuloResposta("minimo", p.resp.minimo)); }) +
         linha("Vendas pra clientes", "pessoas", function () { return null; }, function (r, p) { return esc(rotuloDe(Q.filter(function (x) { return x.id === "clientes"; })[0], p.resp)); }) +
         linha("Custo fixo por mês", "predio", function () { return null; }, function (r, p) { return esc(rotuloResposta("custos", W.completar(p.resp).custos)); }) +
-        linha("Teto de bônus", "balanca", function () { return null; }, function (r, p) { return esc(rotuloResposta("generosidade", p.resp.generosidade)); }) +
+        linha("Bônus por pedido", "balanca", function () { return null; }, function (r, p) { return esc(rotuloDe(Q.filter(function (x) { return x.id === "generosidade"; })[0], p.resp)); }) +
         linha("Volta pra rede (de cada R$ 100)", "presente", function () { return null; }, function (r) { return "R$ " + Math.round(r.por100.bonus); }) +
         linha("Sobra pra empresa (de cada R$ 100)", "cofre", function (r) { return Math.round(r.por100.sobra); }, function (r) { return (r.por100.sobra < 0 ? "−" : "") + "R$ " + Math.abs(Math.round(r.por100.sobra)); }, "maior") +
         linha("Revendedores ativos (mês 12)", "pessoas", function (r) { return r.ativos; }, function (r) { return inteiro(r.ativos); }, "maior") +
@@ -864,7 +1029,7 @@
       var cm = caminhosDe(p).lista[+b.getAttribute("data-i")];
       if (!cm) return;
       var nb = p.nome.split(" · ")[0];
-      var np = criarPlano(Object.assign({}, p.resp, cm.alt), nomeUnico(nb + " · " + cm.curto));
+      var np = criarPlano(comDivisao(Object.assign({}, p.resp, cm.alt)), nomeUnico(nb + " · " + cm.curto));
       evento("simw_versao", { de: "caminho-" + cm.tipo });
       eventoResultado(np, "caminho-" + cm.tipo);
       ir("resultado", { atual: np.id, voltarPara: null });
@@ -907,6 +1072,24 @@
       else { ir("nome"); focarEmpresa(); }
     } else if (acao === "ir-pergunta" || acao === "mudar") {
       ir("pergunta", { passo: +b.getAttribute("data-i"), voltarPara: acao === "mudar" ? "resultado" : estado.voltarPara });
+    } else if (acao === "div-n") {
+      mudaNiveis(+b.getAttribute("data-n"));
+    } else if (acao === "div-passo") {
+      if (b.getAttribute("aria-disabled") === "true") return;
+      var kd = b.getAttribute("data-k"), vd = valorDiv(kd), dir = +b.getAttribute("data-d");
+      // anda de 0,5 em 0,5 (de 6,9 vai pra 7 ou 6,5)
+      var nvd = dir > 0 ? Math.floor(vd * 2 + 1e-9) / 2 + 0.5 : Math.ceil(vd * 2 - 1e-9) / 2 - 0.5;
+      poeDiv(kd, limitaDiv(kd, nvd));
+      estado.div.snap = null;
+      pintaDiv();
+    } else if (acao === "confirmar-divisao") {
+      var dd = estado.div, totd = somaDivTela();
+      p.resp.divisao = { niveis: dd.niveis.slice(), carreira: dd.carreira };
+      if (dd.svd) p.resp.divisao.lideres = dd.lideres;
+      p.resp.generosidade = totd;
+      gravar();
+      evento("simw_resposta", { pergunta: "generosidade", valor: numBR(totd) + "% em " + dd.niveis.length + " níveis" });
+      avancar();
     } else if (acao === "confirmar-faixa") {
       var qf = Q[estado.passo], rg = document.getElementById("wz-range");
       p.resp[qf.id] = +rg.value;
@@ -972,7 +1155,7 @@
     } else if (acao === "variar") {
       var d = W.dicas(p.resp)[+b.getAttribute("data-i")];
       if (d && d.alt) {
-        var resp = Object.assign({}, p.resp, d.alt);
+        var resp = comDivisao(Object.assign({}, p.resp, d.alt));
         var nome = nomeUnico(p.nome.split(" · ")[0] + (d.tipo === "bonus" ? " · bônus menor" : d.tipo === "caixa" ? " · mais gente" : " · versão"));
         var nv = criarPlano(resp, nome);
         evento("simw_versao", { de: "dica-" + d.tipo });

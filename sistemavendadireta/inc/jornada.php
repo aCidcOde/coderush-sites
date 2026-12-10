@@ -294,7 +294,7 @@ function jornadaResumo(array $vids, ?string $cadastroEm = null): ?array
             $visitas[$i]['seg'] += (int) ($d['seg'] ?? 0);
         } elseif (isset(JORNADA_MARCOS[$r['nome']])) {
             $visitas[$i]['eventos'][] = ['nome' => (string) $r['nome'], 't' => $t, 'd' => $d];
-            if ($r['nome'] === 'simw_resultado' && !empty($d['plano']) && preg_match('/^[0-9][0-9.\-]{10,79}$/', (string) $d['plano'])) {
+            if ($r['nome'] === 'simw_resultado' && !empty($d['plano']) && preg_match('/^[0-9][0-9.\-_n]{10,119}$/', (string) $d['plano'])) {
                 $planoGuiado = ['t' => $t, 'resultado' => (string) ($d['resultado'] ?? ''), 'codigo' => (string) $d['plano']];
             }
         }
