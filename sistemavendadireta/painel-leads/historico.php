@@ -22,6 +22,19 @@ return [
     [
         'data' => '2026-12-10',
         'area' => 'site',
+        'titulo' => '/sistema-mmn/ repaginada no padrão da home, com planos e bônus e o simulador',
+        'porque' => 'Usuário: "essa página tá meio degradada [...] desatualizada em relação à index. Dá uma repaginada [...] você acha '
+            . 'que ela não tá concorrendo com a outra?". Search Console, 90 dias: as duas aparecem nas mesmas 19 buscas de MMN e a '
+            . 'home ganha quase todas ("sistema mmn": home 16, esta 37); esta teve 1 clique em 90 dias. É destino do grupo MMN dos anúncios.',
+        'efeito' => 'Cabeçalho, rodapé (com CNPJ), conversa com IA, tela real no topo, botão flutuante e rastreio iguais aos da '
+            . 'home. Conteúdo próprio de MMN: recursos com ícone, seção nova "Planos de compensação que o sistema MMN calcula" '
+            . '(8 bônus), cartão do simulador atualizado, 6 telas, IA, cases, integrações, preço, FAQ em sanfona (+1 pergunta), '
+            . 'leitura no blog. Title, H1, URL e as âncoras dos anúncios (#demonstracao, #integracoes, #falar) mantidos. Os '
+            . 'scripts copiados saíram (o do WhatsApp nem rodava) e entrou o zap-tracking: clique sai como pagina-sistema-mmn.',
+    ],
+    [
+        'data' => '2026-12-10',
+        'area' => 'site',
         'titulo' => 'Botão flutuante do WhatsApp só com o ícone e sem caixa vazia no "Por que escolher" no celular',
         'porque' => 'Usuário, no celular: "a imagem não carregou e o WhatsApp tá a palavra. Coloca só um ícone de WhatsApp ali. '
             . 'Não esquece de checar se tá rastreando esse clique". A animação do "Por que escolher" é desligada no celular '
