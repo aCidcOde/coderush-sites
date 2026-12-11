@@ -41,7 +41,11 @@ $promoModalDeadlineLabel = $promoModalDeadline->format('d/m/Y');
 // era lista de recurso terminando em "ecossistema CodeRush no Brasil", jargao
 // interno que desperdicava a posicao mais memoravel do snippet.
 // Agora: prova (10 anos, paises reais) e diferencial (pronto pra operar).
-$seoTitle = 'Sistema de Marketing Multinível e Venda Direta há 10 Anos';
+// 11/12/2026: o title abre com a marca e com venda direta. A home disputava os
+// termos de MMN com a /sistema-mmn/ (19 buscas em comum em 90 dias) e ficava na
+// 2a pagina neles; quem traz clique pra ca e "sistema venda direta" (posicao 3,9).
+// Os termos de MMN ficam com a /sistema-mmn/.
+$seoTitle = 'Sistema Venda Direta: sistema para venda direta e MMN há 10 anos';
 $seoDescription = 'Sistema MMN pronto para operar: rede binária e unilevel, escritório do consultor, '
     . 'loja e financeiro integrados. Clientes no Brasil, Paraguai e Bolívia.';
 $seoOgImage = $seoBase . '/imagens/og-sistema-venda-direta.jpg';

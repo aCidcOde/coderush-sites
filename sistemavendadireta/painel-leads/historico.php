@@ -20,6 +20,17 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-11',
+        'area' => 'site',
+        'titulo' => 'Title da home abre com a marca: "Sistema Venda Direta: sistema para venda direta e MMN há 10 anos"',
+        'porque' => 'Aval do usuário ("sim") à proposta de 10/12. A home e a /sistema-mmn/ disputavam as mesmas 19 buscas de MMN '
+            . '(90 dias); nelas a home ficava na 2ª página ("sistema mmn" 16, "sistema marketing multinivel" 15,8) e quase não '
+            . 'trazia clique. O clique da home vem de "sistema venda direta" (posição 3,9). Title antigo: "Sistema de Marketing '
+            . 'Multinível e Venda Direta há 10 Anos".',
+        'efeito' => 'Medir semana a semana no Search Console: posição de "sistema mmn" e "sistema marketing multinivel" por '
+            . 'página (a /sistema-mmn/ deve subir) e se "sistema venda direta" segue no topo. H1 e description da home iguais.',
+    ],
+    [
         'data' => '2026-12-10',
         'area' => 'site',
         'titulo' => '/sistema-mmn/ repaginada no padrão da home, com planos e bônus e o simulador',
