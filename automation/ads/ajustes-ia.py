@@ -37,6 +37,11 @@ Uso (sempre da pra ensaiar com --dry-run):
   python3 ajustes-ia.py --pesquisa-imagens [--usar=<ids de imagem>] [--tirar=<ids>] [--logo-id=<id do logo>]
         (09/12: so a Pesquisa — imagem do anuncio SEM TEXTO, senao reprova por "texto sobreposto",
         e o logo da empresa na campanha; o --trocar-imagens mexe na PMax junto.)
+  python3 ajustes-ia.py --sem-expansao-url [--campanhas="SVD - Performance MAX,SVD - Promocao Fim de Ano"]
+        (14/12: desliga a expansao de URL final. A exclusao de URL de 07/12 nao segurou: post e loja
+        de cliente em subdominio seguiram recebendo clique. Voltar: --sem-expansao-url --religar)
+  python3 ajustes-ia.py --sem-cpa-alvo [--campanha="SVD - Promocao Fim de Ano"]
+        (14/12: tira o CPA desejado do maximizar conversoes. Voltar: --sem-cpa-alvo --cpa=98.40)
 Negativa e exclusao nao reiniciam o aprendizado do lance. Registre no historico do painel.
 """
 import sys
@@ -139,6 +144,67 @@ def presenca(c):
     c.cli.copy_from(op.update_mask, field_mask_pb2.FieldMask(paths=["geo_target_type_setting.positive_geo_target_type"]))
     c.cli.get_service("CampaignService").mutate_campaigns(customer_id=c.cid, operations=[op])
     print("  gravado")
+
+
+def sem_expansao_url(c):
+    """Expansao de URL final: OPTED_OUT (ou OPTED_IN com --religar).
+
+    A lista asset_automation_settings e regravada inteira, com os outros itens como
+    estavam: a mascara do campo troca a lista toda, e mandar so o item da URL apagaria
+    as demais automacoes (texto gerado, imagem extraida).
+    """
+    from google.protobuf import field_mask_pb2
+    en = c.cli.enums
+    alvo = en.AssetAutomationStatusEnum.OPTED_IN if arg("religar") else en.AssetAutomationStatusEnum.OPTED_OUT
+    tipo = en.AssetAutomationTypeEnum.FINAL_URL_EXPANSION_TEXT_ASSET_AUTOMATION
+    for nome in lista(arg("campanhas", f"{PMAX},{PESQUISA}")):
+        camp = c.campanha(nome)
+        atual = [(s.asset_automation_type, s.asset_automation_status) for r in c.q(
+            f"SELECT campaign.asset_automation_settings FROM campaign WHERE campaign.id = {camp.id}")
+            for s in r.campaign.asset_automation_settings]
+        print(f"{nome}: antes " + ", ".join(f"{t.name}={st.name}" for t, st in atual))
+        novo = [(t, alvo if t == tipo else st) for t, st in atual]
+        if not any(t == tipo for t, _ in novo):
+            novo.append((tipo, alvo))
+        if c.seco:
+            print("  (dry-run) depois " + ", ".join(f"{t.name}={st.name}" for t, st in novo))
+            continue
+        op = c.cli.get_type("CampaignOperation")
+        op.update.resource_name = camp.resource_name
+        for t, st in novo:
+            item = c.cli.get_type("Campaign").AssetAutomationSetting()
+            item.asset_automation_type = t
+            item.asset_automation_status = st
+            op.update.asset_automation_settings.append(item)
+        c.cli.copy_from(op.update_mask, field_mask_pb2.FieldMask(paths=["asset_automation_settings"]))
+        c.cli.get_service("CampaignService").mutate_campaigns(customer_id=c.cid, operations=[op])
+        depois = [(s.asset_automation_type.name, s.asset_automation_status.name) for r in c.q(
+            f"SELECT campaign.asset_automation_settings FROM campaign WHERE campaign.id = {camp.id}")
+            for s in r.campaign.asset_automation_settings]
+        print("  gravado; depois " + ", ".join(f"{t}={st}" for t, st in depois))
+
+
+def sem_cpa_alvo(c):
+    """Maximizar conversoes sem CPA desejado (ou com --cpa=<reais> para voltar)."""
+    from google.protobuf import field_mask_pb2
+    nome = arg("campanha", PESQUISA)
+    camp = c.campanha(nome)
+    r = c.q(f"SELECT campaign.bidding_strategy_type, campaign.maximize_conversions.target_cpa_micros "
+            f"FROM campaign WHERE campaign.id = {camp.id}")[0].campaign
+    if r.bidding_strategy_type.name != "MAXIMIZE_CONVERSIONS":
+        raise SystemExit(f"{nome} nao esta em maximizar conversoes ({r.bidding_strategy_type.name})")
+    novo = int(round(float(arg("cpa", 0)) * 1_000_000))
+    print(f"{nome}: CPA desejado R$ {r.maximize_conversions.target_cpa_micros / 1e6:.2f} -> "
+          + (f"R$ {novo / 1e6:.2f}" if novo else "sem CPA desejado") + (" (dry-run)" if c.seco else ""))
+    if c.seco:
+        return
+    op = c.cli.get_type("CampaignOperation")
+    op.update.resource_name = camp.resource_name
+    op.update.maximize_conversions.target_cpa_micros = novo
+    c.cli.copy_from(op.update_mask, field_mask_pb2.FieldMask(paths=["maximize_conversions.target_cpa_micros"]))
+    c.cli.get_service("CampaignService").mutate_campaigns(customer_id=c.cid, operations=[op])
+    v = c.q(f"SELECT campaign.maximize_conversions.target_cpa_micros FROM campaign WHERE campaign.id = {camp.id}")[0]
+    print(f"  gravado; agora R$ {v.campaign.maximize_conversions.target_cpa_micros / 1e6:.2f}")
 
 
 def excluir_urls(c):
@@ -641,6 +707,10 @@ def main():
         pmax_textos(c); feito = True
     if arg("pesquisa-imagens"):
         pesquisa_imagens(c); feito = True
+    if arg("sem-expansao-url"):
+        sem_expansao_url(c); feito = True
+    if arg("sem-cpa-alvo"):
+        sem_cpa_alvo(c); feito = True
     if not feito:
         print(__doc__)
 

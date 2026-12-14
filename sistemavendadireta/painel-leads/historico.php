@@ -20,6 +20,18 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-14',
+        'area' => 'ads',
+        'titulo' => 'Anúncio só leva para as nossas páginas (sem expansão de URL) e a Pesquisa sem CPA desejado',
+        'porque' => 'Leitura de 07–13/12: a PMax mandou 17 cliques (R$ 30) para a loja de um cliente (subdomínio) e as duas '
+            . 'campanhas seguiam levando para post do blog, apesar da exclusão de URL de 07/12. O CPA desejado de R$ 98,40 '
+            . 'entrou em 09/12 junto com o "aumentar verba" das recomendações (não foi do especialista do Google), e as '
+            . 'exibições da Pesquisa caíram de 50–97 para 13–27 por dia. Usuário: "pode fazer então". AI Max mantido até '
+            . 'a leitura de 21/12, com negativa diária (9 termos de outras empresas negativados hoje).',
+        'efeito' => 'Medir: exibições por dia da Pesquisa voltam a subir? A PMax mantém clique e visita indo só para a home e os '
+            . 'sitelinks? Voltar: ajustes-ia.py --sem-expansao-url --religar e --sem-cpa-alvo --cpa=98.40.',
+    ],
+    [
         'data' => '2026-12-11',
         'area' => 'site',
         'titulo' => 'Title da home abre com a marca: "Sistema Venda Direta: sistema para venda direta e MMN há 10 anos"',

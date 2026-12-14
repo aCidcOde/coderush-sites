@@ -702,6 +702,13 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - O controle que resolve é desligar a expansão: `campaign.asset_automation_settings` com `FINAL_URL_EXPANSION_TEXT_ASSET_AUTOMATION` → OPTED_OUT, na PMax e na Pesquisa. Na PMax o destino passa a ser só a home e os sitelinks. Hoje 92% dos cliques da PMax já caem na home.
 - Levado ao usuário em 14/12. O campo antigo `campaign.url_expansion_opt_out` não existe na v25.
 
+**Aplicado em 14/12** (usuário: "pode fazer então", depois de dizer que tinha receio de desfazer dica do Google):
+- expansão de URL desligada nas duas campanhas (`ajustes-ia.py --sem-expansao-url`; a lista `asset_automation_settings` é regravada inteira, com o texto gerado e a imagem extraída como estavam);
+- Pesquisa sem CPA desejado (`--sem-cpa-alvo`), de volta a como o especialista deixou em 07/12;
+- **AI Max mantido** até a leitura de 21/12, que fecha os 14 dias combinados com o Google. Negativa diária segue.
+- Voltar: `--sem-expansao-url --religar` e `--sem-cpa-alvo --cpa=98.40`.
+- **Como falar com o usuário sobre desfazer recomendação do Google:** ele tem receio de "prejudicar a campanha". Separar o que foi decisão do especialista (respeitar o prazo de teste combinado) do que entrou por botão de recomendação (o CPA veio junto com o "aumentar verba"). Dizer que volta com um clique e o que se perde no aprendizado.
+
 **"Conversation started"** é a conversão do botão de WhatsApp do próprio anúncio. Conta como principal nas duas campanhas e não vira lead no painel: perguntar ao comercial se as conversas chegaram (mensagem pronta "Vi o anúncio do Sistema Venda Direta no Google").
 
 **Relatório diário:**
