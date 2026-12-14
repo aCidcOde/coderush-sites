@@ -684,6 +684,32 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - **Sinal bom:** a visita da PMax sobe de ~24 s, aparece cadastro e a parte do YouTube cai.
 - **Sinal ruim:** tudo igual com os criativos reais. Aí o problema é o público que a PMax compra sem conversão, não a imagem. Levar ao usuário na leitura de 21/12.
 
+### Leitura de 14/12/2026: o AI Max levou todo o custo da Pesquisa, e a exclusão de URL não segura a expansão
+
+**Pesquisa, 07–13/12** (maximizar conversões e AI Max desde 07/12; CPA desejado de R$ 98,40 desde 09/12):
+- R$ 179, 24 cliques, nenhum lead no painel. Só 2 "Conversation started" (WhatsApp do próprio anúncio).
+- **Os 19 cliques com termo visível vieram do AI Max** (`segments.search_term_match_source`: 17 `AI_MAX_BROAD_MATCH` e 2 `AI_MAX_KEYWORDLESS`). As nossas palavras tiveram 17 impressões e nenhum clique. Termos: rd station, lowify, "vendas online", ciss, simplifique, soften, wmc, softcom, appmax, bling, fruitfy, upseller.
+- A semana anterior (30/11–06/12, maximizar cliques, só palavras nossas): R$ 95 em termos, 21 cliques, 2 leads qualificados no painel (03 e 04/12).
+- Impressões por dia caíram de 50–97 para 13–27 desde 10/12, logo depois do CPA desejado de R$ 98,40 que veio junto com o "aumentar verba" de 09/12.
+- **A negativa diária não acompanha:** cada dia aparece outro nome de empresa. Negativados em 14/12: rd station, lowify, ciss, wmc e martins (frase); rd, bling, "vendas online" e "procedimento de vendas" (exata). Copiados para a PMax.
+- **Levado ao usuário em 14/12:** desligar a expansão de termos (`ad_group.ai_max_ad_group_setting.disable_search_term_matching` nos 2 grupos) e tirar o CPA desejado. Trocar o CPA reinicia o aprendizado; a campanha acaba em 31/12.
+
+**Performance Max, 07–13/12:** R$ 145, 358 cliques, 1 lead real no painel (13/12, demonstração, qualificado) e 4 "Conversation started". Em 13/12, 38% das visitas engajadas e 127 s por visita (no 1º dia eram ~24 s).
+
+**A exclusão de URL (`campaign_criterion` WEBPAGE negativo, URL CONTAINS) não segurou a expansão:**
+- posts com `/20` no endereço seguiram recebendo impressão todo dia até 13/12, nas duas campanhas, embora o critério esteja ENABLED desde 07/12;
+- **a expansão sai do domínio e vai para subdomínio de cliente**: a PMax mandou 17 cliques (R$ 30) para a loja de um cliente em `<cliente>.sistemavendadireta.com.br/loja` e mostrou outra loja de cliente. Anúncio nosso levando para loja de cliente.
+- O controle que resolve é desligar a expansão: `campaign.asset_automation_settings` com `FINAL_URL_EXPANSION_TEXT_ASSET_AUTOMATION` → OPTED_OUT, na PMax e na Pesquisa. Na PMax o destino passa a ser só a home e os sitelinks. Hoje 92% dos cliques da PMax já caem na home.
+- Levado ao usuário em 14/12. O campo antigo `campaign.url_expansion_opt_out` não existe na v25.
+
+**"Conversation started"** é a conversão do botão de WhatsApp do próprio anúncio. Conta como principal nas duas campanhas e não vira lead no painel: perguntar ao comercial se as conversas chegaram (mensagem pronta "Vi o anúncio do Sistema Venda Direta no Google").
+
+**Relatório diário:**
+- de 12 a 14/12 o e-mail das 7h falhou ("553 Sender address rejected: not owned by user" e conexão derrubada pela Hostinger). O mesmo envio passou minutos depois; agora o `enviar_email` tenta 4 vezes;
+- "dias sem lead" contava pela data UTC e ignorava lead da noite. Corrigido para o horário de São Paulo.
+
+**Search Console:** a propriedade `sc-domain` inclui os subdomínios dos clientes (logins e lojas), que trazem a maior parte dos cliques. Para o site do SVD, filtrar `page` por `^https://sistemavendadireta\.com\.br/`. O quadro do painel já filtra.
+
 ### Pausar sem desmontar
 
 Pausa longa (04/11 a dezembro de 2026, decisão do usuário): **pausar só a

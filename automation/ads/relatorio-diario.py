@@ -106,9 +106,12 @@ def dias_sem_lead(ref=None):
             # exclui robo e teste: desde 13/10 o clique automatizado fica gravado com
             # status "robo" em vez de apagado, e sem este filtro ele contaria como
             # lead — o alerta de seca ficaria mudo justamente quando so entra robo.
+            # created_at e UTC: lead das 21h de Sao Paulo ja e "amanha" em UTC. Sem o
+            # -3 horas, o relatorio de 14/12/2026 disse "3 dias sem lead" com um
+            # lead das 21h16 de 13/12 no banco.
             ultimo = db.execute(
-                "SELECT MAX(created_at) FROM leads"
-                " WHERE date(created_at) <= ? AND status NOT IN ('robo','teste')",
+                "SELECT MAX(date(created_at, '-3 hours')) FROM leads"
+                " WHERE date(created_at, '-3 hours') <= ? AND status NOT IN ('robo','teste')",
                 [base.isoformat()]).fetchone()[0]
             db.close()
             if ultimo:
@@ -320,15 +323,31 @@ def enviar_email(assunto, corpo, para):
 
     porta = int(e.get("MAIL_PORT", 465))
     ctx = ssl.create_default_context()
-    if porta == 465:
-        with smtplib.SMTP_SSL(e["MAIL_HOST"], porta, timeout=30, context=ctx) as s:
-            s.login(e["MAIL_USERNAME"], e["MAIL_PASSWORD"])
-            s.send_message(msg)
-    else:
-        with smtplib.SMTP(e["MAIL_HOST"], porta, timeout=30) as s:
-            s.starttls(context=ctx)
-            s.login(e["MAIL_USERNAME"], e["MAIL_PASSWORD"])
-            s.send_message(msg)
+
+    def uma_vez():
+        if porta == 465:
+            with smtplib.SMTP_SSL(e["MAIL_HOST"], porta, timeout=30, context=ctx) as s:
+                s.login(e["MAIL_USERNAME"], e["MAIL_PASSWORD"])
+                s.send_message(msg)
+        else:
+            with smtplib.SMTP(e["MAIL_HOST"], porta, timeout=30) as s:
+                s.starttls(context=ctx)
+                s.login(e["MAIL_USERNAME"], e["MAIL_PASSWORD"])
+                s.send_message(msg)
+
+    # A Hostinger recusa as vezes o remetente as 7h ("553 Sender address rejected:
+    # not owned by user", 12 a 14/12/2026) ou derruba a conexao, e o mesmo envio
+    # passa minutos depois. Sem nova tentativa, o relatorio do dia se perdia.
+    import time
+    for tentativa in range(1, 5):
+        try:
+            return uma_vez()
+        except (smtplib.SMTPSenderRefused, smtplib.SMTPServerDisconnected,
+                smtplib.SMTPConnectError, TimeoutError, OSError) as erro:
+            if tentativa == 4:
+                raise
+            print(f"  e-mail falhou ({type(erro).__name__}), nova tentativa em {tentativa * 60} s")
+            time.sleep(tentativa * 60)
 
 
 def enviar_whatsapp(assunto, corpo, destino):
