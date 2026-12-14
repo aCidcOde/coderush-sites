@@ -166,6 +166,72 @@ if ($authed && isset($_POST['renomear_lead'])) {
     exit;
 }
 
+// 14/12/2026 — CONVERSA QUE VEIO DO WHATSAPP DO PROPRIO ANUNCIO. O botao de WhatsApp do
+// anuncio (Pesquisa e Performance Max) abre a conversa direto, sem passar pelo site:
+// nao ha cadastro, gclid nem lead. O Google conta como "Conversation started", mas so o
+// numero; quem e e se virou venda so o comercial sabe. Usuario: "como vamos rastrear
+// esses zaps vindo do google". Registro manual, com a campanha pela mensagem pronta.
+// O telefone fica so aqui no painel: nao vai ao Google nem a analise da IA.
+const ZAP_ANUNCIO_CAMPANHAS = ['pesquisa' => 'Pesquisa', 'pmax' => 'Performance Max', '' => 'Não sei'];
+if ($authed && isset($_POST['registrar_zap_anuncio'])) {
+    $tel = preg_replace('/\D+/', '', (string) ($_POST['telefone'] ?? '')) ?? '';
+    if (strlen($tel) >= 12 && str_starts_with($tel, '55')) {
+        $tel = substr($tel, 2); // guarda como o site: DDD + numero
+    }
+    $nome = mb_substr(trim(strip_tags((string) ($_POST['nome'] ?? ''))), 0, 90);
+    $msg = mb_substr(trim(strip_tags((string) ($_POST['mensagem'] ?? ''))), 0, 500);
+    $camp = (string) ($_POST['campanha'] ?? '');
+    $camp = array_key_exists($camp, ZAP_ANUNCIO_CAMPANHAS) ? $camp : '';
+    $resultado = 'zap_erro';
+    if (strlen($tel) >= 10 && strlen($tel) <= 11) {
+        try {
+            $sp = new DateTimeZone('America/Sao_Paulo');
+            $quando = trim((string) ($_POST['quando'] ?? ''));
+            $dt = $quando !== '' ? new DateTimeImmutable($quando, $sp) : new DateTimeImmutable('now', $sp);
+            if ($dt > new DateTimeImmutable('now', $sp)) {
+                $dt = new DateTimeImmutable('now', $sp);
+            }
+            $db = new PDO('sqlite:' . __DIR__ . '/../storage/leads.sqlite');
+            $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            // mesma pessoa ja no painel (cadastro no site ou registro anterior): nao duplica
+            $ja = $db->prepare("SELECT id FROM leads WHERE substr(replace(telefone_digits, ' ', ''), -11) = ?
+                                 AND status NOT IN ('robo','teste') ORDER BY id DESC LIMIT 1");
+            $ja->execute([substr($tel, -11)]);
+            $existente = (int) $ja->fetchColumn();
+            if ($existente > 0) {
+                header('Location: ./' . abaUrl('funil', ['zap_ja' => $existente]) . '#lead-' . $existente, true, 303);
+                exit;
+            }
+            $fmt = strlen($tel) === 11
+                ? sprintf('(%s) %s-%s', substr($tel, 0, 2), substr($tel, 2, 5), substr($tel, 7))
+                : sprintf('(%s) %s-%s', substr($tel, 0, 2), substr($tel, 2, 4), substr($tel, 6));
+            $db->prepare('INSERT INTO leads (created_at, nome, email, telefone, telefone_digits, origem, servico, mensagem,
+                    utm_source, utm_medium, utm_campaign, status, status_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+               ->execute([
+                   $dt->setTimezone(new DateTimeZone('UTC'))->format('c'),
+                   $nome !== '' ? $nome : '(WhatsApp do anúncio)',
+                   '',
+                   $fmt,
+                   $tel,
+                   'anuncio-whatsapp',
+                   'WhatsApp do anúncio — direto, sem passar pelo site',
+                   $msg,
+                   'google',
+                   'cpc',
+                   $camp,
+                   'novo',
+                   date('c'),
+               ]);
+            $resultado = 'zap_ok';
+        } catch (Throwable $e) {
+            @file_put_contents(__DIR__ . '/../storage/contact-errors.log',
+                sprintf("[%s] registro de WhatsApp do anuncio falhou: %s\n", date('c'), $e->getMessage()), FILE_APPEND);
+        }
+    }
+    header('Location: ./' . abaUrl('funil', [$resultado => 1]), true, 303);
+    exit;
+}
+
 // Exportacao das conversoes offline no formato de upload do Google Ads
 if ($authed && isset($_GET['exportar']) && $_GET['exportar'] === 'ads') {
     $db = new PDO('sqlite:' . __DIR__ . '/../storage/leads.sqlite');
@@ -339,7 +405,8 @@ function textoVendedor(array $lead, ?array $jr, array $envios, array $org): stri
     }
     $l[] = '*Cadastro:* ' . brDateTime($lead['created_at']) . (!empty($lead['servico']) ? ' — ' . preg_replace('/ — .*$/', '', (string) $lead['servico']) : '');
     $l[] = '*Etapa no painel:* ' . (ROTULO_ETAPA[$lead['status']] ?? $lead['status']);
-    $l[] = '*Origem:* ' . $org['rotulo'] . (!empty($lead['utm_campaign']) ? ' · campanha ' . $lead['utm_campaign'] : '');
+    $l[] = '*Origem:* ' . $org['rotulo'] . (!empty($lead['utm_campaign']) && ($lead['origem'] ?? '') !== 'anuncio-whatsapp'
+        ? ' · campanha ' . $lead['utm_campaign'] : '');
     if ($jr) {
         $l[] = '*Entrou por:* ' . ($jr['entrada'] !== '' ? $jr['entrada'] : '—') . ', em ' . jornadaQuando($jr['primeira']) . ', vindo de ' . $jr['origem'];
     } elseif (!empty($org['onde'])) {
@@ -451,6 +518,11 @@ function origemLegivel(array $lead): array
     ];
     $ondeLabel = $paginas[$pagina] ?? ($pagina !== '' ? $pagina : 'não identificada');
 
+    if ($pagina === 'anuncio-whatsapp') {
+        $camp = ZAP_ANUNCIO_CAMPANHAS[(string) ($lead['utm_campaign'] ?? '')] ?? '';
+        return ['rotulo' => 'Google Ads · WhatsApp do anúncio' . ($camp !== '' && $camp !== 'Não sei' ? ' · ' . $camp : ''),
+                'classe' => 'ads', 'onde' => 'direto no WhatsApp, sem passar pelo site'];
+    }
     if (!empty($lead['gclid'])) {
         // 07/12/2026: com a Performance Max e o AI Max no ar, diz QUAL campanha trouxe o
         // lead (click_view, via ga-stats.py). Sem o clique ligado ainda: rotulo antigo.
@@ -825,6 +897,14 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .tab.ativo .badge { background: rgba(252,211,77,.18); color: var(--amber); }
 
     /* barra de filtro: rotulo fixo a esquerda, opcoes agrupadas — nao mistura com o resto */
+    .zap-anuncio { margin: 0 0 18px; border: 1px solid var(--line, #e2e8f0); border-radius: 12px; padding: 10px 14px; }
+    .zap-anuncio summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .zap-anuncio-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
+    .zap-anuncio-form label { display: grid; gap: 4px; font-size: 12px; }
+    .zap-anuncio-form input, .zap-anuncio-form select { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #cbd5e1); background: transparent; color: inherit; min-width: 0; }
+    .zap-anuncio-form option { color: #0f172a; }
+    .zap-anuncio-form .zap-anuncio-msg { grid-column: 1 / -1; }
+    .zap-anuncio-form button { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 8px; border: 0; background: #16a34a; color: #fff; cursor: pointer; }
     .barra-filtro { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px;
       padding: 11px 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 14px; }
     .barra-filtro + .barra-filtro { margin-top: -8px; }
@@ -1802,6 +1882,30 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       </a>
     </div>
 
+    <details class="zap-anuncio">
+      <summary><?= icon('zap') ?> Registrar conversa do WhatsApp do anúncio</summary>
+      <p class="muted">Para quem chamou pelo botão de WhatsApp do próprio anúncio, com a mensagem pronta
+        "Vi o anúncio do Sistema Venda Direta no Google". Essa pessoa não passa pelo site, então só entra aqui se for registrada.
+        O telefone fica só neste painel.</p>
+      <form method="post" class="zap-anuncio-form">
+        <input type="hidden" name="registrar_zap_anuncio" value="1">
+        <label>WhatsApp <input name="telefone" required inputmode="tel" placeholder="+55 11 99999-9999"></label>
+        <label>Nome <input name="nome" maxlength="90" placeholder="como aparece no WhatsApp"></label>
+        <label>Quando chegou <input type="datetime-local" name="quando" value="<?= e((new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d\TH:i')) ?>"></label>
+        <label>Campanha <select name="campanha">
+          <?php foreach (ZAP_ANUNCIO_CAMPANHAS as $k => $rot): ?><option value="<?= e($k) ?>"<?= $k === '' ? ' selected' : '' ?>><?= e($rot) ?></option><?php endforeach; ?>
+        </select></label>
+        <label class="zap-anuncio-msg">Mensagem (se escreveu algo além da pronta) <input name="mensagem" maxlength="500"></label>
+        <button type="submit">Registrar</button>
+      </form>
+    </details>
+    <?php if (!empty($_GET['zap_ok'])): ?>
+      <p class="aviso-refresh">Conversa registrada como lead novo, com origem "WhatsApp do anúncio".</p>
+    <?php elseif (!empty($_GET['zap_ja'])): ?>
+      <p class="aviso-refresh">Esse número já está no painel (lead #<?= (int) $_GET['zap_ja'] ?>). Nada foi duplicado.</p>
+    <?php elseif (!empty($_GET['zap_erro'])): ?>
+      <p class="aviso-refresh">Não deu para registrar: confira o número com DDD.</p>
+    <?php endif; ?>
     <?php if (!empty($_GET['apagado'])): ?>
       <p class="aviso-refresh">Dados do lead apagados (cadastro, percurso e e-mails). Cópias de segurança e dados já enviados ao Google seguem o prazo deles.</p>
     <?php endif; ?>
@@ -1909,7 +2013,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <span class="card-onde"><?= $org['onde'] === 'não identificada' ? 'página de entrada não identificada' : 'na ' . e($org['onde']) ?></span>
                 </p>
                 <div class="card-tags">
-                  <?php if (!empty($lead['utm_campaign'])): ?><span class="mini-tag"><?= e($lead['utm_campaign']) ?></span><?php endif; ?>
+                  <?php if (!empty($lead['utm_campaign']) && ($lead['origem'] ?? '') !== 'anuncio-whatsapp'): ?><span class="mini-tag"><?= e($lead['utm_campaign']) ?></span><?php endif; ?>
                   <?php if (!empty($lead['sim_faturamento'])): ?><span class="mini-tag">simulou <?= e($lead['sim_faturamento']) ?></span><?php endif; ?>
                   <?php
                   // 02/12/2026: "salva isso no lead pra gente saber que ele levou a conversa

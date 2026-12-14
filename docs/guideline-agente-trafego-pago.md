@@ -709,6 +709,8 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 - Voltar: `--sem-expansao-url --religar` e `--sem-cpa-alvo --cpa=98.40`.
 - **Como falar com o usuário sobre desfazer recomendação do Google:** ele tem receio de "prejudicar a campanha". Separar o que foi decisão do especialista (respeitar o prazo de teste combinado) do que entrou por botão de recomendação (o CPA veio junto com o "aumentar verba"). Dizer que volta com um clique e o que se perde no aprendizado.
 
+**Rastrear o WhatsApp do anúncio (14/12):** o comercial registra cada conversa no funil do painel ("Registrar conversa do WhatsApp do anúncio"). Vira lead com `origem = anuncio-whatsapp`, `utm_source = google`, `utm_medium = cpc` e `utm_campaign` = `pesquisa`, `pmax` ou vazio. Na leitura, somar esses leads aos do site por campanha. Os "Conversation started" do Ads, por dia do clique, ajudam a achar a campanha de quem foi registrado sem ela. **Não** mandar o telefone ao Google (conversão otimizada para leads), por causa da regra de dado pessoal. Em 08–12/12 foram 6 conversas (Pesquisa em 08 e 10/12; PMax 3 em 11/12 e 1 em 12/12). 5 foram registradas (#83 a #87), e uma era de alguém procurando revendedor na região, ou seja, consumidor, não empresa.
+
 **"Conversation started"** é a conversão do botão de WhatsApp do próprio anúncio. Conta como principal nas duas campanhas e não vira lead no painel: perguntar ao comercial se as conversas chegaram (mensagem pronta "Vi o anúncio do Sistema Venda Direta no Google").
 
 **Relatório diário:**

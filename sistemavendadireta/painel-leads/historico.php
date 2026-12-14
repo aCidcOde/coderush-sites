@@ -21,6 +21,17 @@ Campos:
 return [
     [
         'data' => '2026-12-14',
+        'area' => 'painel',
+        'titulo' => 'Funil: registrar conversa que veio do WhatsApp do próprio anúncio',
+        'porque' => 'Usuário mandou 5 conversas com "Vi o anúncio do Sistema Venda Direta no Google" e perguntou "como vamos '
+            . 'rastrear esses zaps vindo do google". O botão do anúncio abre o WhatsApp direto: sem site, sem cadastro, sem gclid. '
+            . 'O Google conta "Conversation started" (6 em 08–12/12), mas não diz quem é nem se virou venda.',
+        'efeito' => 'Formulário no topo do funil (número, nome, quando, campanha, mensagem). Vira lead "novo" com origem '
+            . '"Google Ads · WhatsApp do anúncio", entra nos próximos passos e não duplica quem já está no painel. Telefone fica só no '
+            . 'painel. As 5 conversas dos prints foram registradas (#83 a #87); só a de 11/12 tem dia e campanha certos (PMax).',
+    ],
+    [
+        'data' => '2026-12-14',
         'area' => 'ads',
         'titulo' => 'Anúncio só leva para as nossas páginas (sem expansão de URL) e a Pesquisa sem CPA desejado',
         'porque' => 'Leitura de 07–13/12: a PMax mandou 17 cliques (R$ 30) para a loja de um cliente (subdomínio) e as duas '
