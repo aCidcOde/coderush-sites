@@ -1,0 +1,27 @@
+{
+  "mode": "pauta",
+  "date": "2026-12-15",
+  "timezone": "America/Sao_Paulo",
+  "focus": "php",
+  "startedAt": "2026-12-15T07:17:06.536Z",
+  "aiProvider": "pauta",
+  "sites": [
+    {
+      "siteId": "sistemavendadireta",
+      "ok": true,
+      "theme": "como montar uma operacao de marketing multinivel do zero",
+      "angle": "MMN",
+      "warning": null,
+      "temasLivres": 8,
+      "research": {
+        "used": 0,
+        "skipped": false,
+        "errors": []
+      },
+      "pauta": "automation/blog-bot/out/sistemavendadireta/2026-12-15/pauta.md"
+    }
+  ],
+  "duplications": [],
+  "finishedAt": "2026-12-15T07:17:08.564Z",
+  "ok": true
+}

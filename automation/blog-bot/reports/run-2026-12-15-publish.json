@@ -1,0 +1,57 @@
+{
+  "mode": "publish",
+  "date": "2026-12-15",
+  "timezone": "America/Sao_Paulo",
+  "focus": "php",
+  "startedAt": "2026-12-15T07:23:07.168Z",
+  "aiProvider": "claude-code",
+  "sites": [
+    {
+      "siteId": "sistemavendadireta",
+      "ok": true,
+      "aiUsed": true,
+      "aiProvider": "claude-code",
+      "warning": null,
+      "temasLivres": 8,
+      "angle": "MMN",
+      "theme": "como montar uma operacao de marketing multinivel do zero",
+      "research": {
+        "used": 0,
+        "skipped": false,
+        "errors": []
+      },
+      "outputPath": "automation/blog-bot/out/sistemavendadireta/2026-12-15/montar-operacao-marketing-multinivel-zero.json",
+      "markdownPath": "automation/blog-bot/out/sistemavendadireta/2026-12-15/montar-operacao-marketing-multinivel-zero.md",
+      "publishResult": {
+        "target": "files",
+        "postPath": "sistemavendadireta/2026/12/15/montar-operacao-marketing-multinivel-zero/index.php",
+        "homeUpdated": true,
+        "blogUpdated": true,
+        "sitemapUpdated": true,
+        "robotsUpdated": false,
+        "coverSource": "arte-claude-code",
+        "coverAlt": "Como montar uma operação de marketing multinível do zero",
+        "coverLeakage": null
+      },
+      "lint": {
+        "ok": true,
+        "skipped": false,
+        "targets": [
+          "sistemavendadireta/index.php",
+          "sistemavendadireta/blog/index.php",
+          "sistemavendadireta/2026/12/15/montar-operacao-marketing-multinivel-zero/index.php"
+        ]
+      }
+    }
+  ],
+  "duplications": [],
+  "relatedRefresh": {
+    "touched": 10,
+    "unchanged": 146,
+    "errors": [],
+    "totalCards": 146,
+    "totalFiles": 156
+  },
+  "finishedAt": "2026-12-15T07:23:09.673Z",
+  "ok": true
+}

@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-15",
+  "siteId": "sistemavendadireta",
+  "postType": "vendas-diretas-processos",
+  "focus": "php",
+  "theme": "como montar uma operacao de marketing multinivel do zero",
+  "angle": "MMN",
+  "slug": "montar-operacao-marketing-multinivel-zero",
+  "title": "Sistema Venda Direta: PHP aplicado a MMN",
+  "description": "A ordem das decisões para abrir uma operação de MMN: margem, plano de comissão, ativação, sistema e um lançamento controlado.",
+  "sources": [],
+  "status": "draft",
+  "generatedAt": "2026-12-15T04:23:07-03:00",
+  "model": "claude-code",
+  "content": {
+    "eyebrow": "Guia de implantação",
+    "headline": "Como montar uma operação de marketing multinível do zero",
+    "summary": "A ordem das decisões para abrir uma operação de MMN: margem, plano de comissão, ativação, sistema e um lançamento controlado.",
+    "answerBox": {
+      "question": "Por onde começar uma operação de marketing multinível do zero?",
+      "answer": "Comece pelo produto e pela margem, porque é dela que sai a comissão. Depois desenhe o plano de compensação e teste se ele fecha a conta antes do primeiro cadastro. Só então escolha o sistema de venda direta, ligue pagamento, nota fiscal e frete e lance com poucos consultores."
+    },
+    "tldr": [
+      "A comissão sai da margem do produto, então ela vem primeiro.",
+      "Teste o plano de compensação antes de cadastrar o primeiro consultor.",
+      "Lance com um grupo pequeno e ajuste o plano pelo uso real."
+    ],
+    "sections": [
+      {
+        "type": "prose",
+        "title": "Por que a margem vem antes do plano de comissão",
+        "body": "Quem monta uma operação de marketing multinível do zero costuma começar pelo plano de carreira, porque é a parte que anima a rede. A ordem que se sustenta é outra. Toda comissão e todo bônus saem do preço de um produto que alguém comprou para usar. Antes de pensar em níveis, responda três perguntas: quanto sobra de cada venda depois de custo, imposto e frete; se o consumidor compraria de novo sem participar da rede; e com que frequência ele recompra. Um suplemento de uso diário tende a sustentar um plano que paga sobre a recompra mensal; um produto que se compra uma vez por ano, dificilmente. Se a receita depende mais da entrada de gente do que do produto vendido, o desenho nasceu errado, e nenhum sistema conserta isso."
+      },
+      {
+        "type": "list",
+        "title": "A ordem das decisões, do produto ao lançamento",
+        "items": [
+          "Produto e margem: quanto de cada venda pode virar comissão sem apertar o caixa.",
+          "Plano de compensação: poucos bônus, regra clara e a conta testada mês a mês.",
+          "Entrada e ativação: o kit inicial e a compra mínima mensal que libera os bônus.",
+          "Sistema de venda direta que calcula o seu plano e mostra a rede ao consultor.",
+          "Pagamento, nota fiscal e frete ligados ao sistema, com cada pedido rastreado por consultor.",
+          "Lançamento com um grupo pequeno, antes de abrir o cadastro para todos."
+        ]
+      },
+      {
+        "type": "callout",
+        "body": "Uma pergunta ajuda a medir se o projeto está pronto: se toda a rede ativasse e batesse a meta no mesmo mês, quanto do faturamento iria para bônus? Se ninguém na empresa sabe responder, o plano ainda não deveria ir ao ar. Vale uma conversa para fazer essa conta com quem já fecha comissão de rede, antes do primeiro cadastro.",
+        "ctaLabel": "Solicite um orçamento",
+        "ctaHref": "#contato"
+      },
+      {
+        "type": "prose",
+        "title": "O sistema entra depois do plano, mas antes do primeiro bônus",
+        "body": "Com o plano desenhado, a escolha do software para MMN fica objetiva: ele precisa calcular as regras que você definiu, não uma versão aproximada delas. Leve para a conversa com fornecedores casos concretos de comissionamento MMN: o consultor que não ativou no mês (o bônus dele sobe para o próximo ativo ou fica com a empresa?), o pedido devolvido depois do fechamento, a graduação que depende de meta por linha. Um CRM para venda direta organiza contatos, mas não fecha comissão; isso é papel do sistema de marketing multinível. Exija também que o plano mude sem programador, porque nos primeiros meses ele costuma ser ajustado conforme a rede reage. No Sistema Venda Direta, percentuais, níveis e metas são configurados no painel, e o simulador de plano do site mostra mês a mês quanto vai para a rede e em que mês o caixa sai do vermelho."
+      },
+      {
+        "type": "cta-inline",
+        "body": "Se você já tem produto e um rascunho de plano, dá para ver como ele ficaria configurado no sistema.",
+        "ctaLabel": "Solicite um orçamento",
+        "ctaHref": "#contato"
+      },
+      {
+        "type": "prose",
+        "title": "O que evitar nos primeiros meses",
+        "body": "Algumas armadilhas são comuns no começo. Copiar o plano de uma empresa conhecida é a primeira: a margem, o produto e a recompra dela não são os seus. Lançar com bônus demais é outra, porque cada bônus é uma regra que precisa ser explicada ao consultor e conferida no fechamento, e acrescentar depois é mais fácil do que retirar. Também pesa pagar os primeiros fechamentos em planilha e deixar o software para vendas diretas para depois: quando a rede cresce, migrar a genealogia com a posição de cada distribuidor vira projeto. Prefira abrir com um grupo pequeno, rodar alguns fechamentos e conferir se cada consultor entende o próprio extrato. E deixe promessa de ganho fora do material de recrutamento. Para olhar o seu cenário, a equipe está no contato."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Preciso de um software para MMN desde o primeiro consultor?",
+        "a": "Para testar o produto com poucos revendedores, sem pagar bônus, uma planilha pode servir. A partir do primeiro bônus pago, um sistema de comissionamento para MMN passa a fazer diferença: ele registra a rede, rastreia cada pedido por consultor e fecha a comissão sem conta manual."
+      },
+      {
+        "q": "Qual plano de compensação escolher para começar uma operação de MMN?",
+        "a": "Um plano simples, que o consultor entenda e que a empresa consiga pagar mesmo no mês em que toda a rede bate a meta. Planos baseados em unilevel e carreira costumam fechar a conta com mais facilidade e deixam o plano de carreira MMN crescer aos poucos, com títulos novos."
+      },
+      {
+        "q": "O que um software para empresa de venda direta no Brasil precisa ter?",
+        "a": "Rede e comissão calculadas no mesmo lugar, loja com venda rastreada pelo link do consultor, escritório virtual com rede e extrato, e integração com pagamento, nota fiscal e frete. Também vale exigir que o plano mude por configuração no painel, sem depender de programador."
+      },
+      {
+        "q": "Como saber se um plano de comissão de MMN é sustentável?",
+        "a": "Simule antes de lançar: informe entrada, compra mínima, percentual por nível, custo fixo e imposto, e veja mês a mês quanto vai para a rede e quanto sobra para a empresa. Se o resultado depende de cadastro novo, e não de recompra, o plano precisa mudar."
+      }
+    ]
+  }
+}

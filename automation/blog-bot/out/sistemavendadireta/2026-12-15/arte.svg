@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#040c1e"/>
+      <stop offset="0.55" stop-color="#061633"/>
+      <stop offset="1" stop-color="#0b3a8a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="960" cy="340" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#004aad" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#004aad" stop-opacity="0"/>
+    </radialGradient>
+    <!-- planta tecnica: grade que some para a esquerda, onde entra o titulo -->
+    <pattern id="grade" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40,0 L0,0 L0,40" fill="none" stroke="#7cb8ff" stroke-opacity="0.11" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="fadeX" x1="640" y1="0" x2="940" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="mascaraGrade" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="630">
+      <rect width="1200" height="630" fill="url(#fadeX)"/>
+    </mask>
+    <linearGradient id="chao" x1="680" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7cb8ff" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#7cb8ff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#7cb8ff" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="laje" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d4f99"/>
+      <stop offset="1" stop-color="#12356b"/>
+    </linearGradient>
+    <radialGradient id="no" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#7cb8ff"/>
+      <stop offset="1" stop-color="#004aad"/>
+    </radialGradient>
+    <filter id="brilho" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- fundo calmo e escuro na esquerda -->
+  <rect width="1200" height="630" fill="url(#fundo)"/>
+  <rect width="1200" height="630" fill="url(#halo)"/>
+  <rect width="1200" height="630" fill="url(#grade)" mask="url(#mascaraGrade)"/>
+
+  <!-- chao e terreno -->
+  <rect x="680" y="526" width="520" height="2" fill="url(#chao)"/>
+  <g stroke="#7cb8ff" stroke-opacity="0.22" stroke-width="1.2" stroke-linecap="round">
+    <path d="M792,532 L782,544 M808,532 L798,544 M824,532 L814,544 M840,532 L830,544 M856,532 L846,544 M872,532 L862,544 M888,532 L878,544 M904,532 L894,544 M920,532 L910,544 M936,532 L926,544 M952,532 L942,544 M968,532 L958,544 M984,532 L974,544 M1000,532 L990,544 M1016,532 L1006,544 M1032,532 L1022,544 M1048,532 L1038,544 M1064,532 L1054,544 M1080,532 L1070,544 M1096,532 L1086,544 M1112,532 L1102,544 M1128,532 L1118,544 M1144,532 L1134,544 M1160,532 L1150,544 M1176,532 L1166,544"/>
+  </g>
+
+  <!-- cota da fundacao, como em planta -->
+  <g stroke="#7cb8ff" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round">
+    <line x1="780" y1="574" x2="1118" y2="574"/>
+    <line x1="780" y1="564" x2="780" y2="584"/>
+    <line x1="1118" y1="564" x2="1118" y2="584"/>
+    <line x1="774" y1="580" x2="786" y2="568"/>
+    <line x1="1112" y1="580" x2="1124" y2="568"/>
+    <line x1="780" y1="530" x2="780" y2="560" stroke-dasharray="3 4"/>
+    <line x1="1118" y1="530" x2="1118" y2="560" stroke-dasharray="3 4"/>
+  </g>
+
+  <!-- fundacao: produto e margem, a primeira coisa construida -->
+  <rect x="780" y="500" width="338" height="26" rx="2" fill="url(#laje)" stroke="#7cb8ff" stroke-opacity="0.6" stroke-width="1.5"/>
+  <rect x="780" y="499" width="338" height="2.5" fill="#ffffff" fill-opacity="0.55"/>
+
+  <!-- pilares: a primeira camada apoiada na fundacao -->
+  <g stroke="#7cb8ff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round">
+    <line x1="812" y1="460" x2="812" y2="499"/>
+    <line x1="882" y1="460" x2="882" y2="499"/>
+    <line x1="952" y1="460" x2="952" y2="499"/>
+    <line x1="1022" y1="460" x2="1022" y2="499"/>
+    <line x1="1092" y1="460" x2="1092" y2="499"/>
+  </g>
+
+  <!-- estrutura ja montada: colunas, vigas e contraventamento numa direcao so -->
+  <g stroke="#7cb8ff" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round">
+    <line x1="812" y1="450" x2="1092" y2="450"/>
+    <line x1="812" y1="450" x2="812" y2="372"/>
+    <line x1="882" y1="450" x2="882" y2="372"/>
+    <line x1="952" y1="450" x2="952" y2="372"/>
+    <line x1="1022" y1="450" x2="1022" y2="372"/>
+    <line x1="1092" y1="450" x2="1092" y2="372"/>
+    <line x1="812" y1="372" x2="882" y2="372"/>
+    <line x1="952" y1="372" x2="1092" y2="372"/>
+    <line x1="812" y1="450" x2="882" y2="372" stroke-opacity="0.45"/>
+    <line x1="952" y1="450" x2="1022" y2="372" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- proxima camada: so planejada, tracejada -->
+  <g stroke="#7cb8ff" stroke-opacity="0.38" stroke-width="1.6" stroke-dasharray="5 6" stroke-linecap="round" fill="none">
+    <line x1="882" y1="372" x2="952" y2="372"/>
+    <line x1="812" y1="362" x2="812" y2="304"/>
+    <line x1="882" y1="362" x2="882" y2="304"/>
+    <line x1="952" y1="362" x2="952" y2="314"/>
+    <line x1="1022" y1="362" x2="1022" y2="304"/>
+    <line x1="1092" y1="362" x2="1092" y2="304"/>
+    <line x1="822" y1="294" x2="872" y2="294"/>
+    <line x1="892" y1="294" x2="934" y2="294"/>
+    <line x1="970" y1="294" x2="1012" y2="294"/>
+    <line x1="1032" y1="294" x2="1082" y2="294"/>
+    <circle cx="812" cy="294" r="10"/>
+    <circle cx="882" cy="294" r="10"/>
+    <circle cx="1022" cy="294" r="10"/>
+    <circle cx="1092" cy="294" r="10"/>
+  </g>
+
+  <!-- nos ja construidos -->
+  <g>
+    <circle cx="812" cy="450" r="10" fill="url(#no)"/>
+    <circle cx="882" cy="450" r="10" fill="url(#no)"/>
+    <circle cx="952" cy="450" r="10" fill="url(#no)"/>
+    <circle cx="1022" cy="450" r="10" fill="url(#no)"/>
+    <circle cx="1092" cy="450" r="10" fill="url(#no)"/>
+    <circle cx="812" cy="372" r="9" fill="url(#no)"/>
+    <circle cx="882" cy="372" r="9" fill="url(#no)"/>
+    <circle cx="952" cy="372" r="9" fill="url(#no)"/>
+    <circle cx="1022" cy="372" r="9" fill="url(#no)"/>
+    <circle cx="1092" cy="372" r="9" fill="url(#no)"/>
+  </g>
+
+  <!-- encaixe onde o proximo no vai entrar, com marcas de posicao -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.6" stroke-linecap="round">
+    <path d="M934,284 L934,276 L942,276"/>
+    <path d="M962,276 L970,276 L970,284"/>
+    <path d="M970,304 L970,312 L962,312"/>
+    <path d="M942,312 L934,312 L934,304"/>
+  </g>
+  <circle cx="952" cy="294" r="10" fill="none" stroke="#7cb8ff" stroke-opacity="0.6" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <line x1="952" y1="250" x2="952" y2="270" stroke="#7cb8ff" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="2 4"/>
+
+  <!-- guindaste de topo plano: torre trelicada -->
+  <g stroke="#7cb8ff" stroke-opacity="0.55" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <line x1="1140" y1="138" x2="1140" y2="526"/>
+    <line x1="1162" y1="138" x2="1162" y2="526"/>
+    <path d="M1140,160 L1162,206 M1162,160 L1140,206 M1140,206 L1162,252 M1162,206 L1140,252 M1140,252 L1162,298 M1162,252 L1140,298 M1140,298 L1162,344 M1162,298 L1140,344 M1140,344 L1162,390 M1162,344 L1140,390 M1140,390 L1162,436 M1162,390 L1140,436 M1140,436 L1162,482 M1162,436 L1140,482 M1140,482 L1162,526 M1162,482 L1140,526"/>
+    <path d="M1140,160 L1162,160 M1140,206 L1162,206 M1140,252 L1162,252 M1140,298 L1162,298 M1140,344 L1162,344 M1140,390 L1162,390 M1140,436 L1162,436 M1140,482 L1162,482"/>
+  </g>
+  <rect x="1132" y="520" width="38" height="8" fill="#12356b" stroke="#7cb8ff" stroke-opacity="0.55" stroke-width="1.2"/>
+
+  <!-- lanca horizontal e contralanca -->
+  <g stroke="#7cb8ff" stroke-opacity="0.6" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <line x1="906" y1="120" x2="1186" y2="120"/>
+    <line x1="906" y1="138" x2="1186" y2="138"/>
+    <line x1="906" y1="120" x2="906" y2="138"/>
+    <path d="M930,120 L930,138 M954,120 L954,138 M978,120 L978,138 M1002,120 L1002,138 M1026,120 L1026,138 M1050,120 L1050,138 M1074,120 L1074,138 M1098,120 L1098,138 M1122,120 L1122,138 M1186,120 L1186,138"/>
+    <path d="M906,138 L930,120 M930,138 L954,120 M954,138 L978,120 M978,138 L1002,120 M1002,138 L1026,120 M1026,138 L1050,120 M1050,138 L1074,120 M1074,138 L1098,120 M1098,138 L1122,120 M1122,138 L1140,124"/>
+  </g>
+  <rect x="1166" y="140" width="20" height="22" rx="1.5" fill="#12356b" stroke="#7cb8ff" stroke-opacity="0.6" stroke-width="1.2"/>
+  <rect x="1116" y="140" width="22" height="18" rx="2" fill="#12356b" stroke="#7cb8ff" stroke-opacity="0.6" stroke-width="1.2"/>
+  <rect x="1120" y="144" width="14" height="7" rx="1" fill="#7cb8ff" fill-opacity="0.35"/>
+
+  <!-- carrinho, cabo e o no sendo baixado no encaixe -->
+  <rect x="942" y="138" width="20" height="8" rx="1.5" fill="#1d4f99" stroke="#7cb8ff" stroke-opacity="0.8" stroke-width="1.2"/>
+  <line x1="952" y1="146" x2="952" y2="206" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4"/>
+  <rect x="946" y="206" width="12" height="8" rx="1.5" fill="#12356b" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.2"/>
+  <line x1="952" y1="214" x2="952" y2="221" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4"/>
+  <circle cx="952" cy="234" r="24" fill="#7cb8ff" opacity="0.4" filter="url(#brilho)"/>
+  <circle cx="952" cy="234" r="12" fill="url(#no)" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.5"/>
+</svg>
