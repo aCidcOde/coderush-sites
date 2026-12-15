@@ -20,6 +20,17 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-15',
+        'area' => 'ads',
+        'titulo' => 'WhatsApp do anúncio: mensagem pronta diferente em cada campanha',
+        'porque' => 'A mesma mensagem ("…quero saber mais.") estava na conta e nas duas campanhas, então a conversa não dizia '
+            . 'de onde veio e 4 das 5 registradas em 14/12 ficaram como "Não sei". Usuário: "sim".',
+        'efeito' => 'Performance Max com recurso próprio (448903119621): "Olá! Vi o Sistema Venda Direta no Google e quero '
+            . 'conhecer o sistema." A Pesquisa segue com "…quero saber mais.". O formulário do funil mostra qual texto é qual. '
+            . 'No mesmo dia os leads #83 a #87 foram marcados como qualificados a pedido do usuário (vai cobrar resposta do '
+            . 'comercial). Voltar: ajustes-ia.py --zap-mensagem --voltar.',
+    ],
+    [
         'data' => '2026-12-14',
         'area' => 'painel',
         'titulo' => 'Funil: registrar conversa que veio do WhatsApp do próprio anúncio',

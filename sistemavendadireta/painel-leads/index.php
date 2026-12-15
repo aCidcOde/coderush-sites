@@ -1884,9 +1884,12 @@ if ($gaSite && !empty($gaSite['eventos'])) {
 
     <details class="zap-anuncio">
       <summary><?= icon('zap') ?> Registrar conversa do WhatsApp do anúncio</summary>
-      <p class="muted">Para quem chamou pelo botão de WhatsApp do próprio anúncio, com a mensagem pronta
-        "Vi o anúncio do Sistema Venda Direta no Google". Essa pessoa não passa pelo site, então só entra aqui se for registrada.
-        O telefone fica só neste painel.</p>
+      <p class="muted">Para quem chamou pelo botão de WhatsApp do próprio anúncio. Essa pessoa não passa pelo site,
+        então só entra aqui se for registrada. O telefone fica só neste painel.</p>
+      <p class="muted">A mensagem pronta diz a campanha (desde 15/12/2026):
+        "…<strong>quero saber mais</strong>." é a <strong>Pesquisa</strong>;
+        "…<strong>quero conhecer o sistema</strong>." é a <strong>Performance Max</strong>.
+        Antes de 15/12 as duas usavam "quero saber mais": nesse caso, "Não sei".</p>
       <form method="post" class="zap-anuncio-form">
         <input type="hidden" name="registrar_zap_anuncio" value="1">
         <label>WhatsApp <input name="telefone" required inputmode="tel" placeholder="+55 11 99999-9999"></label>

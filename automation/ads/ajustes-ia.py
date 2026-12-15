@@ -42,6 +42,9 @@ Uso (sempre da pra ensaiar com --dry-run):
         de cliente em subdominio seguiram recebendo clique. Voltar: --sem-expansao-url --religar)
   python3 ajustes-ia.py --sem-cpa-alvo [--campanha="SVD - Promocao Fim de Ano"]
         (14/12: tira o CPA desejado do maximizar conversoes. Voltar: --sem-cpa-alvo --cpa=98.40)
+  python3 ajustes-ia.py --zap-mensagem[="texto"] [--campanha="SVD - Performance MAX"]
+        (15/12: mensagem pronta do WhatsApp do anuncio so dessa campanha, pra conversa dizer de onde
+        veio. Padrao: ZAP_PMAX. Voltar pro recurso da conta: --zap-mensagem --voltar)
 Negativa e exclusao nao reiniciam o aprendizado do lance. Registre no historico do painel.
 """
 import sys
@@ -205,6 +208,75 @@ def sem_cpa_alvo(c):
     c.cli.get_service("CampaignService").mutate_campaigns(customer_id=c.cid, operations=[op])
     v = c.q(f"SELECT campaign.maximize_conversions.target_cpa_micros FROM campaign WHERE campaign.id = {camp.id}")[0]
     print(f"  gravado; agora R$ {v.campaign.maximize_conversions.target_cpa_micros / 1e6:.2f}")
+
+
+ZAP_PMAX = "Olá! Vi o Sistema Venda Direta no Google e quero conhecer o sistema."
+BM = "asset.business_message_asset"
+
+
+def zap_mensagem(c):
+    """Mensagem pronta do botao de WhatsApp do anuncio, propria de uma campanha (15/12).
+
+    O recurso da conta (446741202814, "...quero saber mais.") estava na conta e nas duas
+    campanhas, entao a conversa nao dizia de onde veio. Recurso no nivel da campanha
+    substitui o da conta do mesmo tipo: a PMax ganha o seu, com o mesmo numero e o mesmo
+    botao, e o da conta sai so dela. Com --voltar, a campanha volta pro recurso da conta.
+    """
+    E = c.cli.enums.AssetFieldTypeEnum
+    nome = arg("campanha", PMAX)
+    camp = c.campanha(nome)
+    base = c.q(f"SELECT asset.resource_name, {BM}.starter_message, {BM}.call_to_action.call_to_action_selection, "
+               f"{BM}.call_to_action.call_to_action_description, {BM}.whatsapp_info.country_code, "
+               f"{BM}.whatsapp_info.phone_number FROM customer_asset WHERE customer_asset.field_type = 'BUSINESS_MESSAGE' "
+               f"AND customer_asset.status = 'ENABLED'")
+    if len(base) != 1:
+        raise SystemExit(f"esperava 1 recurso de mensagem na conta, achei {len(base)}")
+    base = base[0].asset
+    texto = base.business_message_asset.starter_message if arg("voltar") else arg("zap-mensagem")
+    texto = ZAP_PMAX if texto is True else texto
+    ligados = [(r.campaign_asset.resource_name, r.asset.resource_name, r.asset.business_message_asset.starter_message)
+               for r in c.q(f"SELECT campaign.id, campaign_asset.resource_name, asset.resource_name, {BM}.starter_message "
+                            f"FROM campaign_asset WHERE campaign.id = {camp.id} AND campaign_asset.field_type = "
+                            f"'BUSINESS_MESSAGE' AND campaign_asset.status != 'REMOVED'")]
+    for _, _, t in ligados:
+        print(f"{nome}: hoje {t!r}")
+    if [t for *_, t in ligados] == [texto]:
+        print("  nada a fazer")
+        return
+    alvo = base.resource_name if arg("voltar") else next(
+        (r.asset.resource_name for r in c.q(f"SELECT asset.resource_name, {BM}.starter_message FROM asset "
+                                            f"WHERE asset.type = 'BUSINESS_MESSAGE' AND {BM}.message_provider = 'WHATSAPP'")
+         if r.asset.business_message_asset.starter_message == texto), None)
+    print(f"  passa a {texto!r} ({'recurso ja existe' if alvo else 'recurso novo'})" + (" (dry-run)" if c.seco else ""))
+    if c.seco:
+        return
+    if not alvo:
+        op = c.cli.get_type("AssetOperation")
+        b = op.create.business_message_asset
+        # explicito: sem o provedor o recurso nasce UNSPECIFIED e o Google so devolve "500 Internal error"
+        b.message_provider = c.cli.enums.BusinessMessageProviderEnum.WHATSAPP
+        b.starter_message = texto
+        b.whatsapp_info.country_code = base.business_message_asset.whatsapp_info.country_code
+        b.whatsapp_info.phone_number = base.business_message_asset.whatsapp_info.phone_number
+        b.call_to_action.call_to_action_selection = base.business_message_asset.call_to_action.call_to_action_selection
+        b.call_to_action.call_to_action_description = base.business_message_asset.call_to_action.call_to_action_description
+        alvo = c.cli.get_service("AssetService").mutate_assets(customer_id=c.cid, operations=[op]).results[0].resource_name
+        print(f"  recurso criado: {alvo}")
+    ops = []
+    op = c.cli.get_type("CampaignAssetOperation")
+    op.create.campaign = camp.resource_name
+    op.create.asset = alvo
+    op.create.field_type = E.BUSINESS_MESSAGE
+    ops.append(op)
+    for rn, asset, _ in ligados:
+        if asset != alvo:
+            op = c.cli.get_type("CampaignAssetOperation")
+            op.remove = rn
+            ops.append(op)
+    c.cli.get_service("CampaignAssetService").mutate_campaign_assets(customer_id=c.cid, operations=ops)
+    for r in c.q(f"SELECT campaign.id, asset.id, {BM}.starter_message FROM campaign_asset WHERE campaign.id = {camp.id} "
+                 f"AND campaign_asset.field_type = 'BUSINESS_MESSAGE' AND campaign_asset.status != 'REMOVED'"):
+        print(f"  gravado; agora {r.asset.id} {r.asset.business_message_asset.starter_message!r}")
 
 
 def excluir_urls(c):
@@ -711,6 +783,8 @@ def main():
         sem_expansao_url(c); feito = True
     if arg("sem-cpa-alvo"):
         sem_cpa_alvo(c); feito = True
+    if arg("zap-mensagem"):
+        zap_mensagem(c); feito = True
     if not feito:
         print(__doc__)
 
