@@ -21,6 +21,18 @@ Campos:
 return [
     [
         'data' => '2026-12-15',
+        'area' => 'painel',
+        'titulo' => 'Funil ganhou a etapa "Frios": parado mais de 10 dias vai pra lá sozinho',
+        'porque' => 'Usuário: "quando ele esfriar mais de 10 dias, cria lá um pipeline escrito frio, que daí eu decido com o Ale '
+            . 'se a gente vai tirar ou não" e "os frios entram lá depois de 10 dias sem movimentação". Lead parado sumia da fila '
+            . 'de próximos passos aos 30 dias sem virar decisão.',
+        'efeito' => 'A rotina de cada minuto (follow-up.php) leva pra "frio" quem passa de 10 dias sem mudar de etapa (novo, '
+            . 'clique WhatsApp, qualificado, reunião) e guarda a etapa de antes. No card: "↺ Reaquecer" (volta pra ela e conta '
+            . 'os 10 dias de novo) ou "Perdido". Nada é apagado sozinho. Primeiros: #64, #65 e #66, qualificados desde 04/12. '
+            . 'A exportação de conversões continua contando quem esfriou depois de qualificado ou reunião.',
+    ],
+    [
+        'data' => '2026-12-15',
         'area' => 'ads',
         'titulo' => 'WhatsApp do anúncio: mensagem pronta diferente em cada campanha',
         'porque' => 'A mesma mensagem ("…quero saber mais.") estava na conta e nas duas campanhas, então a conversa não dizia '

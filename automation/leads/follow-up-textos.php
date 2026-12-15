@@ -144,9 +144,10 @@ function alertaVolta(array $lead, array $jr, array $volta): array
     $nome = $nome === '' || stripos($nome, 'nao informado') === 0 ? 'Lead sem nome' : mb_convert_case(mb_strtolower($nome), MB_CASE_TITLE);
     $fez = array_values(array_unique(array_map(static fn ($ev) => JORNADA_MARCOS[$ev['nome']], $volta['eventos'])));
     $paginas = array_values(array_unique($volta['paginas']));
-    $etapa = ['novo' => 'novo (ninguém marcou contato)', 'qualificado' => 'qualificado', 'demo' => 'reunião agendada'][$lead['status']] ?? (string) $lead['status'];
+    $etapa = ['novo' => 'novo (ninguém marcou contato)', 'qualificado' => 'qualificado', 'demo' => 'reunião agendada',
+              'frio' => 'frio (tinha passado 10 dias parado; vale reaquecer no painel)'][$lead['status']] ?? (string) $lead['status'];
     $passo = proximoPasso($lead, $jr);
-    $msg = $passo['msg'] ?? passosMensagem('d1', $lead, $jr);
+    $msg = $passo['msg'] ?? passosMensagem($lead['status'] === 'frio' ? 'quente' : 'd1', $lead, $jr);
     $wa = passosWhats($lead, $msg);
     $assunto = '[SVD] ' . $nome . ' voltou ao site' . ($fez ? ' — ' . $fez[0] : ($paginas ? ' — ' . $paginas[0] : ''));
     $l = [

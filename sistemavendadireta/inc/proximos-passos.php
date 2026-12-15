@@ -11,7 +11,9 @@ inc/jornada.php:
   quente  — voltou ao site depois do cadastro nas ultimas 72 h (interesse vivo: chamar hoje)
   d1      — novo, ninguem falou ainda e o cadastro tem 1 dia ou mais
   d7      — novo/qualificado parado ha 7 dias ou mais (mensagem de "posso encerrar?")
-Leads com mais de 30 dias parados saem da fila (vira decisao: perdido ou nao).
+Leads com mais de 30 dias parados saem da fila (vira decisao: perdido ou nao). Desde 15/12/2026
+o automation/leads/follow-up.php leva pra etapa "frio" quem passa de 10 dias parado, entao a
+fila so ve ate ai: "Esfriando" (7 dias) e o ultimo aviso antes da coluna Frios do funil.
 Nada e enviado sozinho: o painel mostra a mensagem sugerida e o botao do WhatsApp; o
 envio automatico (e-mail pra quem deixou e-mail) espera a cadencia ser aprovada.
 "Parado" conta de status_em (gravado quando a etapa muda no painel, desde 03/12);

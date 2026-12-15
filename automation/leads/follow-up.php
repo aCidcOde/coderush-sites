@@ -21,12 +21,20 @@ Modos:
 2) SEQUENCIA (SEQUENCIA_ATIVA): lead "novo" com e-mail, cadastrado a partir de
    SEQUENCIA_DESDE, sem descadastro. D+1, D+4, D+10, em ordem, no maximo 1 a cada 48 h,
    dias uteis 9h-18h. Para quando a etapa muda no painel ou a pessoa se descadastra.
+3) FRIO (15/12/2026): lead aberto (novo, clique WhatsApp, qualificado, reuniao) parado ha
+   mais de FRIO_DIAS na mesma etapa vai pra etapa "frio"; frio_de guarda de onde veio, pro
+   painel reaquecer. Usuario: "quando ele esfriar mais de 10 dias, cria la um pipeline la
+   escrito frio, que dai eu decido com o Ale se a gente vai tirar ou nao". Nada e apagado
+   nem marcado como perdido sozinho. Quem esta na sequencia so esfria depois do D+10.
+   O alerta de volta (1) vale tambem pro lead frio: voltou ao site, o comercial fica sabendo.
 */
 declare(strict_types=1);
 
 const SITE = __DIR__ . '/../../sistemavendadireta';
 const SEQUENCIA_ATIVA = true;           // 03/12/2026: textos aprovados ("manda bala")
 const SEQUENCIA_DESDE = '2026-12-03';   // so lead cadastrado a partir do dia que ligou
+const FRIO_DIAS = 10;                   // 15/12/2026: parado mais que isso na mesma etapa -> "frio"
+const FRIO_ETAPAS = ['novo', 'zap', 'qualificado', 'demo'];
 const SVD_WHATS = '5511994566726';
 const URL_SITE = 'https://sistemavendadireta.com.br';
 
@@ -78,7 +86,7 @@ $cols = array_column($L->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_
 if (!in_array('visitante', $cols, true)) {
     exit(0); // nenhum lead com jornada ainda (a coluna nasce no primeiro cadastro)
 }
-foreach (['optout_em', 'status_em'] as $c) {
+foreach (['optout_em', 'status_em', 'frio_de'] as $c) {
     if (!in_array($c, $cols, true) && !$ensaio) {
         $L->exec("ALTER TABLE leads ADD COLUMN $c TEXT");
     }
@@ -131,7 +139,7 @@ if ($recentes) {
     $in = implode(',', array_fill(0, count($recentes), '?'));
     $porVinculo = jornadaLeadsDoVid($recentes);
     $inV = $porVinculo ? ' OR id IN (' . implode(',', $porVinculo) . ')' : '';
-    $st = $L->prepare("SELECT * FROM leads WHERE (visitante IN ($in)$inV) AND status IN ('novo','qualificado','demo')");
+    $st = $L->prepare("SELECT * FROM leads WHERE (visitante IN ($in)$inV) AND status IN ('novo','qualificado','demo','frio')");
     $st->execute($recentes);
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $lead) {
         $id = (int) $lead['id'];
@@ -212,7 +220,36 @@ if ((SEQUENCIA_ATIVA || $ensaio) && ($horario || $ensaio)) {
     }
 }
 
-// ------------------------------------------------------------------ 3) prazos de guarda (LGPD)
+// ------------------------------------------------------------------ 3) frio
+// "Parado" e o mesmo da fila de proximos passos: desde a ultima mudanca de etapa
+// (status_em) ou, sem ela, desde o cadastro. A fila chama de "Esfriando" a partir de 7 dias;
+// passou de FRIO_DIAS, sai da fila e vira a coluna "Frios" do funil, pra decidir com o vendedor.
+if (in_array('frio_de', array_column($L->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) {
+    $in = implode(',', array_fill(0, count(FRIO_ETAPAS), '?'));
+    $st = $L->prepare("SELECT id, status, email, created_at, status_em" . (in_array('optout_em', $cols, true) ? ', optout_em' : '')
+        . " FROM leads WHERE status IN ($in) AND julianday('now') - julianday(COALESCE(status_em, created_at)) > " . (int) FRIO_DIAS);
+    $st->execute(FRIO_ETAPAS); // o limite vai na consulta: parametro do PDO chega como texto e numero < texto no SQLite
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $lead) {
+        $id = (int) $lead['id'];
+        $naSequencia = SEQUENCIA_ATIVA && $lead['status'] === 'novo' && filter_var((string) $lead['email'], FILTER_VALIDATE_EMAIL)
+            && (string) $lead['created_at'] >= SEQUENCIA_DESDE && empty($lead['optout_em']);
+        if ($naSequencia && !$jaFoi($id, 'email', 'd10')) {
+            continue; // o ultimo e-mail (D+10) ainda nao saiu: esfria depois dele
+        }
+        $dias = (int) floor(($agora - (int) strtotime((string) ($lead['status_em'] ?: $lead['created_at']))) / 86400);
+        if ($ensaio) {
+            logf("ENSAIO lead #$id esfriaria ({$lead['status']}, parado ha $dias dias)");
+            continue;
+        }
+        $up = $L->prepare("UPDATE leads SET frio_de = status, status = 'frio', status_em = ? WHERE id = ? AND status = ?");
+        $up->execute([date('c', $agora), $id, $lead['status']]);
+        if ($up->rowCount() > 0) {
+            logf("lead #$id esfriou ({$lead['status']}, parado ha $dias dias)");
+        }
+    }
+}
+
+// ------------------------------------------------------------------ 4) prazos de guarda (LGPD)
 // Os da /privacidade/: IP e navegador do cadastro, 6 meses; lead parado ha 24 meses e
 // anonimizado (cliente que fechou fica: contrato e lei). A navegacao (13 meses) e limpa
 // pelo proprio inc/jornada.php. Uma vez por dia, 3h10.

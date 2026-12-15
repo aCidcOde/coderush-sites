@@ -108,6 +108,7 @@ if ($authed && isset($_POST['marcar_lead'])) {
         'fechado' => 'purchase',
         'perdido' => null,
         'novo' => null,
+        'reaquecer' => null, // 15/12/2026: tira do "frio" e volta pra etapa de onde esfriou
     ];
     $valorVenda = (float) str_replace(',', '.', (string) ($_POST['valor'] ?? 0));
     if ($leadId > 0 && array_key_exists($novo, $mapa)) {
@@ -118,17 +119,26 @@ if ($authed && isset($_POST['marcar_lead'])) {
             if (!in_array('status_em', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) {
                 $db->exec('ALTER TABLE leads ADD COLUMN status_em TEXT');
             }
+            $temFrio = in_array('frio_de', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
             $db->prepare('UPDATE leads SET status_em = ? WHERE id = ?')->execute([date('c'), $leadId]);
-            $sel = $db->prepare('SELECT ga_client_id, gclid, origem FROM leads WHERE id = ?');
+            $sel = $db->prepare('SELECT ga_client_id, gclid, origem, status' . ($temFrio ? ', frio_de' : '') . ' FROM leads WHERE id = ?');
             $sel->execute([$leadId]);
             $lead = $sel->fetch(PDO::FETCH_ASSOC);
+            $deFrio = $lead && $lead['status'] === 'frio' ? (string) ($lead['frio_de'] ?? '') : null;
+            if ($novo === 'reaquecer') {
+                $novo = in_array($deFrio, ['novo', 'zap', 'qualificado', 'demo'], true) ? $deFrio : 'novo';
+            }
             if ($novo === 'fechado') {
                 $db->prepare('UPDATE leads SET status = ?, closed_at = ?, close_value = ?, transaction_id = ? WHERE id = ?')
                    ->execute(['fechado', date('c'), $valorVenda, 'svd-' . $leadId . '-' . date('Ymd'), $leadId]);
             } else {
                 $db->prepare('UPDATE leads SET status = ? WHERE id = ?')->execute([$novo, $leadId]);
             }
-            if ($lead && $mapa[$novo]) {
+            if ($temFrio) {
+                $db->prepare('UPDATE leads SET frio_de = NULL WHERE id = ?')->execute([$leadId]);
+            }
+            // voltar do frio pra etapa em que ja estava nao e conversao nova (o Google ja recebeu)
+            if ($lead && ($mapa[$novo] ?? null) && $deFrio !== $novo) {
                 $fila = __DIR__ . '/../storage/ga-events.queue';
                 @file_put_contents($fila, json_encode([
                     'lead_id' => $leadId,
@@ -236,8 +246,12 @@ if ($authed && isset($_POST['registrar_zap_anuncio'])) {
 if ($authed && isset($_GET['exportar']) && $_GET['exportar'] === 'ads') {
     $db = new PDO('sqlite:' . __DIR__ . '/../storage/leads.sqlite');
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $q = $db->query("SELECT gclid, status, created_at, closed_at, close_value FROM leads
-                     WHERE gclid IS NOT NULL AND gclid != '' AND status IN ('qualificado','demo','fechado')
+    // 15/12/2026: quem esfriou depois de qualificado ou reuniao continua sendo essa conversao
+    $temFrio = in_array('frio_de', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+    $q = $db->query("SELECT gclid, " . ($temFrio ? "CASE WHEN status = 'frio' THEN frio_de ELSE status END" : 'status') . " AS status,
+                     created_at, closed_at, close_value FROM leads
+                     WHERE gclid IS NOT NULL AND gclid != '' AND (status IN ('qualificado','demo','fechado')"
+                     . ($temFrio ? " OR (status = 'frio' AND frio_de IN ('qualificado','demo'))" : '') . ")
                      ORDER BY id DESC");
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="conversoes-offline-svd.csv"');
@@ -373,7 +387,7 @@ function jornadaDoLead(array $lead, array $todos): ?array
 
 const TEMPERATURAS_IA = ['quente' => 'quente', 'morno' => 'morno', 'frio' => 'frio'];
 const ROTULO_ETAPA = ['novo' => 'novo', 'zap' => 'WhatsApp', 'qualificado' => 'qualificado', 'demo' => 'reunião',
-                      'fechado' => 'venda', 'perdido' => 'perdido', 'teste' => 'teste', 'robo' => 'robô'];
+                      'fechado' => 'venda', 'frio' => 'frio', 'perdido' => 'perdido', 'teste' => 'teste', 'robo' => 'robô'];
 
 /** Faixa da calculadora de mensalidade (pagina da promocao), por extenso. */
 function faixaFaturamento(string $f): string
@@ -1164,6 +1178,11 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .tag.qualificado { background: rgba(252,211,77,.18); color: var(--amber); }
     .tag.demo { background: rgba(96,165,250,.18); color: #93c5fd; }
     .tag.perdido { background: rgba(248,113,113,.15); color: #fca5a5; }
+    .tag.frio { background: rgba(103,232,249,.14); color: #67e8f9; }
+    .sinal.s-frio { border: 1px solid rgba(103,232,249,.4); color: #67e8f9; background: transparent; }
+    .btn-etapa.e-reaquecer:hover { border-color: #67e8f9; color: #67e8f9; }
+    .lead-frio { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(103,232,249,.35);
+      background: rgba(103,232,249,.07); font-size: 12.5px; }
     .muted { color: var(--text-soft); }
 
     /* boxes grid */
@@ -1855,6 +1874,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
           'qualificado' => ['Qualificados', 'qualificado'],
           'demo' => ['Demo agendada', 'demo'],
           'fechado' => ['Vendas', 'fechado'],
+          'frio' => ['Frios', 'frio'],
           'perdido' => ['Perdidos', 'perdido'],
       ];
       foreach ($etapasFunil as $chave => [$rot, $cls]): ?>
@@ -1870,7 +1890,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <span class="bf-grupo">
         <?php
         $filtrosEtapa = ['' => 'Todos', 'novo' => 'Novos', 'zap' => 'WhatsApp', 'qualificado' => 'Qualificados',
-                         'demo' => 'Reunião', 'fechado' => 'Vendas', 'perdido' => 'Perdidos', 'teste' => 'Testes', 'robo' => 'Robô'];
+                         'demo' => 'Reunião', 'fechado' => 'Vendas', 'frio' => 'Frios', 'perdido' => 'Perdidos', 'teste' => 'Testes', 'robo' => 'Robô'];
         foreach ($filtrosEtapa as $chave => $rot): ?>
           <a class="chip-filtro <?= $etapaSel === $chave ? 'ativo' : '' ?>"
              href="<?= e(abaUrl('funil', ['etapa' => $chave])) ?>"><?= $rot ?></a>
@@ -1926,6 +1946,9 @@ if ($gaSite && !empty($gaSite['eventos'])) {
           'qualificado' => ['Qualificados', ['qualificado']],
           'demo' => ['Reunião', ['demo']],
           'fechado' => ['Fecharam', ['fechado']],
+          // 15/12/2026: parado mais de 10 dias (automation/leads/follow-up.php). Decisao com o vendedor:
+          // reaquecer (volta pra etapa de onde esfriou) ou perdido.
+          'frio' => ['Frios', ['frio']],
           'perdido' => ['Perdidos', ['perdido']],
       ];
       $porColuna = array_fill_keys(array_keys($colunas), []);
@@ -1973,7 +1996,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                 <span class="card-nome"><?= $nomeHtml ?></span>
                 <span class="card-resumo"><?= e(brDateTime($lead['created_at'])) ?> · <?= e($org['rotulo']) ?></span>
                 <span class="card-sinais">
-                  <?php if ($tempL !== '' && isset(TEMPERATURAS_IA[$tempL])): ?><span class="sinal t-<?= e($tempL) ?>"><?= e(TEMPERATURAS_IA[$tempL]) ?></span><?php endif; ?>
+                  <?php if ($lead['status'] === 'frio'): /* a temperatura da IA para de ser lida quando esfria: sairia velha */ ?><span class="sinal s-frio">esfriou em <?= e(substr(brDateTime($lead['status_em'] ?? null), 0, 5)) ?></span>
+                  <?php elseif ($tempL !== '' && isset(TEMPERATURAS_IA[$tempL])): ?><span class="sinal t-<?= e($tempL) ?>"><?= e(TEMPERATURAS_IA[$tempL]) ?></span><?php endif; ?>
                   <?php if ($jr): ?><span class="sinal"><?= (int) $jr['visitas'] ?> visita<?= $jr['visitas'] === 1 ? '' : 's' ?></span><?php endif; ?>
                   <?php if ($jr && $jr['depois'] > 0): ?><span class="sinal s-volta">voltou <?= (int) $jr['depois'] ?>×</span><?php endif; ?>
                   <?php if ($clicouL): ?><span class="sinal s-email">clicou no e-mail</span><?php elseif ($abriuL): ?><span class="sinal s-email">abriu e-mail</span><?php elseif ($emailsL): ?><span class="sinal">e-mail não aberto</span><?php endif; ?>
@@ -2111,9 +2135,17 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <button type="submit" name="renomear_lead" value="1" title="Salvar o nome">salvar</button>
                 </form>
 
-                <form method="post" class="card-acoes">
+                <?php if ($lead['status'] === 'frio'): ?>
+                  <p class="lead-frio"><b>Esfriou em <?= e(brDateTime($lead['status_em'] ?? null)) ?></b>: passou mais de 10 dias parado
+                    como <?= e(ROTULO_ETAPA[(string) ($lead['frio_de'] ?? '')] ?? 'novo') ?>. Decidir com o vendedor: reaquecer
+                    (volta pra essa etapa) ou perdido.</p>
+                <?php endif; ?>
                 <form method="post" class="card-acoes">
                   <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>" />
+                  <?php if ($lead['status'] === 'frio'): ?>
+                    <button type="submit" name="marcar_lead" value="reaquecer" class="btn-etapa e-reaquecer"
+                            title="Voltar pra <?= e(ROTULO_ETAPA[(string) ($lead['frio_de'] ?? '')] ?? 'novo') ?> e contar os 10 dias de novo">↺ Reaquecer</button>
+                  <?php endif; ?>
                   <?php
                   $etapas = [
                       'qualificado' => ['Qualificar', 'Falei com ele: é oportunidade real'],
