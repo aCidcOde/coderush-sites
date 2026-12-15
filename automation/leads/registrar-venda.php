@@ -162,6 +162,13 @@ foreach ($paths as $path) {
 if (!$dryRun) {
     $upd = $pdo->prepare('UPDATE leads SET status = ?, closed_at = ?, close_value = ?, transaction_id = ? WHERE id = ?');
     $upd->execute(['fechado', date('c'), $valorFloat, $transactionId, $lead['id']]);
+    // 15/12/2026: quando e de onde fechou (aba Fechados e perdidos do painel)
+    try {
+        $pdo->prepare('UPDATE leads SET status_em = ? WHERE id = ?')->execute([date('c'), $lead['id']]);
+    } catch (Throwable $e) {
+    }
+    require_once __DIR__ . '/../../sistemavendadireta/inc/lead-etapas.php';
+    leadEtapaRegistra($pdo, (int) $lead['id'], (string) ($lead['status'] ?? ''), 'fechado', 'venda');
     echo "lead #{$lead['id']} marcado como fechado no leads.sqlite\n";
     echo "A receita aparece no GA4 (Monetizacao / campanha de origem) em ate 24h.\n";
 }

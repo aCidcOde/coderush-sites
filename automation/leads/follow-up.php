@@ -26,7 +26,8 @@ Modos:
    painel reaquecer. Usuario: "quando ele esfriar mais de 10 dias, cria la um pipeline la
    escrito frio, que dai eu decido com o Ale se a gente vai tirar ou nao". Nada e apagado
    nem marcado como perdido sozinho. Quem esta na sequencia so esfria depois do D+10.
-   O alerta de volta (1) vale tambem pro lead frio: voltou ao site, o comercial fica sabendo.
+   O alerta de volta (1) vale tambem pro lead frio e pro perdido (visita depois de encerrar):
+   "ou caso ele volte". A mudanca fica em lead_etapas (inc/lead-etapas.php).
 */
 declare(strict_types=1);
 
@@ -41,6 +42,7 @@ const URL_SITE = 'https://sistemavendadireta.com.br';
 require_once SITE . '/inc/jornada.php';
 require_once SITE . '/inc/proximos-passos.php';
 require_once SITE . '/inc/email-svd.php';
+require_once SITE . '/inc/lead-etapas.php';
 require_once __DIR__ . '/follow-up-textos.php';
 
 $args = getopt('', ['ensaio', 'previa:']);
@@ -139,7 +141,7 @@ if ($recentes) {
     $in = implode(',', array_fill(0, count($recentes), '?'));
     $porVinculo = jornadaLeadsDoVid($recentes);
     $inV = $porVinculo ? ' OR id IN (' . implode(',', $porVinculo) . ')' : '';
-    $st = $L->prepare("SELECT * FROM leads WHERE (visitante IN ($in)$inV) AND status IN ('novo','qualificado','demo','frio')");
+    $st = $L->prepare("SELECT * FROM leads WHERE (visitante IN ($in)$inV) AND status IN ('novo','qualificado','demo','frio','perdido')");
     $st->execute($recentes);
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $lead) {
         $id = (int) $lead['id'];
@@ -159,6 +161,10 @@ if ($recentes) {
             if ($v['inicio'] > $cad + 120) { $volta = $v; break; }
         }
         if (!$volta || $agora - $volta['inicio'] < 180 || $agora - $volta['inicio'] > 6 * 3600) {
+            continue;
+        }
+        // frio ou perdido: so a visita depois de encerrar conta como volta
+        if (in_array($lead['status'], ['frio', 'perdido'], true) && $volta['inicio'] <= (int) strtotime((string) ($lead['status_em'] ?: $lead['created_at']))) {
             continue;
         }
         $chave = 'v' . $volta['inicio'];
@@ -244,6 +250,7 @@ if (in_array('frio_de', array_column($L->query('PRAGMA table_info(leads)')->fetc
         $up = $L->prepare("UPDATE leads SET frio_de = status, status = 'frio', status_em = ? WHERE id = ? AND status = ?");
         $up->execute([date('c', $agora), $id, $lead['status']]);
         if ($up->rowCount() > 0) {
+            leadEtapaRegistra($L, $id, (string) $lead['status'], 'frio', 'auto', date('c', $agora));
             logf("lead #$id esfriou ({$lead['status']}, parado ha $dias dias)");
         }
     }

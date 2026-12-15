@@ -38,9 +38,14 @@ $etapaSel = (string) ($_GET['etapa'] ?? '');
 // Abas: cada assunto na sua tela, com o filtro que pertence a ela. Misturar
 // periodo de audiencia com etapa do funil na mesma barra confundia a leitura.
 const ABAS = ['visao' => 'Visão geral', 'interesse' => 'Interesse', 'trafego' => 'Tráfego', 'ads' => 'Investimento',
-              'funil' => 'Funil de leads', 'historico' => 'Histórico'];
+              'funil' => 'Funil de leads', 'encerrados' => 'Fechados e perdidos', 'historico' => 'Histórico'];
 $aba = (string) ($_GET['aba'] ?? 'visao');
 if (!array_key_exists($aba, ABAS)) { $aba = 'visao'; }
+// 15/12/2026: fechados e perdidos sairam do funil (usuario: "remove as fileiras fecharam e
+// perdidos [...] poe um novo menu pra colocar esse relatorio"). O card e o mesmo nas duas
+// abas; a acao feita num card volta pra aba de onde veio.
+$abaVolta = $aba === 'encerrados' ? 'encerrados' : 'funil';
+require_once __DIR__ . '/../inc/lead-etapas.php';
 
 /** URL da propria pagina preservando o estado relevante da aba. */
 function abaUrl(string $aba, array $extra = []): string
@@ -93,7 +98,7 @@ if ($authed && isset($_POST['apagar_lead']) && ($_POST['confirma'] ?? '') === 'A
             @file_put_contents(__DIR__ . '/../storage/contact-errors.log', sprintf("[%s] exclusao LGPD falhou: %s\n", date('c'), $e->getMessage()), FILE_APPEND);
         }
     }
-    header('Location: ./' . abaUrl('funil', ['apagado' => 1]), true, 303);
+    header('Location: ./' . abaUrl($abaVolta, ['apagado' => 1]), true, 303);
     exit;
 }
 
@@ -137,6 +142,9 @@ if ($authed && isset($_POST['marcar_lead'])) {
             if ($temFrio) {
                 $db->prepare('UPDATE leads SET frio_de = NULL WHERE id = ?')->execute([$leadId]);
             }
+            if ($lead) {
+                leadEtapaRegistra($db, $leadId, (string) $lead['status'], $novo, 'painel');
+            }
             // voltar do frio pra etapa em que ja estava nao e conversao nova (o Google ja recebeu)
             if ($lead && ($mapa[$novo] ?? null) && $deFrio !== $novo) {
                 $fila = __DIR__ . '/../storage/ga-events.queue';
@@ -153,7 +161,7 @@ if ($authed && isset($_POST['marcar_lead'])) {
             // silencioso: o painel nao pode quebrar por causa do marcador
         }
     }
-    header('Location: ./' . abaUrl('funil', ['etapa' => $etapaSel, 'marcado' => 1]), true, 303);
+    header('Location: ./' . abaUrl($abaVolta, ['etapa' => $etapaSel, 'marcado' => 1]), true, 303);
     exit;
 }
 
@@ -172,7 +180,7 @@ if ($authed && isset($_POST['renomear_lead'])) {
             // silencioso: renomear nao pode derrubar o painel
         }
     }
-    header('Location: ./' . abaUrl('funil', ['etapa' => $etapaSel]), true, 303);
+    header('Location: ./' . abaUrl($abaVolta, ['etapa' => $etapaSel]), true, 303);
     exit;
 }
 
@@ -209,7 +217,19 @@ if ($authed && isset($_POST['registrar_zap_anuncio'])) {
             $ja->execute([substr($tel, -11)]);
             $existente = (int) $ja->fetchColumn();
             if ($existente > 0) {
-                header('Location: ./' . abaUrl('funil', ['zap_ja' => $existente]) . '#lead-' . $existente, true, 303);
+                // 15/12/2026, "ou caso ele volte": frio ou perdido que chama de novo volta pra entrada
+                $stA = $db->prepare('SELECT status FROM leads WHERE id = ?');
+                $stA->execute([$existente]);
+                $antes = (string) $stA->fetchColumn();
+                if (in_array($antes, ['frio', 'perdido'], true)) {
+                    $temFrioZ = in_array('frio_de', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+                    $db->prepare("UPDATE leads SET status = 'novo', status_em = ?" . ($temFrioZ ? ', frio_de = NULL' : '') . ' WHERE id = ?')
+                       ->execute([date('c'), $existente]);
+                    leadEtapaRegistra($db, $existente, $antes, 'novo', 'whatsapp-anuncio');
+                    header('Location: ./' . abaUrl('funil', ['zap_volta' => $existente, 'zap_antes' => $antes]) . '#lead-' . $existente, true, 303);
+                    exit;
+                }
+                header('Location: ./' . abaUrl($antes === 'fechado' ? 'encerrados' : 'funil', ['zap_ja' => $existente]) . '#lead-' . $existente, true, 303);
                 exit;
             }
             $fmt = strlen($tel) === 11
@@ -232,6 +252,7 @@ if ($authed && isset($_POST['registrar_zap_anuncio'])) {
                    'novo',
                    date('c'),
                ]);
+            leadEtapaRegistra($db, (int) $db->lastInsertId(), null, 'novo', 'whatsapp-anuncio');
             $resultado = 'zap_ok';
         } catch (Throwable $e) {
             @file_put_contents(__DIR__ . '/../storage/contact-errors.log',
@@ -301,6 +322,7 @@ $porOrigem = [];
 $leadsPorPorta = [];
 $ativosFollow = [];
 $enviosFollow = [];
+$etapasLead = [];
 $funil = [];
 $dbAviso = '';
 $ga = null;
@@ -315,13 +337,18 @@ if ($authed) {
         try {
             $pdo = new PDO('sqlite:' . $dbPath);
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            if ($etapaSel !== '' && $etapaSel !== 'todos') {
+            if ($aba === 'encerrados') {
+                // a base de quem fechou ou se perdeu cresce sempre: ordena pelo encerramento
+                $leads = $pdo->query('SELECT * FROM leads WHERE status IN ("fechado","perdido")
+                    ORDER BY COALESCE(status_em, closed_at, created_at) DESC LIMIT 1000')->fetchAll(PDO::FETCH_ASSOC);
+            } elseif ($etapaSel !== '' && $etapaSel !== 'todos') {
                 $st = $pdo->prepare('SELECT * FROM leads WHERE status = ? ORDER BY id DESC LIMIT 200');
                 $st->execute([$etapaSel]);
                 $leads = $st->fetchAll(PDO::FETCH_ASSOC);
             } else {
-                $leads = $pdo->query('SELECT * FROM leads ORDER BY id DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC);
+                $leads = $pdo->query('SELECT * FROM leads WHERE status NOT IN ("fechado","perdido") ORDER BY id DESC LIMIT 300')->fetchAll(PDO::FETCH_ASSOC);
             }
+            $etapasLead = leadEtapasTodas($pdo);
             $totals['total'] = (int) $pdo->query('SELECT COUNT(*) FROM leads WHERE status NOT IN ("teste","zap","robo")')->fetchColumn();
             $totals['zap'] = (int) $pdo->query('SELECT COUNT(*) FROM leads WHERE status = "zap"')->fetchColumn();
             $totals['ultimos7'] = (int) $pdo->query('SELECT COUNT(*) FROM leads WHERE status NOT IN ("teste","zap","robo") AND created_at >= datetime("now", "-7 days")')->fetchColumn();
@@ -340,7 +367,9 @@ if ($authed) {
                 }
             }
             // 03/12/2026: leads ativos pra fila "Proximos passos" (independe do filtro de etapa)
-            $ativosFollow = $pdo->query('SELECT * FROM leads WHERE status IN ("novo","qualificado","demo") AND created_at >= datetime("now", "-60 days") ORDER BY id DESC LIMIT 150')->fetchAll(PDO::FETCH_ASSOC);
+            // 15/12/2026: frio e perdido entram so pra avisar se voltarem ao site ("ou caso ele volte")
+            $ativosFollow = $pdo->query('SELECT * FROM leads WHERE (status IN ("novo","qualificado","demo") AND created_at >= datetime("now", "-60 days"))
+                OR status IN ("frio","perdido") ORDER BY id DESC LIMIT 400')->fetchAll(PDO::FETCH_ASSOC);
             // 03/12/2026 (aba Interesse): leads dos ultimos 28 dias por porta — o cadastro
             // grava a porta em "servico"; anuncio = gclid ou UTM de campanha do Google
             foreach ($pdo->query('SELECT servico, gclid, utm_source, utm_medium, utm_campaign FROM leads WHERE status NOT IN ("teste","robo","zap") AND created_at >= datetime("now", "-28 days")') as $row) {
@@ -1180,6 +1209,8 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .tag.perdido { background: rgba(248,113,113,.15); color: #fca5a5; }
     .tag.frio { background: rgba(103,232,249,.14); color: #67e8f9; }
     .sinal.s-frio { border: 1px solid rgba(103,232,249,.4); color: #67e8f9; background: transparent; }
+    .sinal.s-perdido { border: 1px solid rgba(248,113,113,.4); color: #fca5a5; background: transparent; }
+    .sinal.s-fechado { border: 1px solid rgba(74,222,128,.4); color: #86efac; background: transparent; }
     .btn-etapa.e-reaquecer:hover { border-color: #67e8f9; color: #67e8f9; }
     .lead-frio { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(103,232,249,.35);
       background: rgba(103,232,249,.07); font-size: 12.5px; }
@@ -1289,9 +1320,10 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     <?php
     $totalLeads = $totals['total'] + $totals['zap'];
     $abaIcones = ['visao' => 'gauge', 'interesse' => 'target', 'trafego' => 'globe', 'ads' => 'money',
-                  'funil' => 'users', 'historico' => 'clock'];
+                  'funil' => 'users', 'encerrados' => 'check', 'historico' => 'clock'];
     $historico = is_file(__DIR__ . '/historico.php') ? (require __DIR__ . '/historico.php') : [];
-    $abaBadges = ['funil' => (string) $totalLeads, 'historico' => (string) count($historico)];
+    $abaBadges = ['funil' => (string) $totalLeads, 'historico' => (string) count($historico),
+                  'encerrados' => (string) (($funil['fechado'] ?? 0) + ($funil['perdido'] ?? 0))];
     if ($ads && empty($ads['erro'])) {
         $abaBadges['ads'] = 'R$ ' . num($ads['periodos']['d28']['custo'] ?? 0);
     }
@@ -1820,6 +1852,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <?php endif; ?>
     <?php endif; /* fim da aba ads */ ?>
 
+    <?php if ($aba === 'funil' || $aba === 'encerrados'): /* as duas abas usam o mesmo card de lead */ ?>
     <?php if ($aba === 'funil'): ?>
     <div class="kpis">
       <div class="kpi"><div class="chip c-amber"><?= icon('users') ?></div><div><b><?= $totals['total'] ?></b><span>Leads (form)</span></div></div>
@@ -1873,9 +1906,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
           'zap' => ['Cliques WhatsApp', 'zap'],
           'qualificado' => ['Qualificados', 'qualificado'],
           'demo' => ['Demo agendada', 'demo'],
-          'fechado' => ['Vendas', 'fechado'],
           'frio' => ['Frios', 'frio'],
-          'perdido' => ['Perdidos', 'perdido'],
       ];
       foreach ($etapasFunil as $chave => [$rot, $cls]): ?>
         <a class="funil-etapa" href="<?= e(abaUrl('funil', ['etapa' => $chave])) ?>">
@@ -1890,7 +1921,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <span class="bf-grupo">
         <?php
         $filtrosEtapa = ['' => 'Todos', 'novo' => 'Novos', 'zap' => 'WhatsApp', 'qualificado' => 'Qualificados',
-                         'demo' => 'Reunião', 'fechado' => 'Vendas', 'frio' => 'Frios', 'perdido' => 'Perdidos', 'teste' => 'Testes', 'robo' => 'Robô'];
+                         'demo' => 'Reunião', 'frio' => 'Frios', 'teste' => 'Testes', 'robo' => 'Robô'];
         foreach ($filtrosEtapa as $chave => $rot): ?>
           <a class="chip-filtro <?= $etapaSel === $chave ? 'ativo' : '' ?>"
              href="<?= e(abaUrl('funil', ['etapa' => $chave])) ?>"><?= $rot ?></a>
@@ -1926,9 +1957,62 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <p class="aviso-refresh">Conversa registrada como lead novo, com origem "WhatsApp do anúncio".</p>
     <?php elseif (!empty($_GET['zap_ja'])): ?>
       <p class="aviso-refresh">Esse número já está no painel (lead #<?= (int) $_GET['zap_ja'] ?>). Nada foi duplicado.</p>
+    <?php elseif (!empty($_GET['zap_volta'])): ?>
+      <p class="aviso-refresh">Esse número estava como <?= e(ROTULO_ETAPA[(string) ($_GET['zap_antes'] ?? '')] ?? 'perdido') ?> (lead #<?= (int) $_GET['zap_volta'] ?>)
+        e voltou: foi para Entraram, com o histórico guardado.</p>
     <?php elseif (!empty($_GET['zap_erro'])): ?>
       <p class="aviso-refresh">Não deu para registrar: confira o número com DDD.</p>
     <?php endif; ?>
+    <?php endif; /* fim da parte so do funil */ ?>
+
+    <?php if ($aba === 'encerrados'):
+      $fechE = array_values(array_filter($leads, static fn ($l) => $l['status'] === 'fechado'));
+      $perdE = array_values(array_filter($leads, static fn ($l) => $l['status'] === 'perdido'));
+      $receitaE = array_sum(array_map(static fn ($l) => (float) ($l['close_value'] ?? 0), $fechE));
+      $taxaE = ($fechE || $perdE) ? (int) round(100 * count($fechE) / (count($fechE) + count($perdE))) : null;
+      // de que etapa saiu quem se perdeu (o historico de etapas comeca em 15/12/2026)
+      $perdeuDe = [];
+      foreach ($perdE as $l) {
+          $ult = null;
+          foreach (array_reverse($etapasLead[(int) $l['id']] ?? []) as $x) {
+              if ($x['para'] === 'perdido') { $ult = $x; break; }
+          }
+          $k = $ult ? (ROTULO_ETAPA[(string) $ult['de']] ?? ((string) $ult['de'] ?: 'sem etapa')) : 'antes do histórico';
+          $perdeuDe[$k] = ($perdeuDe[$k] ?? 0) + 1;
+      }
+      arsort($perdeuDe);
+      $origemE = [];
+      foreach ($leads as $l) {
+          $o = origemLegivel($l)['rotulo'];
+          $origemE[$o] = $origemE[$o] ?? ['fechado' => 0, 'perdido' => 0];
+          $origemE[$o][$l['status']]++;
+      }
+      uasort($origemE, static fn ($a, $b) => array_sum($b) <=> array_sum($a));
+    ?>
+    <div class="kpis">
+      <div class="kpi"><div class="chip c-green"><?= icon('check') ?></div><div><b><?= count($fechE) ?></b><span>Vendas fechadas</span></div></div>
+      <div class="kpi"><div class="chip c-amber"><?= icon('money') ?></div><div><b>R$ <?= num($receitaE) ?></b><span>Receita registrada</span></div></div>
+      <div class="kpi"><div class="chip c-blue"><?= icon('users') ?></div><div><b><?= count($perdE) ?></b><span>Perdidos</span></div></div>
+      <div class="kpi"><div class="chip c-blue"><?= icon('target') ?></div><div><b><?= $taxaE === null ? '—' : $taxaE . '%' ?></b><span>Fecharam, dos encerrados</span></div></div>
+    </div>
+    <p class="muted" style="margin:-4px 0 18px;">Quem fechou ou se perdeu sai do funil e fica guardado aqui com o caminho de etapas,
+      para e-mail marketing, remarketing ou caso a pessoa volte. Se voltar ao site, aparece em Próximos passos e chega o alerta
+      por e-mail; se chamar de novo pelo WhatsApp do anúncio, o registro devolve para Entraram. Guarda: até 24 meses parado
+      (página de privacidade); quem pediu descadastro não recebe e-mail.</p>
+    <?php if ($origemE): ?>
+    <div class="sec"><h2><?= icon('globe') ?> Por origem</h2></div>
+    <div class="box" style="margin-bottom:14px;"><div class="tbl-scroll"><table class="metricas">
+      <tr><th>Origem</th><th>Vendas</th><th>Perdidos</th></tr>
+      <?php foreach ($origemE as $o => $q): ?>
+        <tr><td><?= e($o) ?></td><td><?= (int) $q['fechado'] ?></td><td><?= (int) $q['perdido'] ?></td></tr>
+      <?php endforeach; ?>
+    </table></div></div>
+    <?php endif; ?>
+    <?php if ($perdeuDe): ?>
+    <p class="muted" style="margin:0 0 18px;"><b>Perdidos saíram de:</b>
+      <?= e(implode(' · ', array_map(static fn ($k, $v) => "$k $v", array_keys($perdeuDe), $perdeuDe))) ?></p>
+    <?php endif; ?>
+    <?php endif; /* cabecalho da aba fechados e perdidos */ ?>
     <?php if (!empty($_GET['apagado'])): ?>
       <p class="aviso-refresh">Dados do lead apagados (cadastro, percurso e e-mails). Cópias de segurança e dados já enviados ao Google seguem o prazo deles.</p>
     <?php endif; ?>
@@ -1941,15 +2025,16 @@ if ($gaSite && !empty($gaSite['eventos'])) {
       <?php
       // Kanban: uma coluna por etapa. "novo" e "zap" ficam juntos como entrada —
       // sao a mesma coisa do ponto de vista comercial: alguem chegou e ninguem falou.
-      $colunas = [
+      $colunas = $aba === 'encerrados' ? [
+          'fechado' => ['Fecharam', ['fechado']],
+          'perdido' => ['Perdidos', ['perdido']],
+      ] : [
           'entrada' => ['Entraram', ['novo', 'zap']],
           'qualificado' => ['Qualificados', ['qualificado']],
           'demo' => ['Reunião', ['demo']],
-          'fechado' => ['Fecharam', ['fechado']],
           // 15/12/2026: parado mais de 10 dias (automation/leads/follow-up.php). Decisao com o vendedor:
-          // reaquecer (volta pra etapa de onde esfriou) ou perdido.
+          // reaquecer (volta pra etapa de onde esfriou) ou perdido. Fecharam e Perdidos tem aba propria.
           'frio' => ['Frios', ['frio']],
-          'perdido' => ['Perdidos', ['perdido']],
       ];
       $porColuna = array_fill_keys(array_keys($colunas), []);
       foreach ($leads as $lead) {
@@ -1996,7 +2081,9 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                 <span class="card-nome"><?= $nomeHtml ?></span>
                 <span class="card-resumo"><?= e(brDateTime($lead['created_at'])) ?> · <?= e($org['rotulo']) ?></span>
                 <span class="card-sinais">
-                  <?php if ($lead['status'] === 'frio'): /* a temperatura da IA para de ser lida quando esfria: sairia velha */ ?><span class="sinal s-frio">esfriou em <?= e(substr(brDateTime($lead['status_em'] ?? null), 0, 5)) ?></span>
+                  <?php if (in_array($lead['status'], ['frio', 'perdido', 'fechado'], true)): /* a IA so le lead aberto: a temperatura sairia velha */
+                      $quandoL = substr(brDateTime($lead['status'] === 'fechado' ? ($lead['closed_at'] ?? $lead['status_em'] ?? null) : ($lead['status_em'] ?? null)), 0, 5); ?>
+                    <span class="sinal s-<?= e((string) $lead['status']) ?>"><?= ['frio' => 'esfriou', 'perdido' => 'perdido', 'fechado' => 'fechou'][$lead['status']] ?><?= $quandoL !== '-' ? ' em ' . e($quandoL) : '' ?><?= $lead['status'] === 'fechado' && (float) ($lead['close_value'] ?? 0) > 0 ? ' · R$ ' . num((float) $lead['close_value']) : '' ?></span>
                   <?php elseif ($tempL !== '' && isset(TEMPERATURAS_IA[$tempL])): ?><span class="sinal t-<?= e($tempL) ?>"><?= e(TEMPERATURAS_IA[$tempL]) ?></span><?php endif; ?>
                   <?php if ($jr): ?><span class="sinal"><?= (int) $jr['visitas'] ?> visita<?= $jr['visitas'] === 1 ? '' : 's' ?></span><?php endif; ?>
                   <?php if ($jr && $jr['depois'] > 0): ?><span class="sinal s-volta">voltou <?= (int) $jr['depois'] ?>×</span><?php endif; ?>
@@ -2008,6 +2095,10 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <div>
                     <p class="lead-dlg-nome"><?= $nomeHtml ?> <span class="tag <?= e((string) $lead['status']) ?>"><?= e(ROTULO_ETAPA[$lead['status']] ?? (string) $lead['status']) ?></span></p>
                     <p class="muted lead-dlg-sub">cadastro em <?= e(brDateTime($lead['created_at'])) ?><?= !empty($lead['servico']) ? ' · ' . e((string) $lead['servico']) : '' ?></p>
+                    <?php if (!empty($etapasLead[$idL])): /* 15/12/2026: caminho gravado em inc/lead-etapas.php */ ?>
+                      <p class="muted lead-dlg-sub">etapas: <?= e(implode(' → ', array_map(static fn ($x) => (ROTULO_ETAPA[(string) $x['para']] ?? $x['para'])
+                          . ' ' . substr(brDateTime($x['em']), 0, 5) . ($x['por'] === 'auto' ? ' (sozinho)' : ''), $etapasLead[$idL]))) ?></p>
+                    <?php endif; ?>
                   </div>
                   <div class="lead-dlg-btns">
                     <?php if ($waL !== ''): ?><a class="passo-btn" href="<?= e($waL) ?>" target="_blank" rel="noopener"><?= icon('zap') ?> WhatsApp</a><?php endif; ?>
@@ -2177,7 +2268,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
-    <?php endif; /* fim da aba funil */ ?>
+    <?php endif; /* fim das abas funil e fechados e perdidos */ ?>
 
     <?php if ($aba === 'historico'): ?>
       <?php

@@ -105,25 +105,29 @@ function proximoPasso(array $lead, ?array $jr, ?int $agora = null): ?array
     $agora = $agora ?? time();
     $status = (string) ($lead['status'] ?? '');
     // "zap" (clique antigo no WhatsApp, antes do cadastro de 23/11) fica fora: a conversa ja foi por la
-    if (!in_array($status, ['novo', 'qualificado', 'demo'], true)) {
+    // 15/12/2026: frio e perdido so entram se voltarem ao site depois de encerrados ("ou caso ele volte")
+    $encerrado = in_array($status, ['frio', 'perdido'], true);
+    if (!in_array($status, ['novo', 'qualificado', 'demo'], true) && !$encerrado) {
         return null;
     }
     $cadastro = (int) strtotime((string) $lead['created_at']);
     $desde = !empty($lead['status_em']) ? (int) strtotime((string) $lead['status_em']) : $cadastro;
     $parado = (int) floor(($agora - $desde) / 86400);
+    $marco = $encerrado ? max($cadastro, $desde) : $cadastro;
 
     // voltou ao site depois do cadastro, nas ultimas 72 h
     if ($jr && $jr['depois'] > 0) {
         $volta = null;
         foreach (array_reverse($jr['lista']) as $v) {
-            if ($v['inicio'] > $cadastro + 120) {
+            if ($v['inicio'] > $marco + 120) {
                 $volta = $v;
                 break;
             }
         }
         if ($volta && $agora - $volta['inicio'] <= 72 * 3600) {
             $fez = array_values(array_unique(array_map(static fn ($ev) => JORNADA_MARCOS[$ev['nome']], $volta['eventos'])));
-            $motivo = 'Voltou ao site em ' . jornadaQuando($volta['inicio'])
+            $motivo = ($encerrado ? 'Estava ' . ($status === 'frio' ? 'frio' : 'perdido') . ' e voltou' : 'Voltou')
+                . ' ao site em ' . jornadaQuando($volta['inicio'])
                 . ($jr['depois'] > 1 ? ' (' . $jr['depois'] . 'ª volta)' : '')
                 . ($volta['paginas'] ? ': ' . implode(' → ', array_slice(array_values(array_unique($volta['paginas'])), 0, 4)) : '')
                 . ($fez ? ' — ' . implode(', ', $fez) : '') . '.';
@@ -131,7 +135,7 @@ function proximoPasso(array $lead, ?array $jr, ?int $agora = null): ?array
                     'msg' => passosMensagem($status === 'novo' ? 'd1' : 'quente', $lead, $jr), 'dias' => $parado];
         }
     }
-    if ($parado > 30 || $status === 'demo') {
+    if ($encerrado || $parado > 30 || $status === 'demo') {
         return null;
     }
     if ($parado >= 7 && in_array($status, ['novo', 'qualificado'], true)) {

@@ -22,6 +22,17 @@ return [
     [
         'data' => '2026-12-15',
         'area' => 'painel',
+        'titulo' => 'Fechados e perdidos ganharam aba própria, com histórico de etapas e aviso de quem volta',
+        'porque' => 'Usuário: "remove as fileiras fecharam e perdidos desse filtro.. ai poe um novo menu pra colocar esse relatorio '
+            . 'de fechados e perdidos.. e vamos gerando historico pra futuro email marketing, remarketing e etc [...] ou caso ele volte".',
+        'efeito' => 'Funil só com o que está aberto (Entraram, Qualificados, Reunião, Frios). Aba "Fechados e perdidos": vendas, '
+            . 'receita, perdidos, por origem e de que etapa saiu quem se perdeu. Toda mudança de etapa fica gravada (lead_etapas) '
+            . 'e aparece no card. Perdido que volta ao site entra em Próximos passos e dispara o alerta; frio ou perdido que chama '
+            . 'de novo pelo WhatsApp do anúncio volta pra Entraram em vez de duplicar.',
+    ],
+    [
+        'data' => '2026-12-15',
+        'area' => 'painel',
         'titulo' => 'Funil ganhou a etapa "Frios": parado mais de 10 dias vai pra lá sozinho',
         'porque' => 'Usuário: "quando ele esfriar mais de 10 dias, cria lá um pipeline escrito frio, que daí eu decido com o Ale '
             . 'se a gente vai tirar ou não" e "os frios entram lá depois de 10 dias sem movimentação". Lead parado sumia da fila '
