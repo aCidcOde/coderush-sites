@@ -20,6 +20,29 @@ Campos:
 
 return [
     [
+        'data' => '2026-12-16',
+        'area' => 'painel',
+        'titulo' => 'Só fica aquecido quem responde: 7 qualificados para Frios e botão "Frio" no card',
+        'porque' => 'O vendedor contou (áudio) que conversa só com 2: o Marcelo, do Rio, que não está no painel, e um de '
+            . 'Campinas. O resto ou não sabia o que era o sistema ("o que é esse negócio de multinível?") ou não responde depois '
+            . 'de 3 ou 4 mensagens, a maioria de DDD 9x. Usuário: "deixo só quem tá respondendo aquecido, pra mapear a origem".',
+        'efeito' => '#81, #82, #83, #84, #86, #87 e #88 foram para Frios (etapa de antes guardada; "↺ Reaquecer" devolve). '
+            . 'Fica qualificado só o #85 (DDD 19, região de Campinas). O card ganhou o botão "Frio" para não esperar os 10 dias; '
+            . 'não manda evento ao Google.',
+    ],
+    [
+        'data' => '2026-12-16',
+        'area' => 'ads',
+        'titulo' => 'De onde vieram as conversas fracas do WhatsApp do anúncio, e 19 negativas',
+        'porque' => 'As 6 "Conversation started" de 08–12/12 contam como conversão principal. As 4 da PMax vieram da Pesquisa '
+            . 'que a PMax compra, com buscas de marca de cosméticos (inclusive de cliente nosso), puxadas pela expansão para as '
+            . 'lojas dos clientes. As 2 da Pesquisa vieram de termos do AI Max com nome de concorrente ("rd", "appmax").',
+        'efeito' => 'Desde 15/12, com a expansão de URL desligada em 14/12, os termos de cosméticos sumiram: a PMax está '
+            . 'quase toda no YouTube (135 cliques, R$ 23, nenhum lead). 19 negativas de frase nas duas campanhas (concorrentes, '
+            . '"whatsapp business", "site oficial" e a marca do cliente). Para decidir em 21/12: "Conversation started" passar a '
+            . 'secundária, para os lances deixarem de correr atrás do toque no WhatsApp.',
+    ],
+    [
         'data' => '2026-12-15',
         'area' => 'painel',
         'titulo' => 'Fechados e perdidos ganharam aba própria, com histórico de etapas e aviso de quem volta',

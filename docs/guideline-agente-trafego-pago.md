@@ -715,6 +715,41 @@ PMax com R$ 140+ gastos e nenhum lead real em 7 dias: levar ao usuário. Não pa
 
 **"Conversation started"** é a conversão do botão de WhatsApp do próprio anúncio. Conta como principal nas duas campanhas e não vira lead no painel: perguntar ao comercial se as conversas chegaram (mensagem pronta "Vi o anúncio do Sistema Venda Direta no Google").
 
+### Leitura de 16/12/2026: o retorno do vendedor sobre o WhatsApp do anúncio
+
+**O vendedor, por áudio:**
+- conversa só com 2: o Marcelo, do Rio, que não está no painel, e um de Campinas;
+- o resto "nem sabia o que era o sistema" ("o que é esse negócio de multinível?"; "clicou por clicar") ou não responde depois de 3 ou 4 mensagens;
+- a maioria dos que não respondem tem DDD 9x.
+
+O usuário pediu para deixar aquecido só quem responde: 7 qualificados foram para Frios e só o #85 ficou (DDD 19).
+
+**De onde vieram as 6 "Conversation started" de 08–12/12**: buscar por hora com `segments.date, segments.hour, segments.conversion_action_name, segments.ad_network_type` em `campaign`, no fuso da conta (São Paulo).
+- **PMax: 4 conversas, todas vindas da Pesquisa que a PMax compra** (`ad_network_type = SEARCH`), não do YouTube.
+  - Nesses dias os termos da PMax eram marcas de cosméticos ("agilise cosméticos" virou conversa), inclusive a de um cliente nosso.
+  - Vinham puxados pela expansão de URL até as lojas dos clientes nos subdomínios: o Google lia o domínio como loja de cosmético. Quem chega assim é consumidor, não empresa.
+- **Pesquisa: 2 conversas**, de termos do AI Max com nome de concorrente ("rd", "appmax").
+- **Casar o print do WhatsApp com a hora do clique é frágil.** Na lista de conversas, o WhatsApp mostra só a hora para mensagem do dia; essa hora é da última mensagem, não do primeiro contato. Só bateram:
+  - #83 (PMax 11/12 21h);
+  - #84 (Pesquisa 08/12 10h, provável);
+  - #85 (PMax 11/12 13h, provável).
+
+**Depois de 14/12** (expansão de URL desligada):
+- os termos de cosméticos e a loja do cliente sumiram;
+- em 15–16/12 a PMax teve 17 impressões na Pesquisa e nenhum clique; o resto foi YouTube: 135 cliques, R$ 23, nenhum lead.
+- Na leitura de 21/12, olhar o YouTube da PMax e decidir se ela continua.
+
+**Negativas de 16/12** (frase, copiadas para a PMax):
+- concorrentes: zappy, smb store, citel, mercos, gestãoclick/gestaoclick, totvs, wme sistemas, agendor, infoarte, sap business one, tecnicon, sistema nano, vendasexternas, perfect ecommerce platform;
+- "whatsapp business", "site oficial" e a marca do cliente nas duas grafias.
+- **"cosméticos" ficou de fora de propósito:** bloquearia "sistema de venda direta para cosméticos", que é cliente em potencial.
+
+**Para levar ao usuário em 21/12:** passar "Conversation started" a conversão secundária (só observação).
+- **Por quê:** hoje ela é principal e a estratégia "maximizar conversões" corre atrás do toque no WhatsApp, que veio de consumidor e de quem procurava concorrente. Os leads que o vendedor consegue trabalhar vieram do cadastro no site.
+- **Custo:** reinicia o aprendizado. É mudança de meta de conversão, então só com pedido explícito do usuário.
+
+**Painel:** o card ganhou o botão "Frio" para esfriar quem não responde sem esperar os 10 dias. Não manda evento ao Google.
+
 **Relatório diário:**
 - de 12 a 14/12 o e-mail das 7h falhou ("553 Sender address rejected: not owned by user" e conexão derrubada pela Hostinger). O mesmo envio passou minutos depois; agora o `enviar_email` tenta 4 vezes;
 - "dias sem lead" contava pela data UTC e ignorava lead da noite. Corrigido para o horário de São Paulo.

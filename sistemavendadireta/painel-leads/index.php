@@ -114,6 +114,9 @@ if ($authed && isset($_POST['marcar_lead'])) {
         'perdido' => null,
         'novo' => null,
         'reaquecer' => null, // 15/12/2026: tira do "frio" e volta pra etapa de onde esfriou
+        // 16/12/2026: esfriar na mao. O vendedor contou quem nao responde (3, 4 mensagens
+        // sem volta) e o usuario quis deixar aquecido so quem esta conversando, sem esperar os 10 dias.
+        'frio' => null,
     ];
     $valorVenda = (float) str_replace(',', '.', (string) ($_POST['valor'] ?? 0));
     if ($leadId > 0 && array_key_exists($novo, $mapa)) {
@@ -125,7 +128,6 @@ if ($authed && isset($_POST['marcar_lead'])) {
                 $db->exec('ALTER TABLE leads ADD COLUMN status_em TEXT');
             }
             $temFrio = in_array('frio_de', array_column($db->query('PRAGMA table_info(leads)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
-            $db->prepare('UPDATE leads SET status_em = ? WHERE id = ?')->execute([date('c'), $leadId]);
             $sel = $db->prepare('SELECT ga_client_id, gclid, origem, status' . ($temFrio ? ', frio_de' : '') . ' FROM leads WHERE id = ?');
             $sel->execute([$leadId]);
             $lead = $sel->fetch(PDO::FETCH_ASSOC);
@@ -133,6 +135,12 @@ if ($authed && isset($_POST['marcar_lead'])) {
             if ($novo === 'reaquecer') {
                 $novo = in_array($deFrio, ['novo', 'zap', 'qualificado', 'demo'], true) ? $deFrio : 'novo';
             }
+            // so esfria quem esta aberto; frio, fechado e perdido ficam como estao
+            $esfriaValido = $lead && $temFrio && in_array($lead['status'], ['novo', 'zap', 'qualificado', 'demo'], true);
+            if ($novo === 'frio' && !$esfriaValido) {
+                throw new RuntimeException('esfriar so lead aberto');
+            }
+            $db->prepare('UPDATE leads SET status_em = ? WHERE id = ?')->execute([date('c'), $leadId]);
             if ($novo === 'fechado') {
                 $db->prepare('UPDATE leads SET status = ?, closed_at = ?, close_value = ?, transaction_id = ? WHERE id = ?')
                    ->execute(['fechado', date('c'), $valorVenda, 'svd-' . $leadId . '-' . date('Ymd'), $leadId]);
@@ -140,7 +148,9 @@ if ($authed && isset($_POST['marcar_lead'])) {
                 $db->prepare('UPDATE leads SET status = ? WHERE id = ?')->execute([$novo, $leadId]);
             }
             if ($temFrio) {
-                $db->prepare('UPDATE leads SET frio_de = NULL WHERE id = ?')->execute([$leadId]);
+                // frio_de guarda de onde esfriou, pro "Reaquecer" saber pra onde voltar
+                $db->prepare('UPDATE leads SET frio_de = ? WHERE id = ?')
+                   ->execute([$novo === 'frio' ? $lead['status'] : null, $leadId]);
             }
             if ($lead) {
                 leadEtapaRegistra($db, $leadId, (string) $lead['status'], $novo, 'painel');
@@ -1211,7 +1221,7 @@ if ($gaSite && !empty($gaSite['eventos'])) {
     .sinal.s-frio { border: 1px solid rgba(103,232,249,.4); color: #67e8f9; background: transparent; }
     .sinal.s-perdido { border: 1px solid rgba(248,113,113,.4); color: #fca5a5; background: transparent; }
     .sinal.s-fechado { border: 1px solid rgba(74,222,128,.4); color: #86efac; background: transparent; }
-    .btn-etapa.e-reaquecer:hover { border-color: #67e8f9; color: #67e8f9; }
+    .btn-etapa.e-reaquecer:hover, .btn-etapa.e-frio:hover { border-color: #67e8f9; color: #67e8f9; }
     .lead-frio { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(103,232,249,.35);
       background: rgba(103,232,249,.07); font-size: 12.5px; }
     .muted { color: var(--text-soft); }
@@ -2226,10 +2236,15 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                   <button type="submit" name="renomear_lead" value="1" title="Salvar o nome">salvar</button>
                 </form>
 
-                <?php if ($lead['status'] === 'frio'): ?>
-                  <p class="lead-frio"><b>Esfriou em <?= e(brDateTime($lead['status_em'] ?? null)) ?></b>: passou mais de 10 dias parado
-                    como <?= e(ROTULO_ETAPA[(string) ($lead['frio_de'] ?? '')] ?? 'novo') ?>. Decidir com o vendedor: reaquecer
-                    (volta pra essa etapa) ou perdido.</p>
+                <?php if ($lead['status'] === 'frio'):
+                    $rotFrio = ROTULO_ETAPA[(string) ($lead['frio_de'] ?? '')] ?? 'novo';
+                    $porFrio = '';
+                    foreach ($etapasLead[$idL] ?? [] as $x) {
+                        if ($x['para'] === 'frio') $porFrio = (string) $x['por'];
+                    } ?>
+                  <p class="lead-frio"><b>Esfriou em <?= e(brDateTime($lead['status_em'] ?? null)) ?></b>:
+                    <?= $porFrio === 'painel' ? 'posto no frio pelo painel' : 'passou mais de 10 dias parado' ?>
+                    como <?= e($rotFrio) ?>. Decidir com o vendedor: reaquecer (volta pra essa etapa) ou perdido.</p>
                 <?php endif; ?>
                 <form method="post" class="card-acoes">
                   <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>" />
@@ -2247,6 +2262,10 @@ if ($gaSite && !empty($gaSite['eventos'])) {
                       if ($lead['status'] === $ch || $lead['status'] === 'fechado') continue; ?>
                     <button type="submit" name="marcar_lead" value="<?= $ch ?>" class="btn-etapa e-<?= $ch ?>" title="<?= e($titulo) ?>"><?= $rot ?></button>
                   <?php endforeach; ?>
+                  <?php if (in_array($lead['status'], ['novo', 'zap', 'qualificado', 'demo'], true)): ?>
+                    <button type="submit" name="marcar_lead" value="frio" class="btn-etapa e-frio"
+                            title="Não responde: vai pra Frios sem esperar os 10 dias (dá pra reaquecer depois)">Frio</button>
+                  <?php endif; ?>
                   <?php if ($lead['status'] !== 'fechado'): ?>
                     <span class="venda-wrap">
                       <input type="text" name="valor" value="3000" class="inp-valor" title="Valor fechado (R$)" inputmode="decimal" />
