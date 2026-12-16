@@ -748,6 +748,7 @@ O usuário pediu para deixar aquecido só quem responde: 7 qualificados foram pa
 - **Por quê:** hoje ela é principal e a estratégia "maximizar conversões" corre atrás do toque no WhatsApp, que veio de consumidor e de quem procurava concorrente. Os leads que o vendedor consegue trabalhar vieram do cadastro no site.
 - **Custo:** reinicia o aprendizado. É mudança de meta de conversão, então só com pedido explícito do usuário.
 - **Usuário aprovou em 16/12 ("sim pode fazer"), mas a API não deixa fazer.** Só pela interface do Google Ads, pelo usuário.
+- **Em espera:** depois de saber que só dá pela interface, o usuário preferiu deixar como está e decidir com o Google na reunião de 17/12 ("deixa sem, amanhã temos reunião"). Não mexer até ele trazer a decisão.
   - Ação "Conversation started": id 7934158514. Não aparece em `conversion_action` e só se acha pelo `segments.conversion_action`.
   - Tentar torná-la secundária devolve `MUTATE_NOT_ALLOWED`.
   - A meta dela volta como `UNKNOWN~GOOGLE_HOSTED`, tanto na conta quanto na campanha. Mexer nela devolve `BAD_RESOURCE_ID` ("'UNKNOWN' part of the resource name is invalid").
