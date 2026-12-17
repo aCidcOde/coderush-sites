@@ -757,6 +757,24 @@ O usuário pediu para deixar aquecido só quem responde: 7 qualificados foram pa
 
 **Painel:** o card ganhou o botão "Frio" para esfriar quem não responde sem esperar os 10 dias. Não manda evento ao Google.
 
+### 17/12/2026: alerta "a PMax não tem as negativas" estava errado
+
+- **O alerta do relatório comparava "texto contido" e ignorava o tipo de negativa.**
+  - A exata [marketing multinível] acusava "sistema de marketing multinível", que ela não barra e é termo bom.
+  - Ele também dizia "a PMax não tem as negativas" sem olhar as da PMax, que são copiadas todo dia.
+- **Agora `pmax.bloqueia()` segue a regra do Google:**
+  - exata: a busca inteira;
+  - frase: as palavras em sequência;
+  - ampla: todas as palavras, em qualquer ordem;
+  - sem variação de acento ou plural.
+- **Como o alerta sai agora:**
+  - só acusa falta quando a negativa da Pesquisa não existe na PMax;
+  - termo que já é negativa na PMax vira uma linha só ("conferir se repete amanhã").
+- **Negativa vale do momento em que entra:** o termo do mesmo dia ainda aparece no relatório. Em 16/12, "whatsapp business" (06h, R$ 10,10) e "zappy" (08h, R$ 11,29) levaram toda a verba da Pesquisa antes das negativas das 11h56.
+- **Bling:** a negativa é exata de propósito. O texto do anúncio cita a integração com o Bling, e "sistema mmn integrado bling" tem que passar.
+  - As variações de concorrente entraram como frase: "sistema bling", "bling sistema", "bling sistemas" e "erp bling".
+- **Negativas de 17/12** (frase, copiadas para a PMax): as variações do Bling e atimo, focco, geovendas, ideris, olist, sankhya, senior sistemas, simsoft, benner, softup, viasoft, winthor, marketup e hiper loja.
+
 **Relatório diário:**
 - de 12 a 14/12 o e-mail das 7h falhou ("553 Sender address rejected: not owned by user" e conexão derrubada pela Hostinger). O mesmo envio passou minutos depois; agora o `enviar_email` tenta 4 vezes;
 - "dias sem lead" contava pela data UTC e ignorava lead da noite. Corrigido para o horário de São Paulo.

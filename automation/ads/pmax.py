@@ -101,11 +101,29 @@ def _entre(ini, fim):
     return f"segments.date BETWEEN '{ini}' AND '{fim}'"
 
 
-def negativas_pesquisa(svc, cid):
-    return [r.campaign_criterion.keyword.text.lower() for r in _q(svc, cid, """
-        SELECT campaign_criterion.keyword.text FROM campaign_criterion
+def negativas(svc, cid, canal):
+    """[(texto, EXACT|PHRASE|BROAD)] das campanhas ligadas do canal (SEARCH ou PERFORMANCE_MAX)."""
+    return [(r.campaign_criterion.keyword.text, r.campaign_criterion.keyword.match_type.name) for r in _q(svc, cid, f"""
+        SELECT campaign_criterion.keyword.text, campaign_criterion.keyword.match_type FROM campaign_criterion
         WHERE campaign_criterion.type = 'KEYWORD' AND campaign_criterion.negative = TRUE
-        AND campaign.advertising_channel_type = 'SEARCH' AND campaign.status = 'ENABLED'""")]
+        AND campaign.advertising_channel_type = '{canal}' AND campaign.status = 'ENABLED'""")]
+
+
+def bloqueia(termo, negs):
+    """A negativa que barra o termo, pela regra do Google, ou None.
+    Exata: a busca inteira. Frase: as palavras em sequencia. Ampla: todas, em qualquer ordem.
+    Sem variacao (acento, plural), como no Google. 17/12/2026: antes era "texto contido",
+    e a exata [marketing multinível] acusava "sistema de marketing multinível", que ela nao barra."""
+    t = termo.lower().split()
+    for texto, tipo in negs:
+        n = texto.lower().split()
+        if not n:
+            continue
+        if (t == n if tipo == "EXACT" else
+                any(t[i:i + len(n)] == n for i in range(len(t) - len(n) + 1)) if tipo == "PHRASE" else
+                set(n) <= set(t)):
+            return texto
+    return None
 
 
 def pmax_canais(svc, cid, pmax_ids, ini, fim):
@@ -283,12 +301,20 @@ def resumo_diario(svc, cid, dia):
             for o, (i, c, cu) in cri:
                 L.append(f"  {o:18} {i:5} impr · {c:3} cliques · CTR {c / i * 100 if i else 0:4.1f}%")
             L.append("")
-        neg = negativas_pesquisa(svc, cid)
+        neg_pesq, neg_pmax = negativas(svc, cid, "SEARCH"), negativas(svc, cid, "PERFORMANCE_MAX")
+        ja_neg = []
         for t, i, c, cu, cv in pmax_termos(svc, cid, pmax, d, d):
             if SUSPEITOS.search(t):
                 al.append(f'PMax comprou "{t}" ({c} clique(s), {brl(cu)}) — cara de quem procura trabalho/curso, nao sistema')
-            elif any(n and n in t.lower() for n in neg):
-                al.append(f'PMax apareceu em "{t}", que e NEGATIVA na Pesquisa — a PMax nao tem as negativas')
+            elif bloqueia(t, neg_pmax):
+                ja_neg.append(t)
+            elif bloqueia(t, neg_pesq):
+                al.append(f'PMax apareceu em "{t}", que e NEGATIVA na Pesquisa e falta na PMax — rodar ajustes-ia.py --copiar-negativas')
+        if ja_neg:
+            # a negativa de hoje so vale dali pra frente: o termo do proprio dia ainda aparece.
+            # Se o mesmo termo voltar no dia seguinte, a PMax nao esta respeitando a negativa.
+            al.append(f"PMax apareceu em {len(ja_neg)} termo(s) que ja sao negativa nela (antes de a negativa entrar, "
+                      f"ou a PMax nao respeitou; conferir se repete amanha): {', '.join(ja_neg[:8])}")
         for st in [c for c in camps.values() if c["tipo"] == "PERFORMANCE_MAX"]:
             if st["status"] in ("NOT_ELIGIBLE", "PAUSED") or "ASSET_GROUP_DISAPPROVED" in st["razoes"]:
                 al.append(f"{st['nome']}: status {st['status']} ({', '.join(st['razoes'])})")
@@ -383,10 +409,11 @@ def main():
                       f"  {nome[:70]}" + (f"  <<< {g.primary_status.name} {[x.name for x in g.primary_status_reasons]}" if ruim else ""))
 
         print("\nTERMOS DE BUSCA DA PMAX (por impressao)")
-        neg = negativas_pesquisa(svc, cid)
+        neg_pesq, neg_pmax = negativas(svc, cid, "SEARCH"), negativas(svc, cid, "PERFORMANCE_MAX")
         for t, i, c, cu, cv in pmax_termos(svc, cid, pmax, a, b):
             marca = " <<< parece busca de trabalho/curso" if SUSPEITOS.search(t) else \
-                (" <<< negativa na Pesquisa" if any(n and n in t.lower() for n in neg) else "")
+                (" <<< ja negativa na PMax" if bloqueia(t, neg_pmax) else
+                 " <<< negativa na Pesquisa, falta na PMax" if bloqueia(t, neg_pesq) else "")
             print(f"  {i:5} impr {c:3}c {brl(cu):>10} conv {cv:.1f}  {t}{marca}")
 
         print("\nONDE A PMAX APARECEU (sites, apps, videos — so impressao)")
